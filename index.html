@@ -3,12 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
     <title>Nadia & Aldy — The Wedding</title>
     <meta name="theme-color" content="#faf6ef">
     <meta name="description" content="Undangan pernikahan Nadia & Aldy • 02 Oktober 2027. Sebuah awal, untuk selamanya.">
 
     <script src="rsvp-config.js"></script>
     <script src="script.js"></script>
+    <script src="vendor/qrcode.js" defer></script>
+    <script src="invitation-api.js" defer></script>
+    <script src="invitation.js" defer></script>
 
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="photo-config.css">
@@ -137,21 +141,31 @@
             </div>
         </section>
 
+        <section class="reveal" id="tiket" aria-labelledby="ticket-title">
+            <p class="eyebrow">SAMPAI JUMPA DI HARI BAHAGIA</p><h2 id="ticket-title">Kartu masuk Anda</h2>
+            <p id="ticket-status" role="status">Gunakan link undangan pribadi untuk melihat QR Anda.</p>
+            <div id="ticket-card" hidden>
+                <h3 id="ticket-name"></h3><div id="ticket-qr"></div>
+                <a id="ticket-download" class="btn" download="QR-undangan.gif">Simpan QR</a>
+                <p>QR ini terhubung dengan nama Anda. Mohon tidak membagikannya kepada orang lain.</p>
+            </div>
+        </section>
         <!-- Level 2: RSVP -->
         <section class="reveal" id="rsvp">
             <p class="eyebrow">YOUR PRESENCE IS OUR PRESENT</p><h2>Hadir & mendoakan</h2><p>Kehadiran Anda akan melengkapi kebahagiaan kami.</p>
-            <div id="rsvp-connected" hidden></div>
             <form id="rsvp-form">
-                <label for="nama">Nama lengkap</label><input type="text" autocomplete="name" id="nama" placeholder="Nama Anda" required>
+                <label for="nama">Nama sesuai undangan</label><input type="text" id="nama" placeholder="Menunggu verifikasi undangan" readonly required>
                 <label for="kehadiran">Konfirmasi kehadiran</label><select id="kehadiran" required>
                     <option value="">Pilih Kehadiran</option>
                     <option value="Hadir">Akan Hadir</option>
                     <option value="Tidak Hadir">Maaf, Tidak Bisa Hadir</option>
                 </select>
-                <label for="jumlah-tamu">Jumlah tamu yang hadir (termasuk Anda)</label><input type="number" id="jumlah-tamu" name="jumlah-tamu" min="1" step="1" value="1" disabled>
-                <label for="ucapan">Ucapan & doa</label><textarea id="ucapan" rows="4" placeholder="Tulis ucapan/doa disini..."></textarea>
+                <label for="jumlah-tamu">Jumlah tamu yang hadir (termasuk Anda)</label><input type="number" id="jumlah-tamu" name="jumlah-tamu" min="1" max="20" step="1" value="1" disabled>
+                <label for="ucapan">Ucapan & doa</label><textarea id="ucapan" rows="4" maxlength="1000" placeholder="Tulis ucapan/doa disini..."></textarea>
+                <label class="consent-label"><input type="checkbox" id="publish-consent"> Saya mengizinkan nama dan ucapan ditampilkan kepada tamu undangan.</label>
                 <p class="form-note" id="rsvp-status" role="status">Formulir belum terhubung ke penerima. RSVP belum dapat dikirim.</p><button type="submit" class="btn" disabled>Kirim RSVP — segera tersedia</button>
             </form>
+            <div class="guest-wishes"><h3>Ucapan & doa</h3><div id="wishes" aria-live="polite">Ucapan tersedia setelah undangan diverifikasi.</div><button id="refresh-wishes" class="btn btn-outline" type="button">Perbarui ucapan</button></div>
         </section>
         <!-- Level 2: Amplop Digital -->
         <section class="reveal gift-section" id="tanda-kasih">

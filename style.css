@@ -974,3 +974,16 @@ section { box-shadow: 0 16px 50px #775b310a; }
    Its contents are text/form controls only; no photographs are recolored. */
 .rsvp-frame { background: #101a2c; filter: invert(1) grayscale(1) sepia(.14); color-scheme: dark; }
 @media (prefers-reduced-motion: reduce) { .star { opacity: .3; } }
+
+/* QR is rendered locally with a white quiet zone. */
+#ticket-card[hidden] { display: none; }
+#ticket-card { max-width: 430px; margin: 24px auto; padding: 24px; background: #fffdf9; border: 1px solid var(--line); border-radius: 12px; }
+#ticket-name { overflow-wrap: anywhere; }
+#ticket-qr img { display: block; width: 100%; max-width: 300px; height: auto; margin: 16px auto; image-rendering: pixelated; }
+#ticket-card p, #ticket-status { font-size: 13px; margin-block: 16px; }
+.consent-label { display: flex; align-items: flex-start; gap: 10px; font-size: 12px; }
+.consent-label input { width: auto; margin-top: 4px; flex-shrink: 0; }
+input[readonly] { background: #eee7db; }
+.guest-wishes { margin-top: 36px; }
+#wishes article { padding: 16px; margin: 12px 0; border: 1px solid var(--line); text-align: left; overflow-wrap: anywhere; }
+#wishes p { white-space: pre-wrap; }

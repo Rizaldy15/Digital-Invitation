@@ -1,0 +1,7 @@
+{
+  "name": "digital-invitation",
+  "private": true,
+  "scripts": {
+    "dev": "node dev-server.cjs"
+  }
+}
