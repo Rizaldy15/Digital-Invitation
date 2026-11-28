@@ -10,7 +10,8 @@ const CONFIG = {
 const HEADERS = {
   Invitations: ['ID', 'Nama', 'Aktif', 'Token Undangan', 'Token QR', 'Link Undangan', 'Status', 'Waktu Checkin', 'Petugas'],
   Staff: ['ID', 'Nama', 'Aktif', 'Hash Aktivasi', 'Batas Aktivasi', 'Aktivasi Dipakai', 'Hash Sesi', 'Batas Sesi'],
-  RSVP_Secure: ['ID Undangan', 'Waktu', 'Nama', 'Kehadiran', 'Jumlah', 'Ucapan', 'Izin Publikasi', 'Status Tampil']
+  RSVP_Secure: ['ID Undangan', 'Waktu', 'Nama', 'Kehadiran', 'Jumlah', 'Ucapan', 'Izin Publikasi', 'Status Tampil'],
+  Event: ['Tanggal', 'Mulai Akad', 'Selesai Akad', 'Mulai Resepsi', 'Selesai Resepsi', 'Nama Venue', 'Alamat', 'Link Maps', 'Embed Maps']
 };
 
 function book_() { return SpreadsheetApp.openById(CONFIG.spreadsheetId); }
@@ -59,6 +60,24 @@ function guest_(token, column) {
   if (index < 0) throw new Error('INVALID_INVITATION');
   return { row: index + 2, values: list[index] };
 }
+function eventDetails_() {
+  const [date, akadStart, akadEnd, resepsiStart, resepsiEnd, venue, address, mapsUrl, mapEmbedUrl] = sheet_('Event')
+    .getRange(2, 1, 1, HEADERS.Event.length).getValues()[0]
+    .map(value => typeof value === 'string' ? value.trim() : null);
+  const dateCheck = new Date(date + 'T00:00:00Z');
+  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(dateCheck.getTime()) &&
+    dateCheck.toISOString().slice(0, 10) === date;
+  const timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+  const validAkad = timePattern.test(akadStart) &&
+    (akadEnd === '' || (timePattern.test(akadEnd) && akadEnd > akadStart));
+  const validResepsi = timePattern.test(resepsiStart) && timePattern.test(resepsiEnd) && resepsiEnd > resepsiStart;
+  const validMaps = /^https:\/\/(?:www\.google\.com\/maps(?:[/?][^\s]*)?|maps\.app\.goo\.gl\/[\w-]+(?:\?[^\s]*)?)$/.test(mapsUrl);
+  const validEmbed = mapEmbedUrl === '' || /^https:\/\/www\.google\.com\/maps\/embed\?[^\s]+$/.test(mapEmbedUrl);
+  if (!validDate || !validAkad || !validResepsi || !venue || !address || !validMaps || !validEmbed) {
+    throw new Error('EVENT_NOT_READY');
+  }
+  return { date, akadStart, akadEnd, resepsiStart, resepsiEnd, venue, address, mapsUrl, mapEmbedUrl };
+}
 function staff_(session) {
   const digest = hash_(token_(session));
   const list = rows_('Staff');
@@ -88,7 +107,7 @@ function api(action, p) {
     switch (action) {
       case 'guest': {
         const g = guest_(p.token, 3).values;
-        result = { name: String(g[1]), ticket: g[4] };
+        result = { name: String(g[1]), ticket: g[4], event: eventDetails_() };
         break;
       }
       case 'rsvp': result = locked_(() => saveRsvp_(p)); break;
@@ -121,7 +140,7 @@ function api(action, p) {
     }
     return { ok: true, data: result };
   } catch (err) {
-    const allowed = ['SETUP_REQUIRED', 'SCHEMA_MISMATCH', 'BUSY', 'INVALID_TOKEN', 'INVALID_INPUT', 'INVALID_INVITATION', 'STAFF_REQUIRED', 'ACTIVATION_INVALID', 'INVALID_ACTION', 'RATE_LIMIT'];
+    const allowed = ['SETUP_REQUIRED', 'SCHEMA_MISMATCH', 'EVENT_NOT_READY', 'BUSY', 'INVALID_TOKEN', 'INVALID_INPUT', 'INVALID_INVITATION', 'STAFF_REQUIRED', 'ACTIVATION_INVALID', 'INVALID_ACTION', 'RATE_LIMIT'];
     return { ok: false, error: allowed.indexOf(err.message) >= 0 ? err.message : 'SERVER_ERROR' };
   }
 }

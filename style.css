@@ -237,6 +237,17 @@ body:not(.invitation-open) .night-sky {
     margin-top:34px;
     color:var(--muted)
 }
+#cover .cover-status {
+    max-width: 30ch;
+    margin: 12px auto 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+#open-invitation:disabled {
+    cursor: default;
+    opacity: .65;
+}
+#venue-address { white-space: pre-line; }
 .invitation-open #cover {
     opacity:0;
     transform:translateY(-9vh) scale(1.08);

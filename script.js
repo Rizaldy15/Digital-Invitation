@@ -2,7 +2,7 @@
 let isPlaying = false;
 
 function bukaUndangan() {
-    if (document.body.classList.contains('invitation-open')) return;
+    if (document.getElementById('open-invitation').disabled || document.body.classList.contains('invitation-open')) return;
 
     const cover = document.getElementById('cover');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -71,28 +71,6 @@ async function salinRekening() {
 // 3. LOGIKA SETELAH HTML DIMUAT (DOM Content Loaded)
 // ============================
 document.addEventListener('DOMContentLoaded', function() {
-
-    // Guest identity is verified by invitation.js; legacy name parameters are ignored.
-    // Penghitung Mundur (Countdown)
-    const targetDate = new Date("2027-10-02T10:00:00+07:00").getTime();
-    const countdownEl = document.getElementById("countdown");
-    if (countdownEl) {
-        const updateCountdown = function() {
-            const now = new Date().getTime();
-            const distance = targetDate - now;
-
-            if (distance > 0) {
-                document.getElementById("hari").innerText = Math.floor(distance / (1000 * 60 * 60 * 24));
-                document.getElementById("jam").innerText = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                document.getElementById("menit").innerText = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-                document.getElementById("detik").innerText = Math.floor((distance % (1000 * 60)) / 1000);
-            } else {
-                countdownEl.innerHTML = "<h3>Hari bahagia telah tiba</h3>";
-            }
-        };
-        updateCountdown();
-        setInterval(updateCountdown, 1000);
-    }
 
     // Animasi Scroll (Scroll Reveal menggunakan Intersection Observer)
     const reveals = document.querySelectorAll('.reveal');

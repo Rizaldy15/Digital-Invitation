@@ -6,6 +6,7 @@ window.InvitationAPI = (() => {
         INVALID_TOKEN: 'Kode tidak valid.', STAFF_REQUIRED: 'Sesi petugas tidak aktif. Silakan aktivasi kembali.',
         ACTIVATION_INVALID: 'Kode aktivasi tidak valid, kedaluwarsa, atau sudah dipakai.',
         SETUP_REQUIRED: 'Layanan belum disiapkan oleh pengelola.', SCHEMA_MISMATCH: 'Struktur spreadsheet perlu diperiksa pengelola.',
+        EVENT_NOT_READY: 'Detail acara belum tersedia. Silakan hubungi pengundang.',
         BUSY: 'Layanan sedang sibuk. Silakan coba lagi.', RATE_LIMIT: 'Tunggu beberapa detik sebelum mengirim kembali.',
         INVALID_INPUT: 'Periksa isian Anda.', SERVER_ERROR: 'Layanan belum dapat memproses permintaan.'
     };

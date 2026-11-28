@@ -43,6 +43,8 @@ function environment() {
     });
     vm.runInContext(fs.readFileSync('apps-script/Code.gs', 'utf8'), context);
     context.setup_();
+    sheets.get('Event').appendRow(['2027-11-06', '09:30', '', '11:15', '14:30', 'Venue Uji', 'Alamat Uji',
+        'https://maps.app.goo.gl/Example', '']);
     const source = new Sheet('ISI_NAMA_TAB_TAMU', [['Nama'], ['Budi'], ['Siti']]);
     sheets.set(source.name, source);
     context.syncGuests_();
@@ -63,6 +65,36 @@ test('name comes from sheet; arbitrary/QR token cannot read guest invitation', (
     assert.equal(e.api('guest', { token: e.guests[1][4] }).ok, false);
     assert.notEqual(e.guests[1][3], e.guests[2][3]);
     assert.notEqual(e.guests[1][3], e.guests[1][4]);
+});
+test('only active invitation tokens receive current event details', () => {
+    const e = environment();
+    const token = e.guests[1][3];
+    assert.equal(e.api('guest', { token }).data.event.venue, 'Venue Uji');
+    e.sheets.get('Event').rows[1][4] = '15:45';
+    assert.equal(e.api('guest', { token }).data.event.resepsiEnd, '15:45');
+    e.guests[1][2] = false;
+    const revoked = e.api('guest', { token });
+    assert.equal(revoked.error, 'INVALID_INVITATION');
+    assert.equal(revoked.data, undefined);
+    e.sheets.delete('Event');
+    assert.equal(e.api('guest', { token: 'x'.repeat(43) }).error, 'INVALID_INVITATION');
+    assert.equal(e.api('guest', { token: e.guests[2][3] }).error, 'SETUP_REQUIRED');
+});
+test('invalid spreadsheet dates, times and Maps URLs block event delivery', () => {
+    const e = environment();
+    const token = e.guests[1][3];
+    const row = e.sheets.get('Event').rows[1];
+    for (const [col, invalid] of [
+        [0, '2027-02-31'], [0, new Date()], [1, '25:00'], [2, '08:00'], [4, '11:00'],
+        [7, 'javascript:alert(1)'], [8, 'https://example.org/maps/embed?pb=abc']
+    ]) {
+        const original = row[col];
+        row[col] = invalid;
+        assert.equal(e.api('guest', { token }).error, 'EVENT_NOT_READY');
+        row[col] = original;
+    }
+    row[8] = 'https://www.google.com/maps/embed?pb=Example';
+    assert.equal(e.api('guest', { token }).data.event.mapEmbedUrl, row[8]);
 });
 test('anonymous and forged sessions cannot inspect or check in', () => {
     const e = environment();

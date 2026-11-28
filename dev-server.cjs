@@ -11,7 +11,6 @@ const contentTypes = {
     '.html': 'text/html; charset=utf-8',
     '.css': 'text/css; charset=utf-8',
     '.js': 'text/javascript; charset=utf-8',
-    '.ics': 'text/calendar; charset=utf-8',
     '.jpg': 'image/jpeg',
     '.jpeg': 'image/jpeg',
     '.mp3': 'audio/mpeg',
@@ -37,7 +36,7 @@ createServer(async (request, response) => {
     }
 
     const contentType = contentTypes[extname(filename).toLowerCase()];
-    const isAsset = /^(audio|calendar|images|vendor)\/[\w-][\w .-]*$/.test(filename);
+    const isAsset = /^(audio|images|vendor)\/[\w-][\w .-]*$/.test(filename);
     if (!contentType || (!pagesAndScripts.has(filename) && !isAsset)) {
         response.writeHead(404).end('File tidak ditemukan.');
         return;
