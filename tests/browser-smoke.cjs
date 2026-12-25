@@ -145,7 +145,7 @@ visit('parents and gift accounts come from the spreadsheet, and each button copi
     await page.goto(google.guests[1][5]);
     await waitForText(page, '#guest-name', 'Budi');
     await openInvitation(page);
-    assert.equal(await text(page, '#bride-parents'), 'Putri dari Bapak Ayah A\n& Ibu Ibu A');
+    assert.equal(await page.locator('#bride-parents').innerText(), 'Putri dari Bapak Ayah A\n& Ibu Ibu A');
     assert.equal(await text(page, '#groom-parents'), 'Putra dari Bapak Ayah B');
     await page.locator('#tanda-kasih summary').click();
     for (const [bank, shown, copied] of [['Bank Satu', '0011-2233-44', '0011223344'], ['Bank Dua', '9988776655', '9988776655']]) {
@@ -272,6 +272,28 @@ visit('staff activate a phone, record an arrival, and can take it back', async v
     await page.locator('#logout').click();
     await page.locator('#activate').waitFor();
     assert.equal(await page.evaluate(() => localStorage.length), 0);
+});
+
+visit('a phone with full storage does not waste the activation code', async ({ page, google, site, calls }) => {
+    await page.addInitScript(() => {
+        const { setItem } = Storage.prototype;
+        window.writesLeft = 0;
+        Storage.prototype.setItem = function (...entry) {
+            if (!window.writesLeft--) throw new DOMException('Penyimpanan penuh', 'QuotaExceededError');
+            setItem.apply(this, entry);
+        };
+    });
+    await page.goto(site + 'staff.html#ticket=' + google.guests[1][4]);
+    await page.locator('#code').fill(google.createStaff());
+    await page.getByRole('button', { name: 'Aktifkan browser ini' }).click();
+    await waitForText(page, '#status', 'Penyimpanan penuh');
+    assert.deepEqual(calls, []);
+    // If it fills up between the check and the save, this tab still works.
+    await page.evaluate(() => { window.writesLeft = 1; });
+    await page.getByRole('button', { name: 'Aktifkan browser ini' }).click();
+    await page.getByRole('button', { name: 'Coba lagi' }).click();
+    await waitForText(page, '#guest-name', 'Budi');
+    assert.equal(await visible(page, '#activate'), false);
 });
 
 visit('staff can go on when a reply is late or lost', async ({ page, google, site, calls, delays }) => {

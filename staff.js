@@ -66,8 +66,9 @@ document.addEventListener('DOMContentLoaded', () => {
             // Check that a session fits in storage before consuming a one-time activation code.
             localStorage.setItem(key, '-'.repeat(43)); localStorage.removeItem(key);
             const s = await InvitationAPI.call('activate', { code: $('code').value.trim() });
-            session = s.session; localStorage.setItem(key, session);
-            $('code').value = ''; $('activate').hidden = true;
+            // The code is used up now. Even if saving fails, this tab goes on with the session.
+            session = s.session; $('code').value = ''; $('activate').hidden = true;
+            localStorage.setItem(key, session);
             return loadSession();
         });
     });

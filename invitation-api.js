@@ -19,8 +19,9 @@ window.InvitationAPI = (() => {
     const giveUpAfter = 30000;
     let ready, lastId = 0, skipCookies = false;
 
-    // The same trouble can also show up later, as a request that fails or gets no reply. The next
-    // request then gets a new frame of the other kind. The failed one stays while it owes a reply.
+    // The same trouble can also show up later: a frame that gets no reply, or whose requests Google
+    // refuses, which the bridge reports as SERVER_ERROR. The next request then gets a new frame of
+    // the other kind. The failed one stays while it owes a reply.
     function settle(link, id, failed) {
         link.jobs.delete(id);
         if (failed && !link.failed) { link.failed = true; ready = undefined; skipCookies = !link.withoutCookies; }
