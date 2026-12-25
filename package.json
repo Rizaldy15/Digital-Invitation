@@ -2,6 +2,11 @@
   "name": "digital-invitation",
   "private": true,
   "scripts": {
-    "dev": "node dev-server.cjs"
+    "dev": "node dev-server.cjs",
+    "test": "node --test tests/security.test.cjs",
+    "test:ui": "node --test tests/browser-smoke.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
   }
 }
