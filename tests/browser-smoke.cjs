@@ -181,7 +181,7 @@ visit('a failed connection recovers by itself, or with one tap', async visitor =
     assert.equal(await page.locator('iframe[title="Koneksi aman undangan"]').count(), 1);
 });
 
-visit('a guest signed in to several Google accounts still gets in', async ({ page, google }) => {
+visit('a guest signed in to several Google accounts still gets in', async ({ page, google, delays }) => {
     const signIn = domain => page.context().addCookies([{ name: 'several-accounts', value: '1', domain, path: '/', secure: true, sameSite: 'None' }]);
     await page.clock.install();
     // Google shows an error page instead of the script,
@@ -196,6 +196,16 @@ visit('a guest signed in to several Google accounts still gets in', async ({ pag
     await waitForText(page, '#access-status', 'belum dapat memproses');
     await page.getByRole('button', { name: 'Coba lagi' }).click();
     await waitForText(page, '#guest-name', 'Budi');
+    // A lost reply later on does not bring back the connection that Google refuses.
+    await openInvitation(page);
+    await waitForText(page, '#wishes', 'Belum ada ucapan');
+    delays.wishes = never;
+    await page.locator('#refresh-wishes').click();
+    await page.clock.fastForward(30000);
+    await waitForText(page, '#wishes', 'Respons belum diterima');
+    delete delays.wishes;
+    await page.locator('#refresh-wishes').click();
+    await waitForText(page, '#wishes', 'Belum ada ucapan');
 });
 
 visit('a request without a reply does not hold up the next one', async ({ page, google, delays }) => {
@@ -218,10 +228,13 @@ visit('a request without a reply does not hold up the next one', async ({ page, 
     await waitForText(page, '#wishes', 'Respons belum diterima');
     await page.locator('#refresh-wishes').click();
     await waitForText(page, '#wishes', 'Belum ada ucapan');
+    // The new connection uses cookies too, because that worked before.
+    const connections = page.locator('iframe[title="Koneksi aman undangan"]');
+    assert.deepEqual(await connections.evaluateAll(frames => frames.map(frame => frame.credentialless)), [false, false]);
     // The old connection still delivers the reply it owed, and only then closes.
     replyToRsvp();
     await waitForText(page, '#rsvp-status', 'RSVP tersimpan');
-    assert.equal(await page.locator('iframe[title="Koneksi aman undangan"]').count(), 1);
+    assert.equal(await connections.count(), 1);
 });
 
 visit('staff activate a phone, record an arrival, and can take it back', async visitor => {
