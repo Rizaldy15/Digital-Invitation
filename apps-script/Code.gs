@@ -19,6 +19,7 @@ const HEADERS = {
 };
 // Filled in by hand. Stored as plain text so Sheets keeps leading zeros and typed dates.
 const TEXT_TABS = ['Event', 'Undangan_Rekening', 'Undangan_Orang_Tua'];
+const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 
 let openBook_;
 function book_() {
@@ -63,11 +64,13 @@ function hash_(value) {
 function mint_(purpose) {
   const secret = PropertiesService.getScriptProperties().getProperty('TOKEN_SECRET');
   if (!/^[a-f0-9]{64}$/i.test(secret || '')) throw new Error('SETUP_REQUIRED');
-  return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(
+  const token = Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(
     purpose + ':' + Utilities.getUuid() + ':' + Date.now(), secret, Utilities.Charset.UTF_8)).replace(/=+$/, '');
+  // Sheets may take a cell that starts with "-" for a formula, so draw again.
+  return token[0] === '-' ? mint_(purpose) : token;
 }
 function token_(value) {
-  if (typeof value !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(value)) throw new Error('INVALID_TOKEN');
+  if (typeof value !== 'string' || !TOKEN.test(value)) throw new Error('INVALID_TOKEN');
   return value;
 }
 function text_(value, max) {
@@ -157,7 +160,7 @@ function staff_(session) {
 }
 function attendance_(guest) {
   const r = guest.values;
-  return { name: String(r[1]), checked: r[6] === 'CHECKED', checkedAt: iso_(r[7]), staff: String(r[8] || '') };
+  return { name: plainCell_(r[1]), checked: r[6] === 'CHECKED', checkedAt: iso_(r[7]), staff: String(r[8] || '') };
 }
 
 function doGet(e) {
@@ -177,19 +180,19 @@ function api(action, p) {
     switch (action) {
       case 'guest': {
         const g = guest_(p.token, 3).values;
-        result = { name: String(g[1]), ticket: g[4], event: eventDetails_(), family: family_(), gifts: gifts_(), rsvp: previousRsvp_(g[0]) };
+        result = { name: plainCell_(g[1]), ticket: g[4], event: eventDetails_(), family: family_(), gifts: gifts_(), rsvp: previousRsvp_(g[0]) };
         break;
       }
       case 'rsvp': result = locked_(() => saveRsvp_(p)); break;
       case 'wishes':
         guest_(p.token, 3);
         result = rows_('RSVP_Secure').filter(r => active_(r[6]) && r[7] === 'TAMPIL' && r[5])
-          .slice(-30).reverse().map(r => ({ name: String(r[2]), message: String(r[5]) }));
+          .slice(-30).reverse().map(r => ({ name: plainCell_(r[2]), message: plainCell_(r[5]) }));
         break;
       case 'activate': result = locked_(() => activate_(p)); break;
       case 'session': {
         const s = staff_(p.session).values;
-        result = { name: String(s[1]), expiresAt: iso_(s[7]) }; break;
+        result = { name: plainCell_(s[1]), expiresAt: iso_(s[7]) }; break;
       }
       case 'inspect': staff_(p.session); result = attendance_(guest_(p.ticket, 4)); break;
       case 'checkin': result = locked_(() => {
@@ -269,7 +272,8 @@ function setup_() {
 // Shows the owner what guests would get, before any link is shared.
 function readiness_() {
   const { problems, details } = checkEvent_();
-  const guests = rows_('Invitations').filter(r => active_(r[2])).length;
+  const guests = rows_('Invitations').filter(r => active_(r[2]));
+  const broken = guests.filter(r => !TOKEN.test(r[3]) || !TOKEN.test(r[4])).length;
   const gifts = gifts_().length;
   const family = family_();
   const lines = problems.length ? ['Undangan BELUM bisa dibuka tamu. Perbaiki tab Event:'].concat(problems.map(p => '- ' + p)) : [
@@ -279,7 +283,7 @@ function readiness_() {
     'Resepsi: ' + details.resepsiStart + ' sampai ' + details.resepsiEnd,
     'Lokasi: ' + details.venue
   ];
-  return lines.concat('', 'Tamu aktif: ' + guests,
+  return lines.concat('', 'Tamu aktif: ' + guests.length + (broken ? ' (' + broken + ' dengan link atau QR rusak, pilih menu 2 untuk membuat yang baru)' : ''),
     'Rekening yang tampil: ' + (gifts || 'belum ada, bagian Tanda Kasih disembunyikan'),
     'Nama orang tua: ' + (family && family.bride.concat(family.groom).every(Boolean) ? 'lengkap' : 'belum lengkap di tab Undangan_Orang_Tua')).join('\n');
 }
@@ -311,7 +315,9 @@ function syncGuests_() {
         if (seen.has(id)) throw new Error('Duplicate Invitation ID: ' + id);
         seen.add(id); ids.push([id]);
         let row = output.find(v => v[0] === id);
-        if (!row) { row = [id, '', true, mint_('invite'), mint_('ticket'), '', '', '', '']; output.push(row); }
+        if (!row) { row = [id, '', true, '', '', '', '', '', '']; output.push(row); }
+        // Also replaces a token that was cleared or damaged in the sheet.
+        ['invite', 'ticket'].forEach((purpose, i) => { if (!TOKEN.test(row[3 + i])) row[3 + i] = mint_(purpose); });
         row[1] = safeCell_(name);
         row[5] = CONFIG.siteUrl + '?invite=' + row[3];
       });

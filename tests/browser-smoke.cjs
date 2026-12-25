@@ -9,7 +9,7 @@ const { environment } = require('./fake-google.cjs');
 
 const root = path.resolve(__dirname, '..');
 const scriptRunner = `<script>window.google = { script: { run: { withSuccessHandler: done => ({ withFailureHandler: fail => ({
-    api: (action, payload) => appsScript(action, payload).then(done, fail) }) }) } } };</script>`;
+    api: (action, payload) => document.cookie.includes('several-accounts') ? fail() : appsScript(action, payload).then(done, fail) }) }) } } };</script>`;
 
 let browser;
 before(async () => { browser = await chromium.launch(); });
@@ -19,7 +19,7 @@ after(() => browser.close());
 function visit(name, run) {
     test(name, async () => {
         const google = environment();
-        const visitor = { google, site: google.siteUrl, calls: [], brokenPages: 0 };
+        const visitor = { google, site: google.siteUrl, calls: [], delays: {}, brokenPages: 0 };
         const context = await browser.newContext({
             viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write']
         });
@@ -43,9 +43,11 @@ function visit(name, run) {
                 const { html } = google.context.doGet({ parameter: { channel } });
                 return route.fulfill({ contentType: 'text/html', body: html.replace('<head>', '<head>' + scriptRunner) });
             });
-            await context.exposeFunction('appsScript', (action, payload) => {
+            await context.exposeFunction('appsScript', async (action, payload) => {
                 visitor.calls.push(action);
-                return JSON.parse(JSON.stringify(google.api(action, payload)));
+                const reply = JSON.parse(JSON.stringify(google.api(action, payload)));
+                await visitor.delays[action];
+                return reply;
             });
             const page = visitor.page = await context.newPage();
             const errors = [];
@@ -58,6 +60,7 @@ function visit(name, run) {
 const text = (page, selector) => page.locator(selector).textContent();
 const visible = (page, selector) => page.locator(selector).isVisible();
 const waitForText = (page, selector, expected) => page.locator(selector).filter({ hasText: expected }).waitFor();
+const never = new Promise(() => {});
 async function openInvitation(page) {
     await page.getByRole('button', { name: 'Buka Undangan' }).click();
     await page.waitForFunction(() => !document.body.classList.contains('invitation-opening'));
@@ -179,11 +182,46 @@ visit('a failed connection recovers by itself, or with one tap', async visitor =
 });
 
 visit('a guest signed in to several Google accounts still gets in', async ({ page, google }) => {
-    await page.context().addCookies([{ name: 'several-accounts', value: '1', domain: 'script.google.com', path: '/', secure: true, sameSite: 'None' }]);
+    const signIn = domain => page.context().addCookies([{ name: 'several-accounts', value: '1', domain, path: '/', secure: true, sameSite: 'None' }]);
     await page.clock.install();
+    // Google shows an error page instead of the script,
+    await signIn('script.google.com');
     await page.goto(google.guests[1][5]);
     await page.clock.fastForward(10000);
     await waitForText(page, '#guest-name', 'Budi');
+    // or the script opens but Google refuses its requests.
+    await page.context().clearCookies();
+    await signIn('n-test-0lu-script.googleusercontent.com');
+    await page.goto(google.guests[1][5]);
+    await waitForText(page, '#access-status', 'belum dapat memproses');
+    await page.getByRole('button', { name: 'Coba lagi' }).click();
+    await waitForText(page, '#guest-name', 'Budi');
+});
+
+visit('a request without a reply does not hold up the next one', async ({ page, google, delays }) => {
+    let replyToRsvp;
+    delays.rsvp = new Promise(done => { replyToRsvp = done; });
+    await page.clock.install();
+    await page.goto(google.guests[1][5]);
+    await waitForText(page, '#guest-name', 'Budi');
+    await openInvitation(page);
+    await waitForText(page, '#wishes', 'Belum ada ucapan');
+    await page.frames().find(frame => frame.url().includes('googleusercontent')).evaluate(() => {
+        const { appsScript } = window;
+        window.appsScript = (action, payload) => action === 'wishes' ? new Promise(() => {}) : appsScript(action, payload);
+    });
+    await page.locator('#refresh-wishes').click();
+    await page.clock.fastForward(20000);
+    await page.locator('#kehadiran').selectOption('Tidak Hadir');
+    await page.getByRole('button', { name: 'Kirim RSVP' }).click();
+    await page.clock.fastForward(10000);
+    await waitForText(page, '#wishes', 'Respons belum diterima');
+    await page.locator('#refresh-wishes').click();
+    await waitForText(page, '#wishes', 'Belum ada ucapan');
+    // The old connection still delivers the reply it owed, and only then closes.
+    replyToRsvp();
+    await waitForText(page, '#rsvp-status', 'RSVP tersimpan');
+    assert.equal(await page.locator('iframe[title="Koneksi aman undangan"]').count(), 1);
 });
 
 visit('staff activate a phone, record an arrival, and can take it back', async visitor => {
@@ -234,4 +272,40 @@ visit('staff activate a phone, record an arrival, and can take it back', async v
     await page.locator('#logout').click();
     await page.locator('#activate').waitFor();
     assert.equal(await page.evaluate(() => localStorage.length), 0);
+});
+
+visit('staff can go on when a reply is late or lost', async ({ page, google, site, calls, delays }) => {
+    const [, budi] = google.guests;
+    await page.clock.install();
+    await page.goto(site + 'staff.html#ticket=' + budi[4]);
+    await page.locator('#code').fill(google.createStaff());
+    // The code is used up, but the phone loses its connection before the guest appears.
+    delays.session = never;
+    await page.getByRole('button', { name: 'Aktifkan browser ini' }).click();
+    for (let i = 0; i < 500 && !calls.includes('session'); i++) await page.waitForTimeout(10);
+    await page.clock.fastForward(30000);
+    delete delays.session;
+    await page.getByRole('button', { name: 'Coba lagi' }).click();
+    await waitForText(page, '#guest-name', 'Budi');
+
+    // Nothing else can be tapped until the arrival is saved, so no older reply can arrive after it.
+    let reply;
+    delays.checkin = new Promise(done => { reply = done; });
+    await page.locator('#checkin').click();
+    assert.equal(await page.locator('button:enabled').count(), 0);
+    reply();
+    await waitForText(page, '#status', 'Kehadiran tercatat');
+
+    delays.inspect = never;
+    await page.locator('#refresh').click();
+    await page.clock.fastForward(30000);
+    await waitForText(page, '#status', 'Respons belum diterima');
+    delete delays.inspect;
+    await page.locator('#refresh').click();
+    await waitForText(page, '#status', 'sudah pernah');
+
+    budi[2] = false;
+    await page.locator('#refresh').click();
+    await waitForText(page, '#status', 'tidak valid');
+    assert.equal(await visible(page, '#guest'), false);
 });

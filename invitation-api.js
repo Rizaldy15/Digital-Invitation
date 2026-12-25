@@ -17,25 +17,31 @@ window.InvitationAPI = (() => {
     // cookies (in browsers that can), and use whichever answers first.
     const secondFrameAfter = 10000;
     const giveUpAfter = 30000;
-    let ready, lastId = 0;
-    const pending = new Map();
+    let ready, lastId = 0, skipCookies = false;
 
+    // The same trouble can also show up later, as a request that fails or gets no reply. The next
+    // request then gets a new frame of the other kind. The failed one stays while it owes a reply.
+    function settle(link, id, failed) {
+        link.jobs.delete(id);
+        if (failed && !link.failed) { link.failed = true; ready = undefined; skipCookies = !link.withoutCookies; }
+        if (link.failed && !link.jobs.size) link.close();
+    }
     function openFrame(endpoint, onReady, withoutCookies) {
         const channel = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
         const frame = document.createElement('iframe');
-        const link = { channel, close() { window.removeEventListener('message', receive); frame.remove(); } };
+        const link = { channel, withoutCookies, jobs: new Map(), close() { window.removeEventListener('message', receive); frame.remove(); } };
         function receive(event) {
             const m = event.data;
             if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(event.origin) || !m || m.channel !== channel) return;
             if (m.type === 'invitation-ready' && !link.peer) {
                 link.peer = event.source; link.origin = event.origin; onReady(link);
             } else if (m.type === 'invitation-result' && event.source === link.peer && event.origin === link.origin) {
-                const job = pending.get(m.id);
+                const job = link.jobs.get(m.id);
                 if (!job) return;
-                clearTimeout(job.timeout); pending.delete(m.id);
+                const code = m.result && m.result.error;
+                clearTimeout(job.timeout); settle(link, m.id, code === 'SERVER_ERROR');
                 if (m.result && m.result.ok) job.resolve(m.result.data);
                 else {
-                    const code = m.result && m.result.error;
                     const error = new Error(messages[code] || 'Permintaan gagal. Silakan coba lagi.');
                     error.code = code; job.reject(error);
                 }
@@ -57,7 +63,7 @@ window.InvitationAPI = (() => {
         ready = new Promise((resolve, reject) => {
             const links = [];
             const open = withoutCookies => links.push(openFrame(endpoint, finish, withoutCookies));
-            const second = setTimeout(() => open(true), secondFrameAfter);
+            const second = setTimeout(() => open(!skipCookies), secondFrameAfter);
             const limit = setTimeout(() => finish(), giveUpAfter);
             function finish(link) {
                 clearTimeout(second); clearTimeout(limit);
@@ -66,7 +72,7 @@ window.InvitationAPI = (() => {
                 ready = undefined;
                 reject(new Error('Koneksi belum tersedia. Periksa internet Anda, lalu coba lagi.'));
             }
-            open(false);
+            open(skipCookies);
         });
         return ready;
     }
@@ -75,12 +81,10 @@ window.InvitationAPI = (() => {
         return new Promise((resolve, reject) => {
             const id = String(++lastId);
             const timeout = setTimeout(() => {
-                pending.delete(id);
-                // Replace a frame that stopped answering, unless another reply is still due.
-                if (!pending.size) { link.close(); ready = undefined; }
+                settle(link, id, true);
                 reject(new Error('Respons belum diterima. Periksa status kembali sebelum mengulang; penyimpanan mungkin sudah terjadi.'));
             }, 30000);
-            pending.set(id, { resolve, reject, timeout });
+            link.jobs.set(id, { resolve, reject, timeout });
             link.peer.postMessage({ type: 'invitation-request', channel: link.channel, id, action, payload }, link.origin);
         });
     }

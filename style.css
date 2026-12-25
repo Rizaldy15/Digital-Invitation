@@ -434,9 +434,7 @@ section p b {
     letter-spacing:.04em
 }
 .bank-box p {
-    margin-bottom:5px
-}
-.bank-box p {
+    margin-bottom:5px;
     font-size:14px;
     color:var(--muted)
 }

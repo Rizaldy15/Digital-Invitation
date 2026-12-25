@@ -27,6 +27,7 @@ Menu **3. Periksa kesiapan** menunjukkan apa yang akan dilihat tamu, dan menyebu
 ## Tamu, ucapan, dan petugas
 
 - **Menambah atau mengganti nama tamu:** ubah tab daftar tamu, lalu pilih **2. Sinkronkan nama tamu**. Link pribadi muncul di tab `Invitations`, kolom `Link Undangan`. Link tamu lama tidak berubah. Tamu yang dihapus dari daftar tidak bisa lagi membuka undangan.
+- **Mengganti link yang bocor atau rusak:** di tab `Invitations`, kosongkan `Token Undangan` milik tamu itu, lalu pilih **2. Sinkronkan nama tamu**. Link lama langsung mati, dan link penggantinya muncul di baris yang sama. Untuk QR, kosongkan `Token QR`.
 - **Menampilkan ucapan:** di tab `RSVP_Secure`, ubah `Status Tampil` dari `MENUNGGU` menjadi `TAMPIL`. Hanya ucapan dengan `Izin Publikasi` TRUE yang tampil.
 - **Memberi akses petugas:** pilih **Buat akses petugas**, lalu masukkan kodenya di halaman `staff.html` pada HP petugas. Kode berlaku 24 jam dan sekali pakai. Setelah aktif, HP itu bisa dipakai selama 36 jam, jadi aktivasi bisa dilakukan sehari sebelum acara.
 - **Mencabut akses:** ubah kolom `Aktif` menjadi FALSE di tab `Staff` atau `Invitations`.

@@ -173,7 +173,7 @@ test('RSVP binds identity, validates counts, escapes formulas, moderates and upd
     assert.ok(rows[1][5].startsWith("'="));
     assert.equal(e.api('wishes', { token: p.token }).data.length, 0);
     rows[1][7] = 'TAMPIL';
-    assert.equal(e.api('wishes', { token: p.token }).data.length, 1);
+    assert.deepEqual({ ...e.api('wishes', { token: p.token }).data[0] }, { name: 'Budi', message: p.message });
     rows[1][1] = new Date(0);
     assert.equal(e.api('rsvp', { ...p, attendance: 'Tidak Hadir', count: 0, consent: false }).ok, true);
     assert.equal(rows.length, 2); assert.equal(rows[1][4], 0); assert.equal(rows[1][7], 'MENUNGGU');
@@ -206,6 +206,20 @@ test('sync preserves IDs/tokens/check-in after sorting and renaming; removal rev
     assert.equal(e.guests[1][0], original[0]); assert.equal(e.guests[1][3], original[3]);
     assert.equal(e.guests[1][6], 'CHECKED'); assert.equal(e.guests[1][1], 'Budi Santoso');
     e.source.rows.pop(); e.context.syncGuests_(); assert.equal(e.guests[1][2], false);
+});
+test('links that Sheets damaged or the owner cleared are reported and replaced', () => {
+    const e = environment();
+    const [, budi, siti] = e.guests;
+    const [oldLink, ticket, invite] = [budi[5], budi[4], siti[3]];
+    assert.match(e.context.readiness_(), /Tamu aktif: 2$/m);
+    budi[3] = '#ERROR!'; siti[4] = '';
+    assert.match(e.context.readiness_(), /Tamu aktif: 2 \(2 dengan link atau QR rusak/);
+    e.context.syncGuests_();
+    assert.match(e.context.readiness_(), /Tamu aktif: 2$/m);
+    assert.notEqual(e.guests[1][5], oldLink);
+    assert.equal(e.api('guest', { token: new URL(e.guests[1][5]).searchParams.get('invite') }).data.name, 'Budi');
+    assert.equal(e.guests[1][4], ticket); assert.equal(e.guests[2][3], invite);
+    for (let i = 0; i < 1000; i++) assert.notEqual(e.context.mint_('invite')[0], '-');
 });
 test('duplicate source ID and unexpected schema stop processing', () => {
     const e = environment();
