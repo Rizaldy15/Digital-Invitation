@@ -35,7 +35,8 @@ function visit(name, run) {
                 const broken = visitor.brokenPages > 0;
                 if (broken) visitor.brokenPages--;
                 return route.fulfill({ contentType: 'text/html', body: broken ? 'Sorry, unable to open the file at this time.'
-                    : `<iframe src="https://n-test-0lu-script.googleusercontent.com/${search}"></iframe>` });
+                    : `<script>if (!document.cookie.includes('several-accounts')) document.write(
+                        '<iframe src="https://n-test-0lu-script.googleusercontent.com/${search}"></iframe>');</script>` });
             });
             await context.route('https://n-test-0lu-script.googleusercontent.com/**', route => {
                 const channel = new URL(route.request().url()).searchParams.get('channel');
@@ -175,6 +176,14 @@ visit('a failed connection recovers by itself, or with one tap', async visitor =
     await openInvitation(page);
     // Only the frame that answered stays.
     assert.equal(await page.locator('iframe[title="Koneksi aman undangan"]').count(), 1);
+});
+
+visit('a guest signed in to several Google accounts still gets in', async ({ page, google }) => {
+    await page.context().addCookies([{ name: 'several-accounts', value: '1', domain: 'script.google.com', path: '/', secure: true, sameSite: 'None' }]);
+    await page.clock.install();
+    await page.goto(google.guests[1][5]);
+    await page.clock.fastForward(10000);
+    await waitForText(page, '#guest-name', 'Budi');
 });
 
 visit('staff activate a phone, record an arrival, and can take it back', async visitor => {

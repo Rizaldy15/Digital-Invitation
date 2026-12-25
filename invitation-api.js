@@ -11,14 +11,16 @@ window.InvitationAPI = (() => {
         INVALID_ACTION: 'Fitur ini memerlukan versi Apps Script terbaru. Hubungi pengelola.',
         INVALID_INPUT: 'Periksa isian Anda.', SERVER_ERROR: 'Layanan belum dapat memproses permintaan.'
     };
-    // A busy Google may serve an error page instead of the bridge, and nothing reports that.
-    // So open a second frame when the first stays silent, and use whichever answers first.
+    // Google may serve an error page instead of the bridge, and nothing reports that. It happens when
+    // Google is busy, and to visitors signed in to several Google accounts, which web apps do not
+    // support. So when the first frame stays silent, open a second one without the visitor's Google
+    // cookies (in browsers that can), and use whichever answers first.
     const secondFrameAfter = 10000;
     const giveUpAfter = 30000;
     let ready, lastId = 0;
     const pending = new Map();
 
-    function openFrame(endpoint, onReady) {
+    function openFrame(endpoint, onReady, withoutCookies) {
         const channel = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
         const frame = document.createElement('iframe');
         const link = { channel, close() { window.removeEventListener('message', receive); frame.remove(); } };
@@ -41,6 +43,7 @@ window.InvitationAPI = (() => {
         }
         window.addEventListener('message', receive);
         frame.hidden = true; frame.title = 'Koneksi aman undangan'; frame.referrerPolicy = 'no-referrer';
+        frame.credentialless = withoutCookies;
         frame.src = endpoint + '?channel=' + channel;
         document.body.append(frame);
         return link;
@@ -53,8 +56,8 @@ window.InvitationAPI = (() => {
         }
         ready = new Promise((resolve, reject) => {
             const links = [];
-            const open = () => links.push(openFrame(endpoint, finish));
-            const second = setTimeout(open, secondFrameAfter);
+            const open = withoutCookies => links.push(openFrame(endpoint, finish, withoutCookies));
+            const second = setTimeout(() => open(true), secondFrameAfter);
             const limit = setTimeout(() => finish(), giveUpAfter);
             function finish(link) {
                 clearTimeout(second); clearTimeout(limit);
@@ -63,7 +66,7 @@ window.InvitationAPI = (() => {
                 ready = undefined;
                 reject(new Error('Koneksi belum tersedia. Periksa internet Anda, lalu coba lagi.'));
             }
-            open();
+            open(false);
         });
         return ready;
     }
