@@ -1,8 +1,8 @@
-// Tema biru malam ditetapkan langsung melalui CSS.
+// Tema ivory dan champagne ditetapkan melalui CSS pada branch dev.
 let isPlaying = false;
 
 function bukaUndangan() {
-    if (document.body.classList.contains('invitation-open')) return;
+    if (document.getElementById('open-invitation').disabled || document.body.classList.contains('invitation-open')) return;
 
     const cover = document.getElementById('cover');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -72,35 +72,6 @@ async function salinRekening() {
 // ============================
 document.addEventListener('DOMContentLoaded', function() {
 
-    // Fitur Nama Tamu dari URL
-    const urlParams = new URLSearchParams(window.location.search);
-    const to = urlParams.get('to');
-    if (to && document.getElementById('guest-name')) {
-        document.getElementById('guest-name').innerText = to;
-    }
-
-
-    // Penghitung Mundur (Countdown)
-    const targetDate = new Date("2027-10-02T10:00:00+07:00").getTime();
-    const countdownEl = document.getElementById("countdown");
-    if (countdownEl) {
-        const updateCountdown = function() {
-            const now = new Date().getTime();
-            const distance = targetDate - now;
-
-            if (distance > 0) {
-                document.getElementById("hari").innerText = Math.floor(distance / (1000 * 60 * 60 * 24));
-                document.getElementById("jam").innerText = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                document.getElementById("menit").innerText = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-                document.getElementById("detik").innerText = Math.floor((distance % (1000 * 60)) / 1000);
-            } else {
-                countdownEl.innerHTML = "<h3>Hari bahagia telah tiba</h3>";
-            }
-        };
-        updateCountdown();
-        setInterval(updateCountdown, 1000);
-    }
-
     // Animasi Scroll (Scroll Reveal menggunakan Intersection Observer)
     const reveals = document.querySelectorAll('.reveal');
     const revealOptions = {
@@ -121,7 +92,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // No success message until a real delivery service is configured.
     document.getElementById('rsvp-form').addEventListener('submit', e => e.preventDefault());
-    if (to) document.getElementById('nama').value = to;
+
     const attendance = document.getElementById('kehadiran');
     const guestCount = document.getElementById('jumlah-tamu');
     attendance.addEventListener('change', () => {
@@ -160,39 +131,4 @@ document.addEventListener('DOMContentLoaded', function() {
     music.addEventListener('play', syncMusic);
     music.addEventListener('pause', syncMusic);
     syncMusic();
-});
-
-
-// Google-hosted form uses google.script.run inside its own frame.
-// No no-cors fetch or assumed success response is used on GitHub Pages.
-document.addEventListener('DOMContentLoaded', function connectRsvp() {
-    const endpoint = String(window.RSVP_WEB_APP_URL || '').trim();
-    if (!endpoint) return;
-    let url;
-    try {
-        url = new URL(endpoint);
-        if (url.origin !== 'https://script.google.com' || !/^\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(url.pathname)) throw new Error('Invalid deployment URL');
-    } catch (error) {
-        document.getElementById('rsvp-status').textContent = 'Formulir sementara belum tersedia. Silakan coba lagi nanti.';
-        console.error('RSVP: gunakan URL deployment Apps Script https://script.google.com/macros/s/.../exec');
-        return;
-    }
-    const guestName = new URLSearchParams(window.location.search).get('to');
-    if (guestName) url.searchParams.set('to', guestName.slice(0, 100));
-    const host = document.getElementById('rsvp-connected');
-    const frame = document.createElement('iframe');
-    frame.title = 'Formulir RSVP dan ucapan untuk Nadia dan Aldy';
-    frame.className = 'rsvp-frame';
-    frame.loading = 'lazy';
-    frame.src = url.href;
-    const help = document.createElement('p');
-    help.className = 'form-note';
-    const link = document.createElement('a');
-    link.href = url.href;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    help.append(link);
-    host.append(frame, help);
-    host.hidden = false;
-    document.getElementById('rsvp-form').hidden = true;
 });
