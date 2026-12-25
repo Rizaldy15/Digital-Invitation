@@ -4,7 +4,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     const key = 'nadia-aldy-staff-session-v1';
     const $ = id => document.getElementById(id);
     const ticket = new URLSearchParams(location.hash.slice(1)).get('ticket');
+    const undoLabel = 'Batalkan check-in ini';
+    const undoConfirm = 'Ketuk sekali lagi untuk membatalkan';
     let session = '';
+    let undoTimer;
     try { session = localStorage.getItem(key) || ''; }
     catch (_) { $('status').textContent = 'Izinkan penyimpanan browser dan buka di Chrome biasa untuk aktivasi petugas.'; return; }
     if (session && !/^[\w-]{43}$/.test(session)) { localStorage.removeItem(key); session = ''; }
@@ -15,11 +18,14 @@ document.addEventListener('DOMContentLoaded', async () => {
             $('session').hidden = true; $('guest').hidden = true; $('activate').hidden = false;
         }
     };
+    const resetUndo = () => { clearTimeout(undoTimer); $('uncheck').textContent = undoLabel; };
     const displayGuest = g => {
         $('guest-name').textContent = g.name;
         $('attendance').textContent = g.checked ? 'SUDAH CHECKED · ' + new Date(g.checkedAt).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB' : 'Belum datang';
         $('attendance').className = g.checked ? 'checked' : '';
         $('checkin').hidden = g.checked;
+        $('uncheck').hidden = !g.checked;
+        resetUndo();
         $('guest').hidden = false;
     };
     async function inspect() {
@@ -37,6 +43,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         $('expires').textContent = 'Sesi berlaku sampai ' + new Date(s.expiresAt).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB';
         await inspect();
     }
+    async function start() {
+        $('retry').hidden = true; $('status').textContent = 'Memeriksa akses petugas…';
+        try { await loadSession(); }
+        catch (err) { showError(err); $('retry').hidden = !session; }
+    }
+    $('retry').addEventListener('click', start);
     $('activate').addEventListener('submit', async e => {
         e.preventDefault(); const button = e.target.querySelector('button'); button.disabled = true;
         $('status').textContent = 'Mengaktifkan browser…';
@@ -57,6 +69,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         } catch (err) { showError(err); }
         finally { $('checkin').disabled = false; }
     });
+    // Two taps, so a slip of the finger does not erase an arrival.
+    $('uncheck').addEventListener('click', async () => {
+        if ($('uncheck').textContent !== undoConfirm) {
+            $('uncheck').textContent = undoConfirm;
+            undoTimer = setTimeout(resetUndo, 5000);
+            return;
+        }
+        resetUndo(); $('uncheck').disabled = true; $('status').textContent = 'Membatalkan check-in…';
+        try {
+            displayGuest(await InvitationAPI.call('uncheck', { session, ticket }));
+            $('status').textContent = 'Check-in dibatalkan. Tamu tercatat belum datang.';
+        } catch (err) { showError(err); }
+        finally { $('uncheck').disabled = false; }
+    });
     $('refresh').addEventListener('click', async () => {
         $('refresh').disabled = true;
         try { await inspect(); } catch (err) { showError(err); }
@@ -72,6 +98,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         } catch (err) { showError(err); }
         finally { $('logout').disabled = false; }
     });
-    if (session) { try { await loadSession(); } catch (err) { showError(err); } }
+    if (session) await start();
     else { $('activate').hidden = false; $('status').textContent = 'Akses petugas diperlukan. Memindai QR saja tidak mengubah status tamu.'; }
 });

@@ -1,30 +1,54 @@
 /* Bound to the private guest spreadsheet. Owner functions end in _ and cannot
- * be invoked through google.script.run. See SECURITY-SETUP.md before deployment. */
+ * be invoked through google.script.run. See docs/apps-script.md before deployment. */
 const CONFIG = {
   spreadsheetId: '1mp3f_l-f6ZNi9FgUvmarQG7h5j7g6d8DGFsxRgTcdm4',
   siteUrl: 'https://rizaldy15.github.io/Digital-Invitation/',
-  // Fill these with the exact source tab/header names before syncing.
+  // Fill these with the exact source tab/header names before syncing, and keep
+  // your own values when pasting a newer version of this file.
   sources: [{ sheet: 'ISI_NAMA_TAB_TAMU', nameHeader: 'Nama' }],
-  sessionHours: 12
+  // Long enough to activate staff phones the evening before the event.
+  sessionHours: 36
 };
 const HEADERS = {
   Invitations: ['ID', 'Nama', 'Aktif', 'Token Undangan', 'Token QR', 'Link Undangan', 'Status', 'Waktu Checkin', 'Petugas'],
   Staff: ['ID', 'Nama', 'Aktif', 'Hash Aktivasi', 'Batas Aktivasi', 'Aktivasi Dipakai', 'Hash Sesi', 'Batas Sesi'],
   RSVP_Secure: ['ID Undangan', 'Waktu', 'Nama', 'Kehadiran', 'Jumlah', 'Ucapan', 'Izin Publikasi', 'Status Tampil'],
-  Event: ['Tanggal', 'Mulai Akad', 'Selesai Akad', 'Mulai Resepsi', 'Selesai Resepsi', 'Nama Venue', 'Alamat', 'Link Maps', 'Embed Maps']
+  Event: ['Tanggal', 'Mulai Akad', 'Selesai Akad', 'Mulai Resepsi', 'Selesai Resepsi', 'Nama Venue', 'Alamat', 'Link Maps', 'Embed Maps'],
+  Undangan_Rekening: ['Bank', 'Nomor Rekening', 'Atas Nama'],
+  Undangan_Orang_Tua: ['Ayah Nadia', 'Ibu Nadia', 'Ayah Aldy', 'Ibu Aldy']
 };
+// Filled in by hand. Stored as plain text so Sheets keeps leading zeros and typed dates.
+const TEXT_TABS = ['Event', 'Undangan_Rekening', 'Undangan_Orang_Tua'];
 
-function book_() { return SpreadsheetApp.openById(CONFIG.spreadsheetId); }
-function sheet_(name) {
+let openBook_;
+function book_() {
+  if (!openBook_) openBook_ = SpreadsheetApp.openById(CONFIG.spreadsheetId);
+  return openBook_;
+}
+function tab_(name) {
   const s = book_().getSheetByName(name);
   if (!s) throw new Error('SETUP_REQUIRED');
-  const expected = HEADERS[name];
-  if (expected && JSON.stringify(s.getRange(1, 1, 1, expected.length).getValues()[0]) !== JSON.stringify(expected)) throw new Error('SCHEMA_MISMATCH');
   return s;
 }
-function rows_(name) {
-  const s = sheet_(name);
-  return s.getLastRow() < 2 ? [] : s.getRange(2, 1, s.getLastRow() - 1, HEADERS[name].length).getValues();
+function checkHeader_(name, header) {
+  if (JSON.stringify(header) !== JSON.stringify(HEADERS[name])) throw new Error('SCHEMA_MISMATCH');
+}
+function sheet_(name) {
+  const s = tab_(name);
+  checkHeader_(name, s.getRange(1, 1, 1, HEADERS[name].length).getValues()[0]);
+  return s;
+}
+// Header and rows come from one read, because every call to Sheets makes guests wait.
+function rows_(name, asShown) {
+  const s = tab_(name);
+  const range = s.getRange(1, 1, Math.max(s.getLastRow(), 1), HEADERS[name].length);
+  const [header, ...rows] = asShown ? range.getDisplayValues() : range.getValues();
+  checkHeader_(name, header);
+  return rows;
+}
+// These tabs only add detail, so a missing or renamed one must not lock guests out.
+function optionalRows_(name, asShown) {
+  try { return rows_(name, asShown); } catch (err) { return []; }
 }
 function locked_(fn) {
   const lock = LockService.getScriptLock();
@@ -51,6 +75,7 @@ function text_(value, max) {
   return value.trim();
 }
 function safeCell_(value) { return /^[=+@\-\t\r\n]/.test(value) ? "'" + value : value; }
+function plainCell_(value) { return String(value).replace(/^'(?=[=+@\-\t\r\n])/, ''); }
 function active_(value) { return value === true || value === 'TRUE'; }
 function iso_(value) { return value instanceof Date ? value.toISOString() : ''; }
 function guest_(token, column) {
@@ -60,23 +85,68 @@ function guest_(token, column) {
   if (index < 0) throw new Error('INVALID_INVITATION');
   return { row: index + 2, values: list[index] };
 }
-function eventDetails_() {
-  const [date, akadStart, akadEnd, resepsiStart, resepsiEnd, venue, address, mapsUrl, mapEmbedUrl] = sheet_('Event')
-    .getRange(2, 1, 1, HEADERS.Event.length).getValues()[0]
-    .map(value => typeof value === 'string' ? value.trim() : null);
-  const dateCheck = new Date(date + 'T00:00:00Z');
-  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(dateCheck.getTime()) &&
-    dateCheck.toISOString().slice(0, 10) === date;
-  const timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
-  const validAkad = timePattern.test(akadStart) &&
-    (akadEnd === '' || (timePattern.test(akadEnd) && akadEnd > akadStart));
-  const validResepsi = timePattern.test(resepsiStart) && timePattern.test(resepsiEnd) && resepsiEnd > resepsiStart;
-  const validMaps = /^https:\/\/(?:www\.google\.com\/maps(?:[/?][^\s]*)?|maps\.app\.goo\.gl\/[\w-]+(?:\?[^\s]*)?)$/.test(mapsUrl);
-  const validEmbed = mapEmbedUrl === '' || /^https:\/\/www\.google\.com\/maps\/embed\?[^\s]+$/.test(mapEmbedUrl);
-  if (!validDate || !validAkad || !validResepsi || !venue || !address || !validMaps || !validEmbed) {
-    throw new Error('EVENT_NOT_READY');
+// Sheets often converts typed dates and times to its own types, so accept both forms.
+function date_(value) {
+  const text = value instanceof Date && Number.isFinite(value.getTime())
+    ? Utilities.formatDate(value, book_().getSpreadsheetTimeZone(), 'yyyy-MM-dd') : String(value).trim();
+  const parsed = new Date(text + 'T00:00:00Z');
+  return /^\d{4}-\d{2}-\d{2}$/.test(text) && Number.isFinite(parsed.getTime()) &&
+    parsed.toISOString().slice(0, 10) === text ? text : null;
+}
+// Reads the time as shown in the cell: the Date behind a time-only cell is in 1899,
+// where historical time zone offsets shift it by several minutes.
+function time_(shown) {
+  if (!shown) return '';
+  const m = /^(\d{1,2})[:.](\d{2})(?:[:.]\d{2})?\s*(AM|PM|WIB)?$/i.exec(shown);
+  if (!m) return null;
+  let hour = Number(m[1]);
+  if (/^[ap]m$/i.test(m[3])) {
+    if (hour < 1 || hour > 12) return null;
+    hour = hour % 12 + (/pm/i.test(m[3]) ? 12 : 0);
   }
-  return { date, akadStart, akadEnd, resepsiStart, resepsiEnd, venue, address, mapsUrl, mapEmbedUrl };
+  return hour > 23 || Number(m[2]) > 59 ? null : ('0' + hour).slice(-2) + ':' + m[2];
+}
+function checkEvent_() {
+  const [first = []] = rows_('Event', true);
+  const shown = HEADERS.Event.map((_, i) => String(first[i] || '').trim());
+  // Only the raw value says whether 06/11/2027 means November or June.
+  const [raw = []] = rows_('Event');
+  const date = date_(raw[0]);
+  const [akadStart, akadEnd, resepsiStart, resepsiEnd] = shown.slice(1, 5).map(time_);
+  const [venue, address, mapsUrl, mapEmbedUrl] = shown.slice(5);
+  const problems = [];
+  if (!date) problems.push('Tanggal harus seperti 2027-11-06.');
+  if (!akadStart || akadEnd === null || (akadEnd && akadEnd <= akadStart)) {
+    problems.push('Jam akad harus seperti 09:30. Jam selesai boleh kosong, atau harus setelah jam mulai.');
+  }
+  if (!resepsiStart || !resepsiEnd || resepsiEnd <= resepsiStart) {
+    problems.push('Jam resepsi harus seperti 11:15 dan 14:30, dengan jam selesai setelah jam mulai.');
+  }
+  if (!venue || !address) problems.push('Nama venue dan alamat harus diisi.');
+  if (!/^https:\/\/(?:(?:www\.)?google\.(?:com|co\.id)\/maps|maps\.google\.(?:com|co\.id)|maps\.app\.goo\.gl)(?:[/?]\S*)?$/.test(mapsUrl)) {
+    problems.push('Link Maps harus berupa link Google Maps, misalnya https://maps.app.goo.gl/...');
+  }
+  if (mapEmbedUrl && !/^https:\/\/www\.google\.com\/maps\/embed\?\S+$/.test(mapEmbedUrl)) {
+    problems.push('Embed Maps boleh kosong. Kalau diisi, harus diawali https://www.google.com/maps/embed?');
+  }
+  return { problems, details: { date, akadStart, akadEnd, resepsiStart, resepsiEnd, venue, address, mapsUrl, mapEmbedUrl } };
+}
+function eventDetails_() {
+  const { problems, details } = checkEvent_();
+  if (problems.length) throw new Error('EVENT_NOT_READY');
+  return details;
+}
+function gifts_() {
+  return optionalRows_('Undangan_Rekening', true).map(r => r.map(v => v.trim())).filter(r => r.every(Boolean))
+    .map(([bank, number, holder]) => ({ bank, number, holder }));
+}
+function family_() {
+  const [r] = optionalRows_('Undangan_Orang_Tua', true).map(row => row.map(v => v.trim()));
+  return r ? { bride: r.slice(0, 2), groom: r.slice(2, 4) } : null;
+}
+function previousRsvp_(id) {
+  const r = optionalRows_('RSVP_Secure').find(v => v[0] === id);
+  return r ? { attendance: String(r[3]), count: Number(r[4]) || 0, message: plainCell_(r[5]), consent: active_(r[6]) } : null;
 }
 function staff_(session) {
   const digest = hash_(token_(session));
@@ -107,7 +177,7 @@ function api(action, p) {
     switch (action) {
       case 'guest': {
         const g = guest_(p.token, 3).values;
-        result = { name: String(g[1]), ticket: g[4], event: eventDetails_() };
+        result = { name: String(g[1]), ticket: g[4], event: eventDetails_(), family: family_(), gifts: gifts_(), rsvp: previousRsvp_(g[0]) };
         break;
       }
       case 'rsvp': result = locked_(() => saveRsvp_(p)); break;
@@ -130,6 +200,11 @@ function api(action, p) {
           return attendance_(guest_(p.ticket, 4));
         }
         return attendance_(g);
+      }); break;
+      case 'uncheck': result = locked_(() => {
+        staff_(p.session);
+        sheet_('Invitations').getRange(guest_(p.ticket, 4).row, 7, 1, 3).clearContent();
+        return attendance_(guest_(p.ticket, 4));
       }); break;
       case 'logout': result = locked_(() => {
         const s = staff_(p.session);
@@ -163,7 +238,9 @@ function saveRsvp_(p) {
   const list = rows_('RSVP_Secure');
   const i = list.findIndex(r => r[0] === g[0]);
   if (i >= 0 && Date.now() - new Date(list[i][1]).getTime() < 5000) throw new Error('RATE_LIMIT');
-  const row = [g[0], new Date(), safeCell_(String(g[1])), p.attendance, p.attendance === 'Hadir' ? p.count : 0, safeCell_(message), p.consent, 'MENUNGGU'];
+  // Changing only the attendance keeps a message that was already approved.
+  const sameMessage = i >= 0 && plainCell_(list[i][5]) === message && active_(list[i][6]) === p.consent;
+  const row = [g[0], new Date(), safeCell_(String(g[1])), p.attendance, p.attendance === 'Hadir' ? p.count : 0, safeCell_(message), p.consent, sameMessage ? list[i][7] : 'MENUNGGU'];
   const s = sheet_('RSVP_Secure');
   s.getRange(i >= 0 ? i + 2 : s.getLastRow() + 1, 1, 1, row.length).setValues([row]);
   return { saved: true };
@@ -173,6 +250,7 @@ function saveRsvp_(p) {
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Undangan Aman')
     .addItem('1. Siapkan tab', 'setup_').addItem('2. Sinkronkan nama tamu', 'syncGuests_')
+    .addItem('3. Periksa kesiapan', 'checkSetup_')
     .addItem('Buat akses petugas', 'createStaff_').addToUi();
 }
 function setup_() {
@@ -181,9 +259,32 @@ function setup_() {
   const b = book_();
   Object.keys(HEADERS).forEach(name => {
     let s = b.getSheetByName(name);
-    if (!s) { s = b.insertSheet(name); s.appendRow(HEADERS[name]); s.setFrozenRows(1); }
+    if (!s) {
+      s = b.insertSheet(name); s.appendRow(HEADERS[name]); s.setFrozenRows(1);
+      if (TEXT_TABS.includes(name)) s.getRange(2, 1, 50, HEADERS[name].length).setNumberFormat('@');
+    }
     sheet_(name);
   });
+}
+// Shows the owner what guests would get, before any link is shared.
+function readiness_() {
+  const { problems, details } = checkEvent_();
+  const guests = rows_('Invitations').filter(r => active_(r[2])).length;
+  const gifts = gifts_().length;
+  const family = family_();
+  const lines = problems.length ? ['Undangan BELUM bisa dibuka tamu. Perbaiki tab Event:'].concat(problems.map(p => '- ' + p)) : [
+    'Undangan siap dibuka tamu.',
+    'Tanggal: ' + new Date(details.date + 'T00:00:00Z').toLocaleDateString('id-ID', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+    'Akad: ' + details.akadStart + (details.akadEnd ? ' sampai ' + details.akadEnd : ' sampai selesai'),
+    'Resepsi: ' + details.resepsiStart + ' sampai ' + details.resepsiEnd,
+    'Lokasi: ' + details.venue
+  ];
+  return lines.concat('', 'Tamu aktif: ' + guests,
+    'Rekening yang tampil: ' + (gifts || 'belum ada, bagian Tanda Kasih disembunyikan'),
+    'Nama orang tua: ' + (family && family.bride.concat(family.groom).every(Boolean) ? 'lengkap' : 'belum lengkap di tab Undangan_Orang_Tua')).join('\n');
+}
+function checkSetup_() {
+  SpreadsheetApp.getUi().alert(readiness_());
 }
 function syncGuests_() {
   return locked_(() => {

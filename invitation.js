@@ -87,7 +87,7 @@ function renderEvent(event) {
 
         const time = card.querySelector('.event-time');
         const suffix = time.querySelector('span');
-        time.prepend(displayTime(start) + (end ? ' - ' + displayTime(end) + ' ' : ' WIB '));
+        time.replaceChildren(displayTime(start) + (end ? ' - ' + displayTime(end) + ' ' : ' WIB '), suffix);
         suffix.textContent = end ? 'WIB' : '- selesai';
         card.querySelector('a[download]').href = calendarUrl({
             id, title: card.querySelector('h3').textContent, date,
@@ -97,77 +97,135 @@ function renderEvent(event) {
     startCountdown(inWib(event.akadStart));
 }
 
-document.addEventListener('DOMContentLoaded', async () => {
+function renderFamily(family) {
+    for (const [id, intro, parents] of [
+        ['bride-parents', 'Putri dari', family && family.bride],
+        ['groom-parents', 'Putra dari', family && family.groom]
+    ]) {
+        const [father, mother] = parents || [];
+        const names = [father && 'Bapak ' + father, mother && 'Ibu ' + mother].filter(Boolean);
+        const line = document.getElementById(id);
+        line.textContent = intro + ' ' + names.join('\n& ');
+        line.hidden = !names.length;
+    }
+}
+
+function renderGifts(gifts = []) {
+    const template = document.getElementById('gift-template');
+    document.getElementById('gift-list').replaceChildren(...gifts.map(({ bank, number, holder }) => {
+        const box = template.content.firstElementChild.cloneNode(true);
+        box.querySelector('h3').textContent = bank;
+        box.querySelector('.account-number').textContent = number;
+        box.querySelector('.account-holder').textContent = 'a.n. ' + holder;
+        box.querySelector('button').addEventListener('click', () => salinRekening(number.replace(/\D/g, '')));
+        return box;
+    }));
+    document.getElementById('tanda-kasih').hidden = !gifts.length;
+}
+
+function renderTicket({ name, ticket }) {
+    document.getElementById('ticket-name').textContent = name;
+    const url = new URL('staff.html', location.href);
+    url.search = ''; url.hash = 'ticket=' + ticket;
+    const qr = qrcode(0, 'M');
+    qr.addData(url.href); qr.make();
+    const img = document.createElement('img');
+    img.src = qr.createDataURL(6, 24); img.alt = 'QR masuk untuk ' + name;
+    document.getElementById('ticket-qr').replaceChildren(img);
+    const download = document.getElementById('ticket-download');
+    download.href = img.src; download.download = 'QR-undangan.gif';
+    document.getElementById('ticket-card').hidden = false;
+    document.getElementById('ticket-status').textContent = 'Tunjukkan QR ini kepada penerima tamu. Simpan gambarnya sebelum berangkat.';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
     const token = new URLSearchParams(location.search).get('invite');
     const open = document.getElementById('open-invitation');
+    const retry = document.getElementById('retry-invitation');
     const access = document.getElementById('access-status');
-    const status = document.getElementById('ticket-status');
     const name = document.getElementById('guest-name');
     const form = document.getElementById('rsvp-form');
     const rsvpStatus = document.getElementById('rsvp-status');
     const submit = form.querySelector('button[type="submit"]');
     const attendance = document.getElementById('kehadiran');
     const count = document.getElementById('jumlah-tamu');
-    document.getElementById('nama').readOnly = true;
+    const message = document.getElementById('ucapan');
+    const consent = document.getElementById('publish-consent');
     if (!token) return;
     if (!/^[\w-]{43}$/.test(token)) {
         access.textContent = 'Link undangan tidak valid. Gunakan link pribadi dari pengundang.';
         return;
     }
-    access.textContent = 'Memverifikasi link undangan…';
-    try {
-        const guest = await InvitationAPI.call('guest', { token });
-        if (!guest.event) throw new Error('Detail acara belum tersedia. Silakan hubungi pengundang.');
-        name.textContent = guest.name;
-        document.getElementById('nama').value = guest.name;
-        document.getElementById('ticket-name').textContent = guest.name;
-        const url = new URL('staff.html', location.href);
-        url.search = ''; url.hash = 'ticket=' + guest.ticket;
-        const qr = qrcode(0, 'M');
-        qr.addData(url.href); qr.make();
-        const img = document.createElement('img');
-        img.src = qr.createDataURL(6, 24); img.alt = 'QR masuk untuk ' + guest.name;
-        document.getElementById('ticket-qr').replaceChildren(img);
-        const download = document.getElementById('ticket-download');
-        download.href = img.src; download.download = 'QR-undangan.gif';
-        document.getElementById('ticket-card').hidden = false;
-        status.textContent = 'Tunjukkan QR ini kepada penerima tamu. Simpan gambarnya sebelum berangkat.';
+
+    function prepareRsvp({ name: guestName, rsvp }) {
+        document.getElementById('nama').value = guestName;
         submit.disabled = false; submit.textContent = 'Kirim RSVP';
         rsvpStatus.textContent = 'Nama mengikuti daftar undangan. Jawaban berikutnya memperbarui RSVP Anda.';
-        async function wishes() {
-            const host = document.getElementById('wishes');
-            try {
-                const items = await InvitationAPI.call('wishes', { token });
-                host.replaceChildren();
-                items.forEach(item => {
-                    const article = document.createElement('article');
-                    const author = document.createElement('strong'); author.textContent = item.name;
-                    const message = document.createElement('p'); message.textContent = item.message;
-                    article.append(author, message); host.append(article);
-                });
-                if (!items.length) host.textContent = 'Belum ada ucapan yang dipublikasikan.';
-            } catch (err) { host.textContent = err.message; }
-        }
-        document.getElementById('refresh-wishes').addEventListener('click', wishes);
-        wishes();
-        form.addEventListener('submit', async event => {
-            event.preventDefault();
-            if (submit.disabled || !form.reportValidity()) return;
-            submit.disabled = true; rsvpStatus.textContent = 'Menyimpan…';
-            try {
-                await InvitationAPI.call('rsvp', { token, attendance: attendance.value,
-                    count: attendance.value === 'Hadir' ? Number(count.value) : 0,
-                    message: document.getElementById('ucapan').value,
-                    consent: document.getElementById('publish-consent').checked });
-                rsvpStatus.textContent = 'RSVP tersimpan. Terima kasih! Ucapan ditampilkan setelah disetujui pengelola.';
-            } catch (err) { rsvpStatus.textContent = err.message; }
-            finally { submit.disabled = false; }
-        });
-        renderEvent(guest.event);
-        access.hidden = true;
-        open.disabled = false;
-    } catch (err) {
-        name.textContent = 'Tamu Undangan';
-        access.textContent = err.message;
+        if (!rsvp) return;
+        attendance.value = rsvp.attendance;
+        attendance.dispatchEvent(new Event('change'));
+        count.value = rsvp.count || 1;
+        message.value = rsvp.message;
+        consent.checked = rsvp.consent;
+        submit.textContent = 'Perbarui RSVP';
+        rsvpStatus.textContent = 'Jawaban Anda sebelumnya sudah dimuat. Ubah bila perlu, lalu kirim kembali.';
     }
+
+    async function loadWishes() {
+        const host = document.getElementById('wishes');
+        try {
+            const items = await InvitationAPI.call('wishes', { token });
+            host.replaceChildren();
+            items.forEach(item => {
+                const article = document.createElement('article');
+                const author = document.createElement('strong'); author.textContent = item.name;
+                const text = document.createElement('p'); text.textContent = item.message;
+                article.append(author, text); host.append(article);
+            });
+            if (!items.length) host.textContent = 'Belum ada ucapan yang dipublikasikan.';
+        } catch (err) { host.textContent = err.message; }
+    }
+
+    async function verify() {
+        retry.hidden = true; open.hidden = false;
+        access.textContent = 'Memverifikasi link undangan…';
+        const slow = setTimeout(() => { access.textContent = 'Masih menghubungkan. Mohon tunggu sebentar…'; }, 8000);
+        try {
+            const guest = await InvitationAPI.call('guest', { token });
+            if (!guest.event) throw new Error('Detail acara belum tersedia. Silakan hubungi pengundang.');
+            name.textContent = guest.name;
+            renderFamily(guest.family);
+            renderGifts(guest.gifts);
+            renderTicket(guest);
+            prepareRsvp(guest);
+            renderEvent(guest.event);
+            loadWishes();
+            access.hidden = true;
+            open.disabled = false;
+        } catch (err) {
+            name.textContent = 'Tamu Undangan';
+            access.textContent = err.message;
+            // A wrong or revoked link stays wrong; any other failure may pass on a second try.
+            retry.hidden = err.code === 'INVALID_INVITATION' || err.code === 'INVALID_TOKEN';
+            open.hidden = !retry.hidden;
+        } finally { clearTimeout(slow); }
+    }
+
+    document.getElementById('refresh-wishes').addEventListener('click', loadWishes);
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (submit.disabled || !form.reportValidity()) return;
+        submit.disabled = true; rsvpStatus.textContent = 'Menyimpan…';
+        try {
+            await InvitationAPI.call('rsvp', { token, attendance: attendance.value,
+                count: attendance.value === 'Hadir' ? Number(count.value) : 0,
+                message: message.value,
+                consent: consent.checked });
+            submit.textContent = 'Perbarui RSVP';
+            rsvpStatus.textContent = 'RSVP tersimpan. Terima kasih! Ucapan ditampilkan setelah disetujui pengelola.';
+        } catch (err) { rsvpStatus.textContent = err.message; }
+        finally { submit.disabled = false; }
+    });
+    retry.addEventListener('click', verify);
+    verify();
 });

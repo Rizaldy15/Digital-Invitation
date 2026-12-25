@@ -4,9 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex, nofollow">
     <title>Nadia & Aldy — The Wedding</title>
     <meta name="theme-color" content="#faf6ef">
     <meta name="description" content="Undangan pernikahan Nadia & Aldy. Sebuah awal, untuk selamanya.">
+    <!-- Pratinjau link di WhatsApp. Tanpa tanggal dan lokasi, karena siapa pun bisa melihatnya. -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Undangan Pernikahan Nadia & Aldy">
+    <meta property="og:description" content="Buka undangan Anda untuk melihat detail acara dan mengirim RSVP.">
+    <meta property="og:url" content="https://rizaldy15.github.io/Digital-Invitation/">
+    <meta property="og:image" content="https://rizaldy15.github.io/Digital-Invitation/images/preview.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
 
     <script src="rsvp-config.js"></script>
     <script src="script.js"></script>
@@ -15,7 +24,6 @@
     <script src="invitation.js" defer></script>
 
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="photo-config.css">
     <link rel="stylesheet" href="photo-layout.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,7 +35,6 @@
          BAGIAN COVER & NAMA TAMU
          ============================ -->
     <div id="cover">
-    <div class="night-sky" aria-hidden="true"><div class="star-field"></div><i class="meteor meteor-one"></i><i class="meteor meteor-two"></i><i class="meteor meteor-three"></i></div>
         <div class="cover-copy"><div class="cover-monogram" aria-hidden="true">N &amp; A</div>
         <p class="eyebrow">THE WEDDING OF</p>
         <h1>Nadia <em>&</em> Aldy</h1>
@@ -35,6 +42,7 @@
         <div class="cover-guest"><p>Dengan hormat, kami mengundang</p>
         <div class="guest-name" id="guest-name">Tamu Undangan</div></div>
         <button class="btn" id="open-invitation" type="button" onclick="bukaUndangan()" disabled>Buka Undangan <span aria-hidden="true">↗</span></button>
+        <button class="btn" id="retry-invitation" type="button" hidden>Coba lagi</button>
         <p class="cover-status" id="access-status" role="status">Gunakan link undangan pribadi dari pengundang.</p>
         <p class="cover-note">SEBUAH AWAL, UNTUK SELAMANYA</p>
         </div>
@@ -44,13 +52,13 @@
          MUSIK LATAR
          ============================ -->
     <button id="music-btn" onclick="toggleMusic()">🎵</button>
-    <audio id="bg-music" loop>
+    <audio id="bg-music" loop preload="none">
         <source src="audio/To be loved by you.mp3" type="audio/mpeg">
     </audio>
 
     <main id="main-content">
         <header class="opening" id="beranda" tabindex="-1"><img class="opening-portrait" src="images/batamu_spc.jpg" alt="Nadia dan Aldy bersama" loading="lazy"><p class="eyebrow">SEBUAH AWAL, UNTUK SELAMANYA</p><h2>Nadia <em>&</em> Aldy</h2><p id="event-summary"></p><div class="star-divider" aria-hidden="true">✧ ─── ✦ ─── ✧</div>
-            <p class="intro-copy">Dengan penuh rasa syukur, kami mengundang Anda<br>menjadi bagian dari hari bahagia kami.</p>
+            <p class="intro-copy">Dengan penuh rasa syukur, kami mengundang Anda menjadi bagian dari hari bahagia kami.</p>
             <a class="text-link" href="#acara">Lihat rangkaian acara ↓</a>
         </header>
         <!-- Level 1: Kutipan (Quote) -->
@@ -66,15 +74,13 @@
             <div class="couple-wrapper">
                 <div class="person">
                     <img class="portrait-photo" src="images/diul_main1.png" alt="Nadia Andira Rizqie" loading="lazy">
-                    <h3>Nadia Andira Rizqie S.Ak.</h3>
-                    <p>Putri dari Bapak Mangatash Rudy Napitupulu</p>
-                    <p>& Ibu Dwi Wulandari </p>
+                    <h3>Nadia Andira Rizqie, S.Ak.</h3>
+                    <p class="parents" id="bride-parents" hidden></p>
                 </div>
                 <div class="person">
                     <img class="portrait-photo" src="images/copy_aldy.jpg" alt="Muhammad Rizaldy Amin" loading="lazy">
-                    <h3>Muhammad Rizaldy Amin S.Kom.</h3>
-                    <p>Putra dari Bapak Chalid Amin </p>
-                    <p>& Ibu Yusnani</p>
+                    <h3>Muhammad Rizaldy Amin, S.Kom.</h3>
+                    <p class="parents" id="groom-parents" hidden></p>
                 </div>
             </div>
         </section>
@@ -168,24 +174,21 @@
             </form>
             <div class="guest-wishes"><h3>Ucapan & doa</h3><div id="wishes" aria-live="polite">Ucapan tersedia setelah undangan diverifikasi.</div><button id="refresh-wishes" class="btn btn-outline" type="button">Perbarui ucapan</button></div>
         </section>
-        <!-- Level 2: Amplop Digital -->
-        <section class="reveal gift-section" id="tanda-kasih">
+        <!-- Level 2: Amplop Digital. Isinya dari tab Undangan_Rekening, hanya untuk tamu terverifikasi. -->
+        <section class="reveal gift-section" id="tanda-kasih" hidden>
             <p class="eyebrow">A LITTLE TOKEN OF LOVE</p><h2>Tanda kasih</h2>
             <p>Bagi keluarga dan sahabat yang ingin memberikan tanda kasih, dapat melalui rekening berikut:</p>
             <details class="gift-details"><summary>Lihat rekening<span aria-hidden="true">＋</span></summary>
-            <div class="bank-box">
-                <h3>BSI(Bank Syariah Indonesia)</h3>
-                <p id="norek" style="font-size: 1.5em; font-weight: bold;">8922773850</p>
-                <p>a.n Muhammad Rizaldy Amin</p>
-                <button class="btn" onclick="salinRekening()">Salin No. Rekening</button>
-            </div>
-            <div class="bank-box">
-                <h3>BNI(Bank Negara Indonesia)</h3>
-                <p id="norek" style="font-size: 1.5em; font-weight: bold;">1051588062</p>
-                <p>a.n Nadia Andira Rizqie</p>
-                <button class="btn" onclick="salinRekening()">Salin No. Rekening</button>
-            </div>
+            <div id="gift-list"></div>
             </details>
+            <template id="gift-template">
+                <div class="bank-box">
+                    <h3></h3>
+                    <p class="account-number"></p>
+                    <p class="account-holder"></p>
+                    <button class="btn" type="button">Salin No. Rekening</button>
+                </div>
+            </template>
         </section>
 
         <footer class="closing-paper"><div class="closing-copy"><span class="star-divider" aria-hidden="true">✧</span>

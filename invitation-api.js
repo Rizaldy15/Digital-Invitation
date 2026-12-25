@@ -8,54 +8,77 @@ window.InvitationAPI = (() => {
         SETUP_REQUIRED: 'Layanan belum disiapkan oleh pengelola.', SCHEMA_MISMATCH: 'Struktur spreadsheet perlu diperiksa pengelola.',
         EVENT_NOT_READY: 'Detail acara belum tersedia. Silakan hubungi pengundang.',
         BUSY: 'Layanan sedang sibuk. Silakan coba lagi.', RATE_LIMIT: 'Tunggu beberapa detik sebelum mengirim kembali.',
+        INVALID_ACTION: 'Fitur ini memerlukan versi Apps Script terbaru. Hubungi pengelola.',
         INVALID_INPUT: 'Periksa isian Anda.', SERVER_ERROR: 'Layanan belum dapat memproses permintaan.'
     };
-    let ready, peer, peerOrigin;
+    // A busy Google may serve an error page instead of the bridge, and nothing reports that.
+    // So open a second frame when the first stays silent, and use whichever answers first.
+    const secondFrameAfter = 10000;
+    const giveUpAfter = 30000;
+    let ready, lastId = 0;
     const pending = new Map();
+
+    function openFrame(endpoint, onReady) {
+        const channel = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+        const frame = document.createElement('iframe');
+        const link = { channel, close() { window.removeEventListener('message', receive); frame.remove(); } };
+        function receive(event) {
+            const m = event.data;
+            if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(event.origin) || !m || m.channel !== channel) return;
+            if (m.type === 'invitation-ready' && !link.peer) {
+                link.peer = event.source; link.origin = event.origin; onReady(link);
+            } else if (m.type === 'invitation-result' && event.source === link.peer && event.origin === link.origin) {
+                const job = pending.get(m.id);
+                if (!job) return;
+                clearTimeout(job.timeout); pending.delete(m.id);
+                if (m.result && m.result.ok) job.resolve(m.result.data);
+                else {
+                    const code = m.result && m.result.error;
+                    const error = new Error(messages[code] || 'Permintaan gagal. Silakan coba lagi.');
+                    error.code = code; job.reject(error);
+                }
+            }
+        }
+        window.addEventListener('message', receive);
+        frame.hidden = true; frame.title = 'Koneksi aman undangan'; frame.referrerPolicy = 'no-referrer';
+        frame.src = endpoint + '?channel=' + channel;
+        document.body.append(frame);
+        return link;
+    }
     function connect() {
         if (ready) return ready;
+        const endpoint = String(window.RSVP_WEB_APP_URL || '');
+        if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(endpoint)) {
+            return Promise.reject(new Error('URL Apps Script belum dikonfigurasi.'));
+        }
         ready = new Promise((resolve, reject) => {
-            const endpoint = String(window.RSVP_WEB_APP_URL || '');
-            if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(endpoint)) {
-                reject(new Error('URL Apps Script belum dikonfigurasi.')); return;
+            const links = [];
+            const open = () => links.push(openFrame(endpoint, finish));
+            const second = setTimeout(open, secondFrameAfter);
+            const limit = setTimeout(() => finish(), giveUpAfter);
+            function finish(link) {
+                clearTimeout(second); clearTimeout(limit);
+                links.forEach(other => { if (other !== link) other.close(); });
+                if (link) { resolve(link); return; }
+                ready = undefined;
+                reject(new Error('Koneksi belum tersedia. Periksa internet Anda, lalu coba lagi.'));
             }
-            const channel = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
-            const timeout = setTimeout(() => reject(new Error('Koneksi belum tersedia. Muat ulang untuk mencoba lagi; status belum diubah.')), 30000);
-            window.addEventListener('message', event => {
-                const m = event.data;
-                if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(event.origin) || !m || m.channel !== channel) return;
-                if (m.type === 'invitation-ready' && !peer) {
-                    peer = event.source; peerOrigin = event.origin; clearTimeout(timeout); resolve();
-                } else if (m.type === 'invitation-result' && event.source === peer && event.origin === peerOrigin) {
-                    const job = pending.get(m.id);
-                    if (!job) return;
-                    clearTimeout(job.timeout); pending.delete(m.id);
-                    if (m.result && m.result.ok) job.resolve(m.result.data);
-                    else {
-                        const code = m.result && m.result.error;
-                        const error = new Error(messages[code] || 'Permintaan gagal. Silakan coba lagi.');
-                        error.code = code; job.reject(error);
-                    }
-                }
-            });
-            const frame = document.createElement('iframe');
-            frame.hidden = true; frame.title = 'Koneksi aman undangan'; frame.referrerPolicy = 'no-referrer';
-            frame.src = endpoint + '?channel=' + channel;
-            document.body.append(frame);
-            connect.channel = channel;
+            open();
         });
         return ready;
     }
     async function call(action, payload) {
-        await connect();
+        const link = await connect();
         return new Promise((resolve, reject) => {
-            const id = crypto.randomUUID();
+            const id = String(++lastId);
             const timeout = setTimeout(() => {
                 pending.delete(id);
+                // Replace a frame that stopped answering, unless another reply is still due.
+                if (!pending.size) { link.close(); ready = undefined; }
                 reject(new Error('Respons belum diterima. Periksa status kembali sebelum mengulang; penyimpanan mungkin sudah terjadi.'));
             }, 30000);
             pending.set(id, { resolve, reject, timeout });
-            peer.postMessage({ type: 'invitation-request', channel: connect.channel, id, action, payload }, peerOrigin);
+            link.peer.postMessage({ type: 'invitation-request', channel: link.channel, id, action, payload }, link.origin);
         });
     }
     return { call };
