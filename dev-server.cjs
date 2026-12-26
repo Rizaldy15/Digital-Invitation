@@ -4,7 +4,7 @@ const { extname, join } = require('node:path');
 
 const pagesAndScripts = new Set([
     'index.html', 'staff.html',
-    'style.css', 'photo-config.css', 'photo-layout.css', 'staff.css',
+    'style.css', 'photo-layout.css', 'staff.css',
     'script.js', 'rsvp-config.js', 'invitation-api.js', 'invitation.js', 'staff.js'
 ]);
 const contentTypes = {

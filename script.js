@@ -53,12 +53,11 @@ function toggleMusic() {
     }
 }
 
-async function salinRekening() {
-    const norek = document.getElementById('norek').innerText;
+async function salinRekening(norek) {
     const toast = document.getElementById('toast');
     try {
         await navigator.clipboard.writeText(norek);
-        toast.textContent = 'Nomor rekening berhasil disalin.';
+        toast.textContent = 'Nomor rekening ' + norek + ' berhasil disalin.';
     } catch (error) {
         toast.textContent = 'Silakan salin nomor rekening secara manual: ' + norek;
     }
@@ -100,16 +99,6 @@ document.addEventListener('DOMContentLoaded', function() {
         guestCount.disabled = !attending;
         guestCount.required = attending;
     });
-    const field = document.querySelector('.star-field');
-    const fragment = document.createDocumentFragment();
-    for (let i = 0; i < 95; i++) {
-        const star = document.createElement('i');
-        star.className = 'star';
-        star.style.cssText = '--size:' + (i % 5 === 0 ? 2 : 1) + 'px;--duration:' + (3 + i % 7) + 's;--delay:-' + (i % 11) + 's;left:' + ((i * 37.31) % 100) + '%;top:' + ((i * 23.17) % 100) + '%';
-        fragment.appendChild(star);
-    }
-    field.appendChild(fragment);
-    document.addEventListener('visibilitychange', () => document.body.classList.toggle('motion-paused', document.hidden));
     const navObserver = new IntersectionObserver(entries => {
         entries.forEach(entry => {
             if (!entry.isIntersecting) return;
