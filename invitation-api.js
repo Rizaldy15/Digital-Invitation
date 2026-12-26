@@ -11,17 +11,17 @@ window.InvitationAPI = (() => {
         INVALID_ACTION: 'Fitur ini memerlukan versi Apps Script terbaru. Hubungi pengelola.',
         INVALID_INPUT: 'Periksa isian Anda.', SERVER_ERROR: 'Layanan belum dapat memproses permintaan.'
     };
-    // Google may serve an error page instead of the bridge, and nothing reports that. It happens when
-    // Google is busy, and to visitors signed in to several Google accounts, which web apps do not
-    // support. So when the first frame stays silent, open a second one without the visitor's Google
-    // cookies (in browsers that can), and use whichever answers first.
+    // Web apps do not support visitors signed in to several Google accounts, so the first frame goes
+    // without the visitor's Google cookies (in browsers that can). Google may still serve an error
+    // page instead of the bridge, for example when it is busy, and nothing reports that. So when the
+    // first frame stays silent, open a second one with cookies, and use whichever answers first.
     const secondFrameAfter = 10000;
     const giveUpAfter = 30000;
-    let ready, lastId = 0, skipCookies = false;
+    let ready, lastId = 0, skipCookies = true;
 
-    // The same trouble can also show up later: a frame that gets no reply, or whose requests Google
-    // refuses, which the bridge reports as SERVER_ERROR. The next request then gets a new frame, of
-    // the same kind only if this one ever worked. The failed one stays while it owes a reply.
+    // Trouble can also show up later: a frame that gets no reply, or whose requests Google refuses,
+    // which the bridge reports as SERVER_ERROR. The next request then gets a new frame, of the same
+    // kind only if this one ever worked. The failed one stays while it owes a reply.
     function settle(link, id, failed) {
         link.jobs.delete(id);
         if (!failed) link.worked = true;

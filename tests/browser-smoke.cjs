@@ -181,22 +181,23 @@ visit('a failed connection recovers by itself, or with one tap', async visitor =
     assert.equal(await page.locator('iframe[title="Koneksi aman undangan"]').count(), 1);
 });
 
-visit('a guest signed in to several Google accounts still gets in', async ({ page, google, delays }) => {
-    const signIn = domain => page.context().addCookies([{ name: 'several-accounts', value: '1', domain, path: '/', secure: true, sameSite: 'None' }]);
+visit('a guest signed in to several Google accounts gets in at once', async ({ page, google }) => {
+    // Google would show these visitors an error page, or refuse the requests of the script.
+    await page.context().addCookies(['script.google.com', 'n-test-0lu-script.googleusercontent.com'].map(domain =>
+        ({ name: 'several-accounts', value: '1', domain, path: '/', secure: true, sameSite: 'None' })));
     await page.clock.install();
-    // Google shows an error page instead of the script,
-    await signIn('script.google.com');
     await page.goto(google.guests[1][5]);
-    await page.clock.fastForward(10000);
     await waitForText(page, '#guest-name', 'Budi');
-    // or the script opens but Google refuses its requests.
-    await page.context().clearCookies();
-    await signIn('n-test-0lu-script.googleusercontent.com');
+});
+
+visit('a connection that Google refuses is replaced by the other kind', async ({ page, google, delays }) => {
+    await page.addInitScript(() => { if (window.credentialless) window.appsScript = () => Promise.reject(); });
+    await page.clock.install();
     await page.goto(google.guests[1][5]);
     await waitForText(page, '#access-status', 'belum dapat memproses');
     await page.getByRole('button', { name: 'Coba lagi' }).click();
     await waitForText(page, '#guest-name', 'Budi');
-    // A lost reply later on does not bring back the connection that Google refuses.
+    // A lost reply later on does not bring back the kind that Google refuses.
     await openInvitation(page);
     await waitForText(page, '#wishes', 'Belum ada ucapan');
     delays.wishes = never;
@@ -228,9 +229,9 @@ visit('a request without a reply does not hold up the next one', async ({ page, 
     await waitForText(page, '#wishes', 'Respons belum diterima');
     await page.locator('#refresh-wishes').click();
     await waitForText(page, '#wishes', 'Belum ada ucapan');
-    // The new connection uses cookies too, because that worked before.
+    // The new connection goes without cookies too, because that worked before.
     const connections = page.locator('iframe[title="Koneksi aman undangan"]');
-    assert.deepEqual(await connections.evaluateAll(frames => frames.map(frame => frame.credentialless)), [false, false]);
+    assert.deepEqual(await connections.evaluateAll(frames => frames.map(frame => frame.credentialless)), [true, true]);
     // The old connection still delivers the reply it owed, and only then closes.
     replyToRsvp();
     await waitForText(page, '#rsvp-status', 'RSVP tersimpan');
