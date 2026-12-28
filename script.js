@@ -1,5 +1,3 @@
-let isPlaying = false;
-
 function bukaUndangan() {
     if (document.getElementById('open-invitation').disabled || document.body.classList.contains('invitation-open')) return;
 
@@ -35,24 +33,13 @@ function bukaUndangan() {
 
 }
 
+// The button follows the player's own play and pause events (syncMusic below).
 function toggleMusic() {
     const music = document.getElementById('bg-music');
-    const musicBtn = document.getElementById('music-btn');
-    if (isPlaying) {
-        music.pause();
-        musicBtn.innerText = '🔇';
-        isPlaying = false;
-    } else {
-        const playPromise = music.play();
-        musicBtn.innerText = '🎵';
-        isPlaying = true;
-        if (playPromise !== undefined) {
-            playPromise.catch(() => {
-                isPlaying = false;
-                musicBtn.innerText = '🔇';
-            });
-        }
-    }
+    if (!music.paused) return music.pause();
+    // After a failed download, for example without a signal, the player needs a fresh start.
+    if (music.networkState === music.NETWORK_NO_SOURCE) music.load();
+    music.play().catch(() => music.pause());
 }
 
 async function salinRekening(norek) {
@@ -113,7 +100,7 @@ document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('main [id]').forEach(el => { if (document.querySelector('.bottom-nav a[href="#' + el.id + '"]')) navObserver.observe(el); });
     const music = document.getElementById('bg-music');
     const syncMusic = () => {
-        isPlaying = !music.paused;
+        const isPlaying = !music.paused;
         const button = document.getElementById('music-btn');
         button.textContent = isPlaying ? '♫' : '♪';
         button.setAttribute('aria-label', isPlaying ? 'Jeda musik' : 'Putar musik');
@@ -121,5 +108,6 @@ document.addEventListener('DOMContentLoaded', function() {
     };
     music.addEventListener('play', syncMusic);
     music.addEventListener('pause', syncMusic);
+    music.querySelector('source').addEventListener('error', () => music.pause());
     syncMusic();
 });

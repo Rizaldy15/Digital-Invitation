@@ -13,7 +13,7 @@
 [data-grade="istimewa"] body { font-size: 15px; }
 [data-grade="istimewa"] ::before, [data-grade="istimewa"] ::after { box-sizing: border-box; }
 [data-grade="istimewa"] #cover {
-    justify-content: var(--letak, flex-end); align-items: var(--sisi, center); text-align: var(--rata, center);
+    justify-content: safe var(--letak, flex-end); align-items: var(--sisi, center); text-align: var(--rata, center);
     padding: clamp(28px, 6vh, 60px) 28px clamp(30px, 6vh, 56px);
 }
 [data-grade="istimewa"] .cover-copy { width: auto; max-width: 100%; margin: 0; }
@@ -148,10 +148,11 @@
 /* Wide screens: photo and words side by side, and the cover text keeps to one side of a painting. */
 @media (min-width: 900px) {
     :is([data-isi="lukisan"], [data-isi="kertas"]) .paper-layout .opening {
-        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 64px; align-content: center; min-height: 100vh; padding: 60px max(40px, calc((100% - 1080px) / 2));
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr repeat(6, auto) 1fr; column-gap: 64px; min-height: 100vh; padding: 60px max(40px, calc((100% - 1080px) / 2));
     }
     :is([data-isi="lukisan"], [data-isi="kertas"]) .opening-portrait { grid-row: 1 / 9; width: 100%; height: min(78vh, 640px); margin: 0; -webkit-mask: none; mask: none; }
     :is([data-isi="lukisan"], [data-isi="kertas"]) .paper-layout .opening h2 { align-self: end; margin: 0 0 14px; }
+    :is([data-isi="lukisan"], [data-isi="kertas"]) .opening .text-link { justify-self: start; }
     :is([data-isi="lukisan"], [data-isi="kertas"]) .paper-layout .couple-wrapper { grid-template-columns: 1fr 1fr; max-width: none; }
 }
 
@@ -242,7 +243,7 @@
 [data-tema="kebun-mawar"] .quote-section::after { top: -110px; left: -56px; width: 330px; height: 420px; background: url(images/istimewa/mawar.webp) 0 0 / contain no-repeat; rotate: -24deg; }
 [data-tema="kebun-mawar"] .closing-paper::after { inset: auto -70px -70px auto; width: min(420px, 92vw); height: 520px; background: url(images/istimewa/mawar.webp) 0 0 / contain no-repeat; rotate: -8deg; }
 [data-tema="kebun-mawar"] .paper-layout .closing-paper { min-height: 780px; }
-@media (min-width: 900px) { [data-tema="kebun-mawar"] .cover-art i { right: 6%; top: 2%; width: 74vh; } [data-tema="kebun-mawar"] #cover { padding: 0 0 14vh 9vw; } [data-tema="kebun-mawar"] .opening::after { right: 2%; } [data-tema="kebun-mawar"] .paper-layout .quote-section { padding-top: 120px; padding-left: max(400px, 34vw); } }
+@media (min-width: 900px) { [data-tema="kebun-mawar"] .cover-art i { right: 6%; top: 2%; width: 74vh; } [data-tema="kebun-mawar"] #cover { padding: 0 0 14vh 9vw; } [data-tema="kebun-mawar"] .opening::after { top: auto; bottom: -70px; right: 3%; } [data-tema="kebun-mawar"] .paper-layout .quote-section { padding-top: 120px; padding-left: max(400px, 34vw); } }
 @media (max-height: 800px) and (max-width: 899px) { [data-tema="kebun-mawar"] .cover-art i { top: -9%; width: 58vh; } }
 
 [data-tema="buket-krisan"] {
@@ -379,7 +380,7 @@
 [data-tema="surat-cinta"] .opening::after, [data-tema="surat-cinta"] .closing-paper::after { inset: 0 0 auto; height: 22px; background: url(images/istimewa/kertas-marmer.webp) 25% 0 / 1060px; }
 [data-tema="surat-cinta"] .closing-paper::after { inset: auto 0 0; width: auto; height: 120px; }
 [data-tema="surat-cinta"] .quote-section::after { display: none; }
-[data-tema="surat-cinta"] .paper-layout .quote-section { background: linear-gradient(var(--tint), var(--tint)) center / calc(100% - 32px) calc(100% - 32px) no-repeat, url(images/istimewa/kertas-marmer.webp) 25% 20% / 1060px; padding: 60px 40px; }
+[data-tema="surat-cinta"] .paper-layout .quote-section { background: linear-gradient(var(--tint), var(--tint)) center / calc(100% - 32px) calc(100% - 32px) no-repeat, url(images/istimewa/kertas-marmer.webp) 25% 20% / 1060px; padding: 60px max(40px, calc((100% - 900px) / 2)); }
 @media (min-width: 700px) { [data-tema="surat-cinta"] .cover-art::before { left: calc(50% - 330px); right: calc(50% - 330px); } [data-tema="surat-cinta"] .cover-art i { left: calc(50% - 312px); right: calc(50% - 312px); } [data-tema="surat-cinta"] .cover-art::after { left: calc(50% - 330px); right: calc(50% - 330px); } [data-tema="surat-cinta"] #cover::after { left: calc(50% - 330px); right: calc(50% - 330px); } }
 
 [data-tema="tulip-belanda"] {
@@ -481,7 +482,7 @@
 [data-tema="cendrawasih"] .quote-section::after { top: 20px; right: -60px; width: 330px; height: 460px; background: linear-gradient(#0000 60%, var(--tint)), url(images/istimewa/cendrawasih.webp) 0 0 / contain no-repeat; }
 [data-tema="cendrawasih"] .paper-layout .closing-paper { min-height: 720px; }
 [data-tema="cendrawasih"] .closing-paper::after { inset: auto -110px -40px auto; width: 420px; height: 584px; background: url(images/istimewa/cendrawasih.webp) 0 0 / contain no-repeat; opacity: .92; }
-@media (min-width: 900px) { [data-tema="cendrawasih"] .cover-art i { left: auto; right: 6%; top: 3%; width: 68vh; margin: 0; } [data-tema="cendrawasih"] .cover-art::after { background: none; } [data-tema="cendrawasih"] #cover { padding: 0 0 18vh 9vw; } [data-tema="cendrawasih"] .paper-layout .quote-section { padding-top: 110px; } }
+@media (min-width: 900px) { [data-tema="cendrawasih"] .opening-portrait { width: 100%; } [data-tema="cendrawasih"] .cover-art i { left: auto; right: 6%; top: 3%; width: 68vh; margin: 0; } [data-tema="cendrawasih"] .cover-art::after { background: none; } [data-tema="cendrawasih"] #cover { padding: 0 0 18vh 9vw; } [data-tema="cendrawasih"] .paper-layout .quote-section { padding-top: 110px; } }
 
 [data-tema="wijaya-kusuma"] {
     --bg: #101312; --tint: #272316; --surface: #20221f; --tint-soft: #1b1b14; --surface-alt: #23231b; --panel: #20221f; --field: #1c1e1c;

@@ -3,6 +3,8 @@ const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawn } = require('node:child_process');
+const { once } = require('node:events');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
@@ -138,6 +140,14 @@ test('every theme fits a small phone', async () => {
         assert.ok(cover <= 360, `${id}: the cover is ${cover}px wide`);
         assert.ok(button <= 640, `${id}: the open button ends at ${button}px`);
     }
+    // Held sideways there is less height than text. The guest can scroll down, never up past the start.
+    await page.setViewportSize({ width: 667, height: 375 });
+    for (const id of ids) {
+        await setTheme(page, id);
+        const top = await page.evaluate(() => document.querySelector('#cover h1').getBoundingClientRect().top);
+        assert.ok(top >= 0, `${id}: the names start ${-top}px above a sideways screen`);
+    }
+    await page.setViewportSize({ width: 360, height: 640 });
     await page.evaluate(() => bukaUndangan());
     for (const id of ids) {
         await setTheme(page, id);
@@ -178,4 +188,19 @@ test('the gallery previews a theme with sample data only', async () => {
     await page.locator('#layar iframe').waitFor({ state: 'detached' });
     assert.deepEqual(page.errors, []);
     await page.close();
+});
+
+test('the local preview serves every file of the site and nothing else', async () => {
+    const server = spawn(process.execPath, [path.join(root, 'dev-server.cjs')], { env: { ...process.env, PORT: '0' } });
+    try {
+        const [line] = await once(server.stdout, 'data');
+        const [address] = String(line).match(/http:\S+/);
+        const files = ['', 'images', 'images/tema', 'images/istimewa', 'images/sampul', 'audio', 'vendor'].flatMap(folder =>
+            fs.readdirSync(path.join(root, folder)).filter(name => /\.(html|css|js|jpg|png|svg|webp|mp3)$/.test(name)).map(name => path.posix.join(folder, name)));
+        const status = async name => (await fetch(address + encodeURI(name), { method: 'HEAD' })).status;
+        const missing = [];
+        for (const name of files) if (await status(name) !== 200) missing.push(name);
+        assert.deepEqual(missing, []);
+        for (const name of ['package.json', 'dev-server.cjs', 'apps-script/Code.gs', 'tests/themes.cjs', '..%2fpackage.json']) assert.equal(await status(name), 404, name);
+    } finally { server.kill(); }
 });

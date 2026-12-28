@@ -13,7 +13,7 @@
 .paper-layout .btn:hover { background: var(--accent-hover); color: var(--on-accent); }
 .paper-layout .btn-outline { background: transparent; color: var(--accent); }
 .paper-layout #cover {
-    isolation: isolate; background: var(--cover-bg);
+    isolation: isolate; background: var(--cover-bg); justify-content: safe center;
     padding: 60px 32px; color: var(--text);
 }
 .paper-layout #cover::before { position: absolute; inset: 24px; border-color: var(--frame); outline-color: var(--frame-soft); }
@@ -48,6 +48,9 @@
 .cover-guest { border-block: 1px solid var(--line); padding: 20px 8px; max-width: 340px; margin: auto; }
 .cover-guest p { font-size: 13px; margin: 0; color: var(--muted); }
 .paper-layout #cover .guest-name { color: var(--accent); font-size: 26px; margin: 8px auto 0; overflow-wrap: anywhere; }
+.paper-layout #cover .guest-name.panjang { font-size: 20px; line-height: 1.35; }
+/* Shown while the link is checked and when that fails. It has its own ground, because in many themes a picture is right behind it. */
+.paper-layout #cover .cover-status { width: fit-content; max-width: 320px; padding: 8px 14px; border-radius: 8px; background: var(--on-accent); color: var(--accent); }
 .paper-layout #cover .btn { margin-top: 26px; min-width: 220px; }
 .paper-layout #cover .cover-note { display: var(--cover-note, block); font-size: 12px; letter-spacing: .14em; margin: 26px 0 0; }
 .paper-layout .opening {
@@ -136,4 +139,9 @@
 /* On short, wide screens the monogram would sit on top of the songket border. */
 @media (min-width: 601px) and (max-height: 860px) {
     .cover-monogram { display: none; }
+}
+/* On a laptop the names must clear the menu at the bottom of the first screen. */
+@media (min-width: 601px) and (max-height: 900px) {
+    .paper-layout .opening { padding-top: 56px; }
+    .opening-portrait { width: 30vh; margin-bottom: 22px; }
 }

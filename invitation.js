@@ -194,6 +194,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const guest = await InvitationAPI.call('guest', { token });
             if (!guest.event) throw new Error('Detail acara belum tersedia. Silakan hubungi pengundang.');
             name.textContent = guest.name;
+            name.classList.toggle('panjang', guest.name.length > 32);
             renderFamily(guest.family);
             renderGifts(guest.gifts);
             renderTicket(guest);
