@@ -277,7 +277,7 @@
 [data-tema="sakura"] #cover h1 { grid-column: 1 / 3; } [data-tema="sakura"] #cover h1 em { color: #b5454f; }
 [data-tema="sakura"] #cover .cover-date { grid-column: 1 / 3; }
 [data-tema="sakura"] .cover-guest { grid-column: 1 / 3; } [data-tema="sakura"] #cover .btn { grid-column: 1 / 3; justify-self: start; }
-@media (max-height: 740px) { [data-tema="sakura"] .cover-copy { min-height: 0; } [data-tema="sakura"] .cover-art::before { bottom: 254px; } }
+@media (max-height: 740px) { [data-tema="sakura"] .cover-copy { min-height: 0; } [data-tema="sakura"] .cover-art::before { bottom: 272px; } }
 @media (min-width: 900px) { [data-tema="sakura"] .cover-art::before { inset: 32px auto 32px 32px; width: 46vw; } [data-tema="sakura"] #cover { padding: 0 6vw 10vh 54vw; } }
 
 [data-tema="kupu-kupu"] {
