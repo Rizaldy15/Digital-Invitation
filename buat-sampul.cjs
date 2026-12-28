@@ -50,7 +50,7 @@ const folder = path.join(__dirname, 'images/sampul');
         fs.writeFileSync(path.join(folder, id + '.webp'), Buffer.from(webp, 'base64'));
     }
     if (!picked.length) for (const file of fs.readdirSync(folder)) {
-        if (!all.includes(path.basename(file, '.webp'))) fs.unlinkSync(path.join(folder, file));
+        if (file.endsWith('.webp') && !all.includes(path.basename(file, '.webp'))) fs.unlinkSync(path.join(folder, file));
     }
     await browser.close();
 })();
