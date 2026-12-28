@@ -1,6 +1,7 @@
 // Moving details of a theme: extra picture layers, falling petals and the like, and the way the cover opens.
 // themes.js says which theme uses what (lapis, efek, buka); effects.css and istimewa.css hold the movements.
-// Guests who ask their phone for less motion get the pictures without any movement.
+// Guests who ask their phone for less motion get the theme's pictures standing still, and none of the falling
+// or floating details: frozen in the air, those would only cover the text.
 (() => {
     const root = document.documentElement;
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
