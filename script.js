@@ -9,16 +9,19 @@ function bukaUndangan() {
     document.body.classList.add('invitation-open');
     cover.inert = true;
     document.getElementById('beranda').focus({ preventScroll: true });
+    // Themes with their own opening movement (effects.js) say how long it takes.
+    const ownOpening = reducedMotion ? null : siapkanBukaan(cover);
     const finishOpening = () => {
         document.body.classList.remove('invitation-opening');
         cover.removeEventListener('transitionend', onCoverTransitionEnd);
+        selesaiBukaan(cover);
     };
     const onCoverTransitionEnd = (event) => {
-        if (event.target === cover && event.propertyName === 'transform') finishOpening();
+        if (!ownOpening && event.target === cover && event.propertyName === 'transform') finishOpening();
     };
     cover.addEventListener('transitionend', onCoverTransitionEnd);
     // Fallback also handles a motion preference changed during the transition.
-    window.setTimeout(finishOpening, reducedMotion ? 0 : 1400);
+    window.setTimeout(finishOpening, reducedMotion ? 0 : ownOpening || 1400);
 
     // Aktifkan section pertama segera setelah cover dibuka. Section berikutnya
     // tetap muncul satu per satu ketika tamu menggulir halaman.

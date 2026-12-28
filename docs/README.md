@@ -5,7 +5,8 @@ Website undangan pernikahan dengan link pribadi untuk setiap tamu, RSVP, kartu m
 | Bagian | File |
 | --- | --- |
 | Halaman tamu | `index.html`, `invitation.js`, `script.js`, `style.css`, `photo-layout.css` |
-| Tema | `themes.js` (daftar dan pilihan tema), `themes.css` (warna, huruf, dan hiasan), `images/tema/` |
+| Tema | `themes.js` (daftar dan pilihan tema), `themes.css` (warna, huruf, dan hiasan tema Bagus dan Sederhana), `istimewa.css` (tema Istimewa), `images/tema/`, `images/istimewa/` |
+| Efek | `effects.js` (kelopak jatuh, kunang-kunang, dan lainnya), `effects.css` (animasi pembuka) |
 | Galeri tema | `tema.html`, `tema.js`, `tema.css`, `images/sampul/` |
 | Halaman petugas | `staff.html`, `staff.js`, `staff.css` |
 | Sambungan ke Google | `invitation-api.js`, `rsvp-config.js` (alamat Apps Script) |
@@ -22,13 +23,23 @@ Repo dan website ini bisa dibaca siapa saja. Jangan menulis nomor rekening, nama
 
 ## Memilih tema
 
-Ada 100 tema: 50 terang dan 50 gelap. Semuanya bisa dilihat, dicari, dan dicoba di `tema.html` dengan data contoh.
+Ada 100 tema: 50 terang dan 50 gelap, dalam tiga grade.
+
+| Grade | Jumlah | Isinya |
+| --- | --- | --- |
+| Istimewa | 20 | Foto kain asli, lukisan museum, dan gambar buku kuno. Ada animasi pembuka dan gerakan yang cocok dengan gambarnya. |
+| Bagus | 30 | Gambar hiasan di sampul, animasi pembuka, dan efek ringan. |
+| Sederhana | 50 | Hiasan tenang tanpa efek bergerak. |
+
+Semuanya bisa dilihat, disaring menurut grade, dicari, dan dicoba di `tema.html` dengan data contoh. Sumber setiap gambar tema Istimewa ada di [SUMBER-GAMBAR.md](SUMBER-GAMBAR.md).
 
 1. Buka `tema.html`, lalu ketuk tema yang disukai untuk mencoba seluruh isinya.
 2. Ketuk **Salin kode**, misalnya `zamrud`.
 3. Buka `themes.js` dan ganti kode di baris `const TEMA_UTAMA = 'ivory-songket';`. Setelah masuk ke `dev`, undangan semua tamu berganti tema.
 
 Untuk tamu tertentu saja, tambahkan `&tema=` dan kode temanya di akhir link tamu itu, misalnya `&tema=zamrud`. Kode yang salah ketik kembali ke tema utama.
+
+Efek setiap tema diatur di barisnya sendiri dalam `themes.js`. `buka` adalah animasi pembuka, misalnya `tirai`, `pintu`, `sobek`, atau `masuk`. `efek` adalah benda yang bergerak, misalnya `mawar`, `kunang`, atau `salju`. Hapus `efek: '…'` untuk mematikannya. Tamu yang mengaktifkan "kurangi gerakan" di HP melihat undangan tanpa efek.
 
 Gambar kecil di galeri tersimpan di `images/sampul/`. Buat ulang dengan `npm run sampul` setelah mengubah tampilan sampul atau foto berdua, atau `npm run sampul -- zamrud` untuk satu tema.
 

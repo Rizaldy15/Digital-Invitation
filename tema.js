@@ -15,7 +15,13 @@ const dialog = document.getElementById('pratinjau');
 const layar = document.getElementById('layar');
 const salin = document.getElementById('salin');
 const cari = document.getElementById('cari');
-const saringan = { mode: 'semua', kategori: 'semua' };
+const GRADE = {
+    Istimewa: 'Memakai foto kain asli, lukisan museum, dan gambar buku kuno, dengan animasi pembuka dan gerakan yang cocok dengan gambarnya.',
+    Bagus: 'Gambar hiasan di sampul, dengan animasi pembuka dan efek ringan.',
+    Sederhana: 'Hiasan tenang tanpa efek bergerak.'
+};
+const URUTAN = Object.keys(GRADE).flatMap(grade => Object.keys(DAFTAR_TEMA).filter(id => DAFTAR_TEMA[id].grade === grade));
+const saringan = { grade: 'semua', mode: 'semua', kategori: 'semua' };
 let terbuka = null;
 
 function bingkaiUndangan(id) {
@@ -36,7 +42,19 @@ function bingkaiUndangan(id) {
     return frame;
 }
 
-function kartu([id, { nama, gaya }]) {
+function bagian(grade) {
+    const section = document.createElement('section');
+    section.dataset.grade = grade;
+    const title = document.createElement('h2'); title.textContent = grade;
+    const note = document.createElement('p'); note.textContent = GRADE[grade];
+    const cards = document.createElement('div'); cards.className = 'kisi';
+    cards.append(...URUTAN.filter(id => DAFTAR_TEMA[id].grade === grade).map(kartu));
+    section.append(title, note, cards);
+    return section;
+}
+
+function kartu(id) {
+    const { nama, gaya } = DAFTAR_TEMA[id];
     const button = document.createElement('button');
     button.type = 'button'; button.className = 'tema'; button.dataset.id = id;
     const image = document.createElement('img');
@@ -51,16 +69,17 @@ function kartu([id, { nama, gaya }]) {
 
 function cocok(id) {
     const tema = DAFTAR_TEMA[id];
-    const teks = [id, tema.nama, tema.gaya, tema.kategori].join(' ').toLowerCase();
-    return ['mode', 'kategori'].every(jenis => ['semua', tema[jenis]].includes(saringan[jenis]))
+    const teks = [id, tema.nama, tema.gaya, tema.kategori, tema.grade].join(' ').toLowerCase();
+    return Object.keys(saringan).every(jenis => ['semua', tema[jenis]].includes(saringan[jenis]))
         && cari.value.toLowerCase().split(/\s+/).every(kata => teks.includes(kata));
 }
-const terlihat = () => Object.keys(DAFTAR_TEMA).filter(cocok);
+const terlihat = () => URUTAN.filter(cocok);
 
 function saring() {
     const ids = terlihat();
-    for (const card of daftar.children) card.hidden = !ids.includes(card.dataset.id);
-    document.getElementById('jumlah').textContent = ids.length ? ids.length + ' tema' : 'Tidak ada tema yang cocok. Coba kata lain atau ketuk Semua.';
+    for (const card of daftar.querySelectorAll('.tema')) card.hidden = !ids.includes(card.dataset.id);
+    for (const section of daftar.children) section.hidden = !ids.some(id => DAFTAR_TEMA[id].grade === section.dataset.grade);
+    document.getElementById('jumlah').textContent = ids.length ? ids.length + ' tema' : 'Tidak ada tema yang cocok. Coba kata lain atau longgarkan pilihan di atas.';
 }
 
 function tombolSaring(jenis, pilihan) {
@@ -80,7 +99,7 @@ function tombolSaring(jenis, pilihan) {
 function buka(id) {
     terbuka = id;
     document.getElementById('nama-tema').textContent = DAFTAR_TEMA[id].nama;
-    document.getElementById('gaya-tema').textContent = DAFTAR_TEMA[id].gaya;
+    document.getElementById('gaya-tema').textContent = DAFTAR_TEMA[id].grade + '. ' + DAFTAR_TEMA[id].gaya;
     salin.textContent = 'Salin kode: ' + id;
     layar.replaceChildren(bingkaiUndangan(id));
     history.replaceState(null, '', '#' + id);
@@ -105,8 +124,9 @@ salin.addEventListener('click', async () => {
     } catch (error) { salin.textContent = terbuka; }
 });
 
-daftar.append(...Object.entries(DAFTAR_TEMA).map(kartu));
-tombolSaring('mode', [['semua', 'Semua'], ['light', 'Terang'], ['dark', 'Gelap']]);
+daftar.append(...Object.keys(GRADE).map(bagian));
+tombolSaring('grade', [['semua', 'Semua grade'], ...Object.keys(GRADE).map(nama => [nama, nama])]);
+tombolSaring('mode', [['semua', 'Terang dan gelap'], ['light', 'Terang'], ['dark', 'Gelap']]);
 tombolSaring('kategori', [['semua', 'Semua gaya'], ...[...new Set(Object.values(DAFTAR_TEMA).map(tema => tema.kategori))].sort().map(nama => [nama, nama])]);
 cari.addEventListener('input', saring);
 saring();

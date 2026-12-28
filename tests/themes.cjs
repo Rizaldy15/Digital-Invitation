@@ -39,10 +39,10 @@ const setTheme = (page, id) => page.evaluate(name => pasangTema(name), id);
 test('the list, the styles and the pictures of the themes match', async () => {
     const page = await open('');
     const themes = await page.evaluate(() => DAFTAR_TEMA);
-    const css = read('themes.css');
+    const css = read('themes.css') + read('istimewa.css');
     const found = attribute => [...new Set([...css.matchAll(new RegExp(`data-${attribute}="([\\w-]+)"`, 'g'))].map(match => match[1]))].sort();
     const ids = Object.keys(themes);
-    assert.deepEqual(found('tema'), ids.filter(id => id !== 'ivory-songket').sort());
+    assert.deepEqual(found('tema'), [...ids].sort());
     for (const { susunan, kategori, nama } of Object.values(themes)) {
         assert.ok(!susunan || found('susunan').includes(susunan), `${nama}: no layout ${susunan}`);
         assert.ok(kategori, `${nama}: no category`);
@@ -50,9 +50,17 @@ test('the list, the styles and the pictures of the themes match', async () => {
     const count = mode => Object.values(themes).filter(theme => theme.mode === mode).length;
     assert.deepEqual([count('light'), count('dark')], [50, 50]);
     assert.equal(new Set(Object.values(themes).map(theme => theme.nama)).size, ids.length);
+    const graded = grade => Object.values(themes).filter(theme => theme.grade === grade);
+    assert.deepEqual(['Istimewa', 'Bagus', 'Sederhana'].map(grade => graded(grade).length), [20, 30, 50]);
+    for (const { nama, buka } of [...graded('Istimewa'), ...graded('Bagus')]) assert.ok(buka, `${nama}: no opening`);
+    for (const { nama, buka, efek } of graded('Sederhana')) assert.ok(!buka && !efek, `${nama}: a plain theme with effects`);
 
-    const used = new Set([...css.matchAll(/url\((images\/tema\/[^)]+)\)/g)].map(match => path.basename(match[1])));
-    assert.deepEqual([...used].sort(), fs.readdirSync(path.join(root, 'images/tema')).sort());
+    // Pictures are named in the styles, the falling ones in effects.js.
+    const sources = css + read('effects.js');
+    for (const folder of ['tema', 'istimewa']) {
+        const used = new Set([...sources.matchAll(new RegExp(`images/${folder}/([\\w-]+\\.\\w+)`, 'g'))].map(match => match[1]));
+        assert.deepEqual([...used].sort(), fs.readdirSync(path.join(root, 'images', folder)).sort());
+    }
     assert.deepEqual(fs.readdirSync(path.join(root, 'images/sampul')).sort(), ids.map(id => id + '.webp').sort());
     await page.close();
 });
