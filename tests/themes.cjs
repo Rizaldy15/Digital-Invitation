@@ -15,7 +15,7 @@ before(async () => {
     context = await browser.newContext({ viewport: { width: 360, height: 640 }, reducedMotion: 'reduce' });
     await context.route('**/*', route => route.abort());
     await context.route(url => url.href.startsWith(site), route => {
-        const filename = path.join(root, decodeURIComponent(new URL(route.request().url()).pathname) || 'index.html');
+        const filename = path.join(root, decodeURIComponent(new URL(route.request().url()).pathname));
         const page = filename.endsWith(path.sep) ? path.join(filename, 'index.html') : filename;
         return route.fulfill(fs.existsSync(page) ? { path: page } : { status: 404 });
     });
@@ -27,15 +27,14 @@ async function open(address) {
     page.errors = [];
     page.on('pageerror', error => page.errors.push(error.message));
     page.on('response', response => { if (response.status() >= 400) page.errors.push(response.url()); });
+    // Only the fonts may come from elsewhere; they are blocked here like everything outside the site.
+    page.on('requestfailed', request => { if (!/^https:\/\/(undangan\.test|fonts\.googleapis\.com)\//.test(request.url())) page.errors.push(request.url()); });
     await page.goto(site + address);
     return page;
 }
 const currentTheme = page => page.evaluate(() => document.documentElement.dataset.tema);
 const themeIds = page => page.evaluate(() => Object.keys(DAFTAR_TEMA));
-const setTheme = (page, id) => page.evaluate(name => {
-    delete document.documentElement.dataset.susunan;
-    pasangTema(name);
-}, id);
+const setTheme = (page, id) => page.evaluate(name => pasangTema(name), id);
 
 test('the list, the styles and the pictures of the themes match', async () => {
     const page = await open('');
@@ -67,6 +66,17 @@ test('a link may pick a theme, and a wrong name keeps the main one', async () =>
         assert.deepEqual(page.errors, []);
         await page.close();
     }
+});
+
+test('switching themes leaves nothing of the previous one', async () => {
+    const page = await open('?tema=daisy');
+    await setTheme(page, 'zamrud');
+    const left = await page.evaluate(() => ({
+        layout: document.documentElement.hasAttribute('data-susunan'),
+        fonts: [...document.querySelectorAll('link[href*="fonts.googleapis.com/css2"]')].map(link => link.href.includes(DAFTAR_TEMA.zamrud.font))
+    }));
+    assert.deepEqual(left, { layout: false, fonts: [true] });
+    await page.close();
 });
 
 test('text is readable in every theme', async () => {

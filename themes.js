@@ -114,9 +114,12 @@ function pasangTema(id) {
     const tema = DAFTAR_TEMA[id];
     const root = document.documentElement;
     Object.assign(root.dataset, { tema: id, mode: tema.mode });
+    delete root.dataset.susunan;
     if (tema.susunan) root.dataset.susunan = tema.susunan;
     document.querySelector('meta[name="theme-color"]').content = tema.warna;
+    document.getElementById('huruf-tema')?.remove();
     const fonts = document.createElement('link');
+    fonts.id = 'huruf-tema';
     fonts.rel = 'stylesheet';
     fonts.href = 'https://fonts.googleapis.com/css2?family=' + tema.font + '&display=swap';
     document.head.append(fonts);
