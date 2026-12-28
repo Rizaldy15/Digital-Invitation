@@ -108,6 +108,6 @@ document.addEventListener('DOMContentLoaded', function() {
     };
     music.addEventListener('play', syncMusic);
     music.addEventListener('pause', syncMusic);
-    music.querySelector('source').addEventListener('error', () => music.pause());
+    music.addEventListener('error', () => music.pause(), true); // a failed <source> reports here only while capturing
     syncMusic();
 });
