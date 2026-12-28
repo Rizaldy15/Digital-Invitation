@@ -17,6 +17,7 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
 
+    <script src="themes.js"></script>
     <script src="rsvp-config.js"></script>
     <script src="script.js"></script>
     <script src="vendor/qrcode.js" defer></script>
@@ -25,9 +26,9 @@
 
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="photo-layout.css">
+    <link rel="stylesheet" href="themes.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
 </head>
 <body class="paper-layout">
 
@@ -35,6 +36,7 @@
          BAGIAN COVER & NAMA TAMU
          ============================ -->
     <div id="cover">
+        <div class="cover-art" aria-hidden="true"></div>
         <div class="cover-copy"><div class="cover-monogram" aria-hidden="true">N &amp; A</div>
         <p class="eyebrow">THE WEDDING OF</p>
         <h1>Nadia <em>&</em> Aldy</h1>
@@ -57,7 +59,7 @@
     </audio>
 
     <main id="main-content">
-        <header class="opening" id="beranda" tabindex="-1"><img class="opening-portrait" src="images/batamu_spc.jpg" alt="Nadia dan Aldy bersama" loading="lazy"><p class="eyebrow">SEBUAH AWAL, UNTUK SELAMANYA</p><h2>Nadia <em>&</em> Aldy</h2><p id="event-summary"></p><div class="star-divider" aria-hidden="true">✧ ─── ✦ ─── ✧</div>
+        <header class="opening" id="beranda" tabindex="-1"><img class="opening-portrait" src="images/batamu_spc.jpg" alt="Nadia dan Aldy bersama" loading="lazy"><p class="eyebrow">SEBUAH AWAL, UNTUK SELAMANYA</p><h2>Nadia <em>&</em> Aldy</h2><p id="event-summary"></p><div class="star-divider" aria-hidden="true"></div>
             <p class="intro-copy">Dengan penuh rasa syukur, kami mengundang Anda menjadi bagian dari hari bahagia kami.</p>
             <a class="text-link" href="#acara">Lihat rangkaian acara ↓</a>
         </header>
@@ -191,7 +193,7 @@
             </template>
         </section>
 
-        <footer class="closing-paper"><div class="closing-copy"><span class="star-divider" aria-hidden="true">✧</span>
+        <footer class="closing-paper"><div class="closing-copy"><span class="star-divider" aria-hidden="true"></span>
             <p>Terima kasih atas doa dan kasih yang menyertai.</p>
             <h2>Nadia & Aldy</h2>
             <p class="eyebrow">SAMPAI BERTEMU DI HARI BAHAGIA KAMI</p>

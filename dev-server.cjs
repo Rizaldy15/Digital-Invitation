@@ -3,9 +3,9 @@ const { readFile } = require('node:fs/promises');
 const { extname, join } = require('node:path');
 
 const pagesAndScripts = new Set([
-    'index.html', 'staff.html',
-    'style.css', 'photo-layout.css', 'staff.css',
-    'script.js', 'rsvp-config.js', 'invitation-api.js', 'invitation.js', 'staff.js'
+    'index.html', 'staff.html', 'tema.html',
+    'style.css', 'photo-layout.css', 'themes.css', 'staff.css', 'tema.css',
+    'themes.js', 'tema.js', 'script.js', 'rsvp-config.js', 'invitation-api.js', 'invitation.js', 'staff.js'
 ]);
 const contentTypes = {
     '.html': 'text/html; charset=utf-8',
@@ -15,6 +15,7 @@ const contentTypes = {
     '.jpeg': 'image/jpeg',
     '.mp3': 'audio/mpeg',
     '.png': 'image/png',
+    '.svg': 'image/svg+xml',
     '.webp': 'image/webp'
 };
 const host = '127.0.0.1';
@@ -36,7 +37,7 @@ createServer(async (request, response) => {
     }
 
     const contentType = contentTypes[extname(filename).toLowerCase()];
-    const isAsset = /^(audio|images|vendor)\/[\w-][\w .-]*$/.test(filename);
+    const isAsset = /^(audio|images|images\/tema|vendor)\/[\w-][\w .-]*$/.test(filename);
     if (!contentType || (!pagesAndScripts.has(filename) && !isAsset)) {
         response.writeHead(404).end('File tidak ditemukan.');
         return;
