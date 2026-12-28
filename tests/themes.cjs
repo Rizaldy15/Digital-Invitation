@@ -32,19 +32,29 @@ async function open(address) {
 }
 const currentTheme = page => page.evaluate(() => document.documentElement.dataset.tema);
 const themeIds = page => page.evaluate(() => Object.keys(DAFTAR_TEMA));
+const setTheme = (page, id) => page.evaluate(name => {
+    delete document.documentElement.dataset.susunan;
+    pasangTema(name);
+}, id);
 
 test('the list, the styles and the pictures of the themes match', async () => {
     const page = await open('');
     const themes = await page.evaluate(() => DAFTAR_TEMA);
     const css = read('themes.css');
-    const styled = new Set([...css.matchAll(/data-tema="([\w-]+)"/g)].map(match => match[1]));
-    assert.deepEqual([...styled].sort(), Object.keys(themes).filter(id => id !== 'ivory-songket').sort());
-    const modes = Object.values(themes).map(theme => theme.mode);
-    assert.ok(modes.filter(mode => mode === 'light').length >= 10);
-    assert.ok(modes.filter(mode => mode === 'dark').length >= 10);
+    const found = attribute => [...new Set([...css.matchAll(new RegExp(`data-${attribute}="([\\w-]+)"`, 'g'))].map(match => match[1]))].sort();
+    const ids = Object.keys(themes);
+    assert.deepEqual(found('tema'), ids.filter(id => id !== 'ivory-songket').sort());
+    for (const { susunan, kategori, nama } of Object.values(themes)) {
+        assert.ok(!susunan || found('susunan').includes(susunan), `${nama}: no layout ${susunan}`);
+        assert.ok(kategori, `${nama}: no category`);
+    }
+    const count = mode => Object.values(themes).filter(theme => theme.mode === mode).length;
+    assert.deepEqual([count('light'), count('dark')], [50, 50]);
+    assert.equal(new Set(Object.values(themes).map(theme => theme.nama)).size, ids.length);
 
     const used = new Set([...css.matchAll(/url\((images\/tema\/[^)]+)\)/g)].map(match => path.basename(match[1])));
     assert.deepEqual([...used].sort(), fs.readdirSync(path.join(root, 'images/tema')).sort());
+    assert.deepEqual(fs.readdirSync(path.join(root, 'images/sampul')).sort(), ids.map(id => id + '.webp').sort());
     await page.close();
 });
 
@@ -78,7 +88,7 @@ test('text is readable in every theme', async () => {
         }
         const found = [];
         for (const id of Object.keys(DAFTAR_TEMA)) {
-            document.documentElement.dataset.tema = id;
+            pasangTema(id);
             for (const [ink, ground] of pairs) {
                 const [dark, light] = [luminance(ink), luminance(ground)].sort((a, b) => a - b);
                 const ratio = (light + .05) / (dark + .05);
@@ -104,16 +114,15 @@ test('every theme fits a small phone', async () => {
         cover: document.getElementById('cover').scrollWidth, page: document.documentElement.scrollWidth,
         button: document.getElementById('open-invitation').getBoundingClientRect().bottom
     }));
-    const setTheme = id => page.evaluate(name => { document.documentElement.dataset.tema = name; }, id);
     for (const id of ids) {
-        await setTheme(id);
+        await setTheme(page, id);
         const { cover, button } = await measure();
         assert.ok(cover <= 360, `${id}: the cover is ${cover}px wide`);
         assert.ok(button <= 640, `${id}: the open button ends at ${button}px`);
     }
     await page.evaluate(() => bukaUndangan());
     for (const id of ids) {
-        await setTheme(id);
+        await setTheme(page, id);
         assert.equal((await measure()).page, 360, `${id}: the page scrolls sideways`);
     }
     assert.deepEqual(page.errors, []);
@@ -124,8 +133,20 @@ test('the gallery previews a theme with sample data only', async () => {
     const page = await open('tema.html');
     const ids = await themeIds(page);
     assert.equal(await page.locator('.tema').count(), ids.length);
+    const shown = () => page.locator('.tema:visible').count();
+    const expected = (mode, kategori) => page.evaluate(([mode, kategori]) => Object.values(DAFTAR_TEMA)
+        .filter(theme => theme.mode === mode && (!kategori || theme.kategori === kategori)).length, [mode, kategori]);
     await page.getByRole('button', { name: 'Gelap', exact: true }).click();
-    assert.equal(await page.locator('.tema:visible').count(), await page.evaluate(() => Object.values(DAFTAR_TEMA).filter(theme => theme.mode === 'dark').length));
+    assert.equal(await shown(), await expected('dark'));
+    await page.getByRole('button', { name: 'Islami', exact: true }).click();
+    assert.equal(await shown(), await expected('dark', 'Islami'));
+    assert.equal(await page.locator('#jumlah').textContent(), `${await shown()} tema`);
+    await page.getByRole('searchbox').fill('tidak ada tema begini');
+    assert.equal(await shown(), 0);
+    await page.getByRole('searchbox').fill('LENTERA biru');
+    assert.equal(await shown(), 1);
+    await page.getByRole('searchbox').fill('');
+    await page.getByRole('button', { name: 'Semua gaya' }).click();
 
     await page.getByRole('button', { name: /^Zamrud/ }).click();
     const invitation = page.frameLocator('#layar iframe');

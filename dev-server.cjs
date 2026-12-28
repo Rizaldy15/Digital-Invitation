@@ -37,7 +37,7 @@ createServer(async (request, response) => {
     }
 
     const contentType = contentTypes[extname(filename).toLowerCase()];
-    const isAsset = /^(audio|images|images\/tema|vendor)\/[\w-][\w .-]*$/.test(filename);
+    const isAsset = /^(audio|images|images\/tema|images\/sampul|vendor)\/[\w-][\w .-]*$/.test(filename);
     if (!contentType || (!pagesAndScripts.has(filename) && !isAsset)) {
         response.writeHead(404).end('File tidak ditemukan.');
         return;

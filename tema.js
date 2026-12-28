@@ -1,5 +1,6 @@
-// The gallery shows the real guest page in frames, so a preview always matches what guests see.
+// The preview shows the real guest page in a frame, so it always matches what guests see.
 // The guest page itself has no preview mode: the sample guest is filled in from here.
+// The cards use pictures from images/sampul/, made by "npm run sampul".
 const CONTOH = {
     name: 'Nama Tamu', ticket: 'contoh',
     event: {
@@ -13,10 +14,11 @@ const daftar = document.getElementById('daftar');
 const dialog = document.getElementById('pratinjau');
 const layar = document.getElementById('layar');
 const salin = document.getElementById('salin');
-let saringan = 'semua';
+const cari = document.getElementById('cari');
+const saringan = { mode: 'semua', kategori: 'semua' };
 let terbuka = null;
 
-function bingkaiUndangan(id, isi) {
+function bingkaiUndangan(id) {
     const frame = document.createElement('iframe');
     frame.title = 'Tema ' + DAFTAR_TEMA[id].nama;
     frame.addEventListener('load', () => {
@@ -25,42 +27,62 @@ function bingkaiUndangan(id, isi) {
         at('guest-name').textContent = CONTOH.name;
         at('access-status').hidden = true;
         at('open-invitation').disabled = false;
-        isi(page, at);
+        page.renderEvent(CONTOH.event);
+        page.renderFamily(CONTOH.family);
+        page.renderGifts(CONTOH.gifts);
+        page.renderTicket(CONTOH);
     });
     frame.src = 'index.html?tema=' + id;
     return frame;
 }
 
-function kartu([id, { nama, gaya, mode }]) {
+function kartu([id, { nama, gaya }]) {
     const button = document.createElement('button');
-    button.type = 'button'; button.className = 'tema'; button.dataset.mode = mode;
-    const bingkai = document.createElement('span'); bingkai.className = 'bingkai';
-    const frame = bingkaiUndangan(id, (page, at) => {
-        at('cover-date').textContent = '01 JANUARI 2030';
-        at('cover-date').hidden = false;
-    });
-    frame.loading = 'lazy'; frame.tabIndex = -1; frame.setAttribute('aria-hidden', 'true');
-    bingkai.append(frame);
+    button.type = 'button'; button.className = 'tema'; button.dataset.id = id;
+    const image = document.createElement('img');
+    image.loading = 'lazy'; image.width = 351; image.height = 684; image.alt = '';
+    image.src = 'images/sampul/' + id + '.webp';
     const title = document.createElement('strong'); title.textContent = nama;
     const note = document.createElement('small'); note.textContent = gaya;
-    button.append(bingkai, title, note);
+    button.append(image, title, note);
     button.addEventListener('click', () => buka(id));
     return button;
 }
 
-const terlihat = () => Object.keys(DAFTAR_TEMA).filter(id => saringan === 'semua' || DAFTAR_TEMA[id].mode === saringan);
+function cocok(id) {
+    const tema = DAFTAR_TEMA[id];
+    const teks = [id, tema.nama, tema.gaya, tema.kategori].join(' ').toLowerCase();
+    return ['mode', 'kategori'].every(jenis => ['semua', tema[jenis]].includes(saringan[jenis]))
+        && cari.value.toLowerCase().split(/\s+/).every(kata => teks.includes(kata));
+}
+const terlihat = () => Object.keys(DAFTAR_TEMA).filter(cocok);
+
+function saring() {
+    const ids = terlihat();
+    for (const card of daftar.children) card.hidden = !ids.includes(card.dataset.id);
+    document.getElementById('jumlah').textContent = ids.length ? ids.length + ' tema' : 'Tidak ada tema yang cocok. Coba kata lain atau ketuk Semua.';
+}
+
+function tombolSaring(jenis, pilihan) {
+    document.getElementById('saring-' + jenis).append(...pilihan.map(([nilai, label]) => {
+        const button = document.createElement('button');
+        button.type = 'button'; button.textContent = label;
+        button.setAttribute('aria-pressed', String(nilai === saringan[jenis]));
+        button.addEventListener('click', () => {
+            saringan[jenis] = nilai;
+            for (const other of button.parentElement.children) other.setAttribute('aria-pressed', String(other === button));
+            saring();
+        });
+        return button;
+    }));
+}
 
 function buka(id) {
     terbuka = id;
     document.getElementById('nama-tema').textContent = DAFTAR_TEMA[id].nama;
     document.getElementById('gaya-tema').textContent = DAFTAR_TEMA[id].gaya;
     salin.textContent = 'Salin kode: ' + id;
-    layar.replaceChildren(bingkaiUndangan(id, page => {
-        page.renderEvent(CONTOH.event);
-        page.renderFamily(CONTOH.family);
-        page.renderGifts(CONTOH.gifts);
-        page.renderTicket(CONTOH);
-    }));
+    layar.replaceChildren(bingkaiUndangan(id));
     history.replaceState(null, '', '#' + id);
     if (!dialog.open) dialog.showModal();
 }
@@ -84,21 +106,10 @@ salin.addEventListener('click', async () => {
 });
 
 daftar.append(...Object.entries(DAFTAR_TEMA).map(kartu));
-document.querySelector('.saring').append(...[['semua', 'Semua'], ['light', 'Terang'], ['dark', 'Gelap']].map(([mode, label]) => {
-    const button = document.createElement('button');
-    button.type = 'button'; button.textContent = label;
-    button.setAttribute('aria-pressed', String(mode === saringan));
-    button.addEventListener('click', () => {
-        saringan = mode;
-        for (const other of button.parentElement.children) other.setAttribute('aria-pressed', String(other === button));
-        for (const card of daftar.children) card.hidden = mode !== 'semua' && card.dataset.mode !== mode;
-    });
-    return button;
-}));
-new ResizeObserver(() => {
-    const width = daftar.querySelector('.tema:not([hidden]) .bingkai').clientWidth;
-    daftar.style.setProperty('--skala', width / 390);
-}).observe(daftar);
+tombolSaring('mode', [['semua', 'Semua'], ['light', 'Terang'], ['dark', 'Gelap']]);
+tombolSaring('kategori', [['semua', 'Semua gaya'], ...[...new Set(Object.values(DAFTAR_TEMA).map(tema => tema.kategori))].sort().map(nama => [nama, nama])]);
+cari.addEventListener('input', saring);
+saring();
 
 const awal = location.hash.slice(1);
 if (Object.keys(DAFTAR_TEMA).includes(awal)) buka(awal);

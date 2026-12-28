@@ -6,7 +6,7 @@ Website undangan pernikahan dengan link pribadi untuk setiap tamu, RSVP, kartu m
 | --- | --- |
 | Halaman tamu | `index.html`, `invitation.js`, `script.js`, `style.css`, `photo-layout.css` |
 | Tema | `themes.js` (daftar dan pilihan tema), `themes.css` (warna, huruf, dan hiasan), `images/tema/` |
-| Galeri tema | `tema.html`, `tema.js`, `tema.css` |
+| Galeri tema | `tema.html`, `tema.js`, `tema.css`, `images/sampul/` |
 | Halaman petugas | `staff.html`, `staff.js`, `staff.css` |
 | Sambungan ke Google | `invitation-api.js`, `rsvp-config.js` (alamat Apps Script) |
 | Server dan data tamu | `apps-script/`, ditempel ke spreadsheet. Panduannya di [apps-script.md](apps-script.md) |
@@ -22,10 +22,15 @@ Repo dan website ini bisa dibaca siapa saja. Jangan menulis nomor rekening, nama
 
 ## Memilih tema
 
-Ada 24 tema: 12 terang dan 12 gelap. Semuanya bisa dilihat dan dicoba di `tema.html` dengan data contoh.
+Ada 100 tema: 50 terang dan 50 gelap. Semuanya bisa dilihat, dicari, dan dicoba di `tema.html` dengan data contoh.
 
-- **Untuk semua tamu:** ganti kode di baris `const TEMA_UTAMA = 'ivory-songket';` pada `themes.js`. Kode setiap tema bisa disalin dari galeri.
-- **Untuk tamu tertentu:** tambahkan `&tema=` dan kode temanya di akhir link tamu itu, misalnya `&tema=zamrud`. Kode yang salah ketik kembali ke tema utama.
+1. Buka `tema.html`, lalu ketuk tema yang disukai untuk mencoba seluruh isinya.
+2. Ketuk **Salin kode**, misalnya `zamrud`.
+3. Buka `themes.js` dan ganti kode di baris `const TEMA_UTAMA = 'ivory-songket';`. Setelah masuk ke `dev`, undangan semua tamu berganti tema.
+
+Untuk tamu tertentu saja, tambahkan `&tema=` dan kode temanya di akhir link tamu itu, misalnya `&tema=zamrud`. Kode yang salah ketik kembali ke tema utama.
+
+Gambar kecil di galeri tersimpan di `images/sampul/`. Buat ulang dengan `npm run sampul` setelah mengubah tampilan sampul atau foto berdua, atau `npm run sampul -- zamrud` untuk satu tema.
 
 Halaman petugas tidak ikut berganti tema.
 

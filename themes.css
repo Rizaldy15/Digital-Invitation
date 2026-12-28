@@ -4,6 +4,123 @@
 [data-mode="dark"] { color-scheme: dark; }
 [data-mode="dark"] .map-container iframe { filter: invert(.9) hue-rotate(180deg) saturate(.6); }
 
+/* ---------- Susunan sampul ----------
+   Cover layouts shared by many themes. themes.js puts the name in data-susunan:
+   tengah = centred between pictures, kartu = paper card on a pattern, lengkung = arch on a pattern,
+   lingkar = names inside a ring, atas = text above a scene, bawah = text below a scene, kiri = left aligned.
+   A theme fills in --scene, --ring or --kertas; anything it sets itself comes later in this file and wins. */
+
+[data-susunan] { --monogram: none; --band: none; --card-pattern: none; --cover-note: none; --cover-space: 96px; }
+[data-susunan] #cover::before, [data-susunan] #cover::after, [data-susunan] .closing-paper::before { display: none; }
+[data-susunan] #cover h1 { letter-spacing: 0; }
+[data-susunan] #acara h2 { font-size: calc(clamp(40px, 5vw, 58px) * var(--title-scale)); }
+
+/* A picture along the top of the cover also opens the invitation; --buka is the room it needs. */
+[data-susunan="tengah"] .opening { background: var(--top-art, none) 50% 0 / var(--top-size, auto) var(--top-repeat, no-repeat), var(--bg); padding-top: var(--buka, 70px); }
+
+/* The pattern around a card or an arch returns as a strip at the start and the end of the invitation. */
+:is([data-susunan="kartu"], [data-susunan="lengkung"]) .opening { padding-top: 116px; }
+:is([data-susunan="kartu"], [data-susunan="lengkung"]) .opening::before { width: 100%; height: 56px; background: var(--cover-bg); }
+:is([data-susunan="kartu"], [data-susunan="lengkung"]) .closing-paper::after { width: 100%; height: 100px; background: var(--cover-bg); transform: none; }
+
+[data-susunan="kartu"] .cover-copy {
+    max-width: 340px; padding: calc(34px + var(--kartu-atas, 0px)) 20px 28px; background: var(--kertas, var(--bg));
+    border: 1px solid var(--frame); border-radius: var(--radius-kartu, 0); outline: 1px solid var(--frame-soft); outline-offset: -10px;
+    box-shadow: 0 18px 44px #0004;
+}
+@media (min-width: 601px) { [data-susunan="kartu"] .cover-copy { max-width: 460px; padding-inline: 40px; } }
+@media (max-height: 740px) {
+    [data-susunan="kartu"] #cover { justify-content: safe center; padding-block: 20px; }
+    [data-susunan="kartu"] .cover-copy { padding-block: calc(24px + var(--kartu-atas, 0px) * .8) 22px; }
+}
+
+[data-susunan="lengkung"] { --copy-shift: 12vh 0; --cover-space: 132px; }
+[data-susunan="lengkung"] .cover-art::before {
+    left: calc(50% - var(--lebar) / 2); top: clamp(64px, 12vh, 130px); width: var(--lebar); height: 100%; --lebar: min(330px, 86vw);
+    border: 1px solid var(--frame); border-radius: 999px 999px 0 0; background: var(--bg); box-shadow: 0 0 0 7px var(--bg), 0 0 40px #0003;
+}
+[data-susunan="lengkung"] .cover-copy { max-width: 268px; }
+@media (min-width: 601px) {
+    [data-susunan="lengkung"] .cover-art::before { --lebar: 460px; }
+    [data-susunan="lengkung"] .cover-copy { max-width: 380px; }
+}
+
+[data-susunan="lingkar"] { --ring-size: min(350px, 48vh, 92vw); --ring-hole: .72; --cover-space: 32px; }
+[data-susunan="lingkar"] .cover-copy {
+    position: relative; z-index: 0; display: grid; justify-items: center;
+    grid-template-rows: calc(var(--ring-size) * (.5 - var(--ring-hole) * .27)) calc(var(--ring-size) * var(--ring-hole) * .54) calc(var(--ring-size) * (.5 - var(--ring-hole) * .27));
+}
+[data-susunan="lingkar"] .cover-copy::before {
+    content: ''; position: absolute; z-index: -1; top: 0; left: calc(50% - var(--ring-size) / 2); width: var(--ring-size); height: var(--ring-size);
+    background: var(--ring) 0 0 / contain no-repeat;
+}
+[data-susunan="lingkar"] #cover .cover-copy > * { grid-column: 1; }
+[data-susunan="lingkar"] #cover .eyebrow { grid-row: 1; align-self: end; margin: 0; letter-spacing: .1em; }
+[data-susunan="lingkar"] #cover h1 {
+    grid-row: 2; align-self: center; display: flex; flex-direction: column; margin: 0; line-height: 1;
+    font-size: calc(var(--ring-size) * var(--ring-hole) * .215 * var(--name-scale));
+}
+[data-susunan="lingkar"] #cover h1 em { font-size: .52em; line-height: 1; }
+/* A narrow ring has no room for the date: --baris-tanggal: 4 puts it below the ring. */
+[data-susunan="lingkar"] #cover .cover-date { grid-row: var(--baris-tanggal, 3); margin: 0; letter-spacing: .06em; }
+[data-susunan="lingkar"] .cover-guest { grid-row: 5; width: 100%; margin-top: 14px; }
+[data-susunan="lingkar"] #cover .btn { grid-row: 6; }
+[data-susunan="lingkar"] #cover .cover-status { grid-row: 7; }
+
+:is([data-susunan="atas"], [data-susunan="bawah"]) .cover-art::before {
+    width: 100%; height: calc(100% - var(--ruang)); background: var(--scene) var(--scene-pos, 50% 100%) / var(--scene-size, cover) no-repeat;
+}
+[data-susunan="atas"] { --ruang: 396px; --bottom-space: 170px; }
+[data-susunan="atas"] #cover { justify-content: flex-start; padding-top: clamp(36px, 7vh, 72px); }
+[data-susunan="atas"] .cover-art::before { top: auto; bottom: 0; }
+[data-susunan="bawah"] { --ruang: 372px; --bottom-space: 170px; }
+[data-susunan="bawah"] #cover { justify-content: flex-end; padding-block: 0 clamp(28px, 5vh, 52px); }
+[data-susunan="bawah"] .cover-art::before { -webkit-mask: linear-gradient(#000 84%, #0000); mask: linear-gradient(#000 84%, #0000); }
+:is([data-susunan="atas"], [data-susunan="bawah"]) .closing-paper::after {
+    inset: auto 0 0; width: min(100%, 720px); height: 320px; margin: auto; transform: none;
+    background: var(--scene) 50% 60% / cover no-repeat;
+    -webkit-mask: linear-gradient(#0000, #000 40%); mask: linear-gradient(#0000, #000 40%);
+}
+@media (min-width: 721px) {
+    :is([data-susunan="atas"], [data-susunan="bawah"]) .closing-paper::after {
+        -webkit-mask: radial-gradient(closest-side, #000 60%, #0000); mask: radial-gradient(closest-side, #000 60%, #0000);
+    }
+}
+/* On wide screens the scene becomes a picture beside the text. */
+@media (min-width: 700px) and (min-aspect-ratio: 1/1) {
+    :is([data-susunan="atas"], [data-susunan="bawah"]) #cover { justify-content: center; padding: 40px 32px 40px calc(50% + 32px); }
+    :is([data-susunan="atas"], [data-susunan="bawah"]) .cover-art::before {
+        inset: 28px auto 28px 28px; width: calc(50% - 28px); height: auto; border-radius: 14px; -webkit-mask: none; mask: none;
+    }
+    :is([data-susunan="atas"], [data-susunan="bawah"]) #cover h1 { font-size: calc(clamp(56px, 6vw, 92px) * var(--name-scale)); }
+}
+
+[data-susunan="kiri"] :is(#cover, .opening, section, .closing-paper, .person, .event-card) { text-align: left; }
+[data-susunan="kiri"] :is(#cover, .opening, .event-card) { align-items: flex-start; }
+[data-susunan="kiri"] :is(h1, h2) { line-height: .95; }
+[data-susunan="kiri"] :is(#cover h1, .opening h2) { display: flex; flex-direction: column; align-items: flex-start; }
+[data-susunan="kiri"] :is(#cover h1 em, .opening h2 em) { font-style: normal; font-size: .55em; line-height: 1; }
+[data-susunan="kiri"] :is(.eyebrow, .cover-note, .cover-date) { letter-spacing: .02em; font-size: 14px; }
+[data-susunan="kiri"] #cover { padding: 48px max(28px, 8vw); }
+[data-susunan="kiri"] .star-divider,
+[data-susunan="kiri"] .event-rule,
+[data-susunan="kiri"] .event-crest,
+[data-susunan="kiri"] section::before { display: none; }
+[data-susunan="kiri"] .cover-guest { margin: 0; padding: 16px 0; border-block: 0; border-top: 1px solid; max-width: none; }
+[data-susunan="kiri"] #cover .guest-name { margin: 2px 0 0; font-size: 30px; }
+[data-susunan="kiri"] :is(section > p, .quote-section > p, .couple-wrapper, .countdown-wrapper, .event-grid, .gallery-grid, #rsvp-form, .gift-details, #ticket-card) { margin-left: 0; margin-right: auto; }
+[data-susunan="kiri"] .opening-portrait { width: 100%; max-width: 900px; aspect-ratio: 1; margin: 0 0 32px; padding: 0; border: 0; object-position: 50% 40%; }
+[data-susunan="kiri"] :is(.opening, .closing-paper) { padding-inline: max(24px, calc((100% - 900px) / 2)); }
+[data-susunan="kiri"] .portrait-photo { margin: 0; padding: 0; border: 0; outline: 0; width: 100%; max-width: 320px; height: 380px; }
+[data-susunan="kiri"] .gallery-grid img { padding: 0; border: 0; }
+[data-susunan="kiri"] .closing-copy { margin-left: 0; }
+[data-susunan="kiri"] .event-card { border: 0; border-top: 2px solid; padding: 24px 0 32px; background: transparent; }
+[data-susunan="kiri"] .time-box { border: 0; }
+[data-susunan="kiri"] #acara .event-intro { padding: 0; margin-left: 0; }
+[data-susunan="kiri"] .event-card::before { display: none; }
+[data-susunan="kiri"] .event-date { text-align: center; }
+[data-susunan="kiri"] .venue-section { justify-items: start; }
+
 /* ---------- Terang ---------- */
 
 [data-tema="roncean-melati"] {
@@ -131,34 +248,10 @@
     --name-scale: 1.5; --title-scale: 1; --script-scale: .8;
     --radius-hero: 0; --radius-portrait: 0; --radius-card: 0; --radius-photo: 0; --radius-panel: 0; --radius-btn: 0; --radius-field: 0;
 }
-[data-tema="galeri-putih"] :is(#cover, .opening, section, .closing-paper, .person, .event-card) { text-align: left; }
-[data-tema="galeri-putih"] :is(#cover, .opening, .event-card) { align-items: flex-start; }
-[data-tema="galeri-putih"] :is(h1, h2) { font-weight: 300; letter-spacing: -.045em; line-height: .95; }
-[data-tema="galeri-putih"] :is(#cover h1, .opening h2) { display: flex; flex-direction: column; align-items: flex-start; }
-[data-tema="galeri-putih"] :is(#cover h1 em, .opening h2 em) { font-style: normal; color: #d2341c; font-size: .55em; line-height: 1; }
-[data-tema="galeri-putih"] :is(.eyebrow, .cover-note, .cover-date) { letter-spacing: .02em; font-size: 14px; }
-[data-tema="galeri-putih"] #cover { padding: 48px max(28px, 8vw); }
-[data-tema="galeri-putih"] #cover::before,
-[data-tema="galeri-putih"] #cover::after,
-[data-tema="galeri-putih"] .star-divider,
-[data-tema="galeri-putih"] .event-rule,
-[data-tema="galeri-putih"] .event-crest,
-[data-tema="galeri-putih"] section::before,
-[data-tema="galeri-putih"] .closing-paper::before { display: none; }
-[data-tema="galeri-putih"] .cover-guest { margin: 0; padding: 16px 0; border-block: 0; border-top: 1px solid; max-width: none; }
-[data-tema="galeri-putih"] #cover .guest-name { margin: 2px 0 0; font-size: 30px; }
-[data-tema="galeri-putih"] :is(section > p, .quote-section > p, .couple-wrapper, .countdown-wrapper, .event-grid, .gallery-grid, #rsvp-form, .gift-details, #ticket-card) { margin-left: 0; margin-right: auto; }
-[data-tema="galeri-putih"] .opening-portrait { width: 100%; max-width: 900px; aspect-ratio: 1; margin: 0 0 32px; padding: 0; border: 0; object-position: 50% 40%; }
-[data-tema="galeri-putih"] :is(.opening, .closing-paper) { padding-inline: max(24px, calc((100% - 900px) / 2)); }
-[data-tema="galeri-putih"] .portrait-photo { margin: 0; padding: 0; border: 0; outline: 0; width: 100%; max-width: 320px; height: 380px; filter: grayscale(1); }
-[data-tema="galeri-putih"] .gallery-grid img { padding: 0; border: 0; }
-[data-tema="galeri-putih"] .closing-copy { margin-left: 0; }
-[data-tema="galeri-putih"] .event-card { border: 0; border-top: 2px solid; padding: 24px 0 32px; background: transparent; }
-[data-tema="galeri-putih"] .time-box { border: 0; }
-[data-tema="galeri-putih"] #acara .event-intro { padding: 0; margin-left: 0; }
-[data-tema="galeri-putih"] .event-card::before { display: none; }
-[data-tema="galeri-putih"] .event-date { text-align: center; }
-[data-tema="galeri-putih"] .venue-section { justify-items: start; }
+[data-tema="galeri-putih"] :is(h1, h2) { font-weight: 300; letter-spacing: -.045em; }
+[data-tema="galeri-putih"] #cover h1 { letter-spacing: -.045em; }
+[data-tema="galeri-putih"] :is(#cover h1 em, .opening h2 em) { color: #d2341c; }
+[data-tema="galeri-putih"] .portrait-photo { filter: grayscale(1); }
 
 [data-tema="batik-kawung"] {
     --bg: #fbf3e2; --tint: #f0dfbf; --tint-soft: #f6e9d0; --surface: #fffaf0; --surface-alt: #fbf0db; --panel: #fffaf0f0;
@@ -187,7 +280,7 @@
 
 [data-tema="pesisir"] {
     --bg: #fef8ee; --tint: #d9efec; --tint-soft: #fbeeda; --surface: #fffdf8; --surface-alt: #eef8f6; --panel: #fffdf8f0;
-    --field: #fffdf8; --field-locked: #e6efea; --text: #1c3b40; --muted: #446468; --gold: #a84523; --cover-gold: #a84523;
+    --field: #fffdf8; --field-locked: #e6efea; --text: #1c3b40; --muted: #446468; --gold: #a84523; --cover-gold: #064a52;
     --accent: #0d5f6b; --accent-hover: #084650; --on-accent: #fff; --line: #0d5f6b38; --frame: #268c9466; --frame-soft: #268c9433;
     --shadow: #0d5f6b16; --nav: #fffdf8f2; --nav-active: #cfeae6; --nav-active-text: #0d5f6b;
     --cover-bg: radial-gradient(circle at 50% 18%, #f7a98a 0 74px, #f9c4a455 76px 112px, transparent 114px), linear-gradient(#fdebd3, #fef8ee 45%, #dff2ef);
@@ -248,6 +341,374 @@
 [data-tema="sakura"] #cover::before { display: none; }
 [data-tema="sakura"] #cover::after { inset: auto 0 0; opacity: .35; }
 [data-tema="sakura"] .opening-portrait { width: min(260px, 70vw); aspect-ratio: 1; border: 0; padding: 0; box-shadow: 0 0 0 10px var(--bg), 0 0 0 13px #d63a4e; }
+
+[data-tema="bunga-matahari"] {
+    --bg: #fffaf0; --tint: #fbeac3; --tint-soft: #fdf2da; --surface: #fffdf9; --surface-alt: #fdf5e3; --panel: #fffdf9f0; --field: #fffdf9; --field-locked: #fceece; --text: #3f2a14; --muted: #6d5c49; --gold: #4f6b1d; --cover-gold: #4f6b1d; --accent: #8a4b0c;
+    --accent-hover: #693909; --on-accent: #ffffff; --line: #675e1642; --frame: #4f6b1d80; --frame-soft: #4f6b1d40; --shadow: #56341216; --nav: #fffdf9f2; --nav-active: #f5e2ba; --nav-active-text: #8a4b0c;
+    --cover-bg: radial-gradient(circle at 50% 50%, #fffdf6 30%, #fdebbd); --corner: url(images/tema/matahari.svg); --corner-size: min(270px, 32vh, 64vw); --cover-space: 172px; --bottom-space: 130px; --glyph: url(images/tema/matahari-bunga.svg); --closing-glyph: url(images/tema/matahari-bunga.svg); --divider: ❖ ❖ ❖;
+    --font-display: 'DM Serif Display', Georgia, serif; --font-script: 'DM Serif Display', Georgia, serif; --font-body: 'DM Sans', sans-serif; --name-scale: 1.01; --title-scale: 0.88; --script-scale: 0.75;
+    --radius-hero: 50% 0; --radius-portrait: 50% 0; --radius-card: 70px 8px; --radius-photo: 44px 6px; --radius-panel: 26px 6px; --radius-btn: 20px 4px; --radius-field: 8px;
+}
+
+[data-tema="tulip-belanda"] {
+    --bg: #fafdff; --tint: #dff0f7; --tint-soft: #edf7fb; --surface: #fdfeff; --surface-alt: #f1f8fc; --panel: #fdfefff0; --field: #fdfeff; --field-locked: #e6f3f9; --text: #27384a; --muted: #5a6775; --gold: #3d6b2c; --cover-gold: #3d6b2c; --accent: #b52a48;
+    --accent-hover: #8a2037; --on-accent: #ffffff; --line: #6d513742; --frame: #3d6b2c80; --frame-soft: #3d6b2c40; --shadow: #52344916; --nav: #fdfefff2; --nav-active: #dde6ee; --nav-active-text: #b52a48;
+    --cover-bg: linear-gradient(#bfe3f5, #eef8fb 60%); --scene: url(images/tema/tulip.svg); --glyph: url(images/tema/tulip-bunga.svg); --closing-glyph: url(images/tema/tulip-bunga.svg); --divider: url(images/tema/tulip-bunga.svg);
+    --font-display: 'Young Serif', Georgia, serif; --font-script: 'Young Serif', Georgia, serif; --font-body: 'Figtree', sans-serif; --name-scale: 0.87; --title-scale: 0.75; --script-scale: 0.65;
+    --radius-hero: 16px; --radius-portrait: 16px; --radius-card: 18px; --radius-photo: 12px; --radius-panel: 14px; --radius-btn: 10px; --radius-field: 8px;
+}
+
+[data-tema="hortensia"] {
+    --bg: #f8faff; --tint: #e0e7fb; --tint-soft: #ecf1fd; --surface: #fcfdff; --surface-alt: #f1f4fd; --panel: #fcfdfff0; --field: #fcfdff; --field-locked: #e6ecfc; --text: #2c3560; --muted: #5d6486; --gold: #4d6b56; --cover-gold: #4d6b56; --accent: #3f55a8;
+    --accent-hover: #304180; --on-accent: #ffffff; --line: #47627742; --frame: #4d6b5680; --frame-soft: #4d6b5640; --shadow: #323f7616; --nav: #fcfdfff2; --nav-active: #d8e0f7; --nav-active-text: #3f55a8;
+    --cover-bg: linear-gradient(160deg, #eaf0ff, #fcfdff 50%, #e6ebfd); --corner: url(images/tema/hortensia.svg); --corner-size: min(270px, 32vh, 64vw); --cover-space: 172px; --bottom-space: 130px; --glyph: url(images/tema/hortensia-bunga.svg); --closing-glyph: url(images/tema/hortensia-bunga.svg); --divider: url(images/tema/hortensia-bunga.svg);
+    --font-display: 'Cormorant Infant', Georgia, serif; --font-names: 'Parisienne', cursive; --font-script: 'Parisienne', cursive; --font-body: 'Raleway', sans-serif; --name-scale: 0.92; --title-scale: 0.89; --script-scale: 0.86;
+    --radius-hero: 50%; --radius-portrait: 50%; --radius-card: 30px; --radius-photo: 20px; --radius-panel: 20px; --radius-btn: 30px; --radius-field: 12px;
+}
+
+[data-tema="poppy"] {
+    --bg: #fdf9f0; --tint: #f3e8d6; --tint-soft: #f8f1e3; --surface: #fefdf9; --surface-alt: #faf5eb; --panel: #fefdf9f0; --field: #fefdf9; --field-locked: #f6ecdd; --text: #33271f; --muted: #635951; --gold: #56673f; --cover-gold: #56673f; --accent: #b3261a;
+    --accent-hover: #881d14; --on-accent: #ffffff; --line: #7b4d3042; --frame: #56673f80; --frame-soft: #56673f40; --shadow: #59271e16; --nav: #fefdf9f2; --nav-active: #f0decd; --nav-active-text: #b3261a;
+    --cover-bg: linear-gradient(#fdf9f0, #f8efdd); --scene: url(images/tema/poppy.svg); --ruang: 424px; --scene-size: max(100%, (100vh - 424px) * 1.43) 100%; --glyph: url(images/tema/poppy-bunga.svg); --closing-glyph: url(images/tema/poppy-bunga.svg); --divider: url(images/tema/poppy-bunga.svg);
+    --font-display: 'Libre Caslon Display', Georgia, serif; --font-script: 'Libre Caslon Display', Georgia, serif; --font-body: 'Libre Franklin', sans-serif; --name-scale: 1.04; --title-scale: 0.96; --script-scale: 0.82;
+    --radius-hero: 0; --radius-portrait: 0; --radius-card: 0; --radius-photo: 0; --radius-panel: 0; --radius-btn: 0; --radius-field: 0;
+}
+
+[data-tema="daisy"] {
+    --bg: #fffdf5; --tint: #dceefa; --tint-soft: #eef6f8; --surface: #fffefb; --surface-alt: #f1f8fb; --panel: #fffefbf0; --field: #fffefb; --field-locked: #e5f2f9; --text: #23425c; --muted: #546b7c; --gold: #8a6100; --cover-gold: #8a6100; --accent: #1f6399;
+    --accent-hover: #184b74; --on-accent: #ffffff; --line: #5f623d42; --frame: #8a610080; --frame-soft: #8a610040; --shadow: #224c6e16; --nav: #fffefbf2; --nav-active: #d3e7f5; --nav-active-text: #1f6399;
+    --cover-bg: url(images/tema/daisy.svg) 50% 50% / 140px; --radius-kartu: 32px; --glyph: url(images/tema/daisy-bunga.svg); --closing-glyph: url(images/tema/daisy-bunga.svg); --divider: url(images/tema/daisy-bunga.svg);
+    --font-display: 'Fredoka', sans-serif; --font-script: 'Fredoka', sans-serif; --font-quote: 'Nunito', sans-serif; --font-body: 'Nunito', sans-serif; --name-scale: 0.86; --title-scale: 0.85; --script-scale: 0.73;
+    --radius-hero: 50%; --radius-portrait: 50%; --radius-card: 30px; --radius-photo: 20px; --radius-panel: 20px; --radius-btn: 30px; --radius-field: 12px;
+}
+[data-tema="daisy"] .cover-copy { border: 0; box-shadow: 0 0 0 8px #ffffff80; }
+
+[data-tema="zaitun"] {
+    --bg: #fbfaf2; --tint: #eaecd8; --tint-soft: #f3f3e5; --surface: #fdfdfa; --surface-alt: #f5f6ec; --panel: #fdfdfaf0; --field: #fdfdfa; --field-locked: #eef0df; --text: #3b4024; --muted: #656952; --gold: #7a5f35; --cover-gold: #7a5f35; --accent: #4f5f2a;
+    --accent-hover: #3c4820; --on-accent: #ffffff; --line: #695f3142; --frame: #7a5f3580; --frame-soft: #7a5f3540; --shadow: #41492616; --nav: #fdfdfaf2; --nav-active: #e2e5cf; --nav-active-text: #4f5f2a;
+    --cover-bg: radial-gradient(circle at 50% 40%, #fffef8, #f0f0df); --ring: url(images/tema/zaitun.svg); --glyph: url(images/tema/zaitun-daun.svg); --closing-glyph: url(images/tema/zaitun-daun.svg); --divider: url(images/tema/zaitun-daun.svg);
+    --font-display: 'Marcellus', Georgia, serif; --font-script: 'Marcellus', Georgia, serif; --font-body: 'Lato', sans-serif; --name-scale: 0.93; --title-scale: 0.83; --script-scale: 0.72;
+    --radius-hero: 16px; --radius-portrait: 16px; --radius-card: 18px; --radius-photo: 12px; --radius-panel: 14px; --radius-btn: 10px; --radius-field: 8px;
+}
+
+[data-tema="bugenvil"] {
+    --bg: #fff8fb; --tint: #fde1ed; --tint-soft: #feedf4; --surface: #fffcfd; --surface-alt: #fef1f7; --panel: #fffcfdf0; --field: #fffcfd; --field-locked: #fee7f1; --text: #4a1d36; --muted: #755265; --gold: #3c6b34; --cover-gold: #3c6b34; --accent: #a81568;
+    --accent-hover: #80104f; --on-accent: #ffffff; --line: #67494942; --frame: #3c6b3480; --frame-soft: #3c6b3440; --shadow: #661b4516; --nav: #fffcfdf2; --nav-active: #f9d7e6; --nav-active-text: #a81568;
+    --cover-bg: linear-gradient(#fff, #ffeaf3); --top-art: url(images/tema/bugenvil.svg); --buka: 230px; --top-size: 420px auto; --top-repeat: repeat-x; --cover-space: 200px; --copy-shift: 150px 0; --top-y: 0; --glyph: url(images/tema/bugenvil-bunga.svg); --closing-glyph: url(images/tema/bugenvil-bunga.svg); --divider: ✿ ✿ ✿;
+    --font-display: 'Cormorant Upright', Georgia, serif; --font-script: 'Cormorant Upright', Georgia, serif; --font-body: 'Questrial', sans-serif; --name-scale: 1.04; --title-scale: 0.92; --script-scale: 0.79;
+    --radius-hero: 16px; --radius-portrait: 16px; --radius-card: 18px; --radius-photo: 12px; --radius-panel: 14px; --radius-btn: 10px; --radius-field: 8px;
+}
+@media (max-height: 740px) { [data-tema="bugenvil"] { --top-y: -60px; } }
+
+[data-tema="kamboja"] {
+    --bg: #f4fcf9; --tint: #d6efe7; --tint-soft: #e5f6f0; --surface: #fbfefd; --surface-alt: #ecf8f4; --panel: #fbfefdf0; --field: #fbfefd; --field-locked: #def2ec; --text: #1f4a43; --muted: #4d6e68; --gold: #846013; --cover-gold: #846013; --accent: #1b6b5e;
+    --accent-hover: #155147; --on-accent: #ffffff; --line: #5e673242; --frame: #8a641480; --frame-soft: #8a641440; --shadow: #1e544b16; --nav: #fbfefdf2; --nav-active: #cde8e0; --nav-active-text: #1b6b5e;
+    --cover-bg: radial-gradient(circle at 50% 40%, #f7fffc, #c9eae0); --ring: url(images/tema/kamboja.svg); --ring-size: min(370px, 50vh, 96vw); --ring-hole: .56; --baris-tanggal: 4; --glyph: url(images/tema/kamboja-bunga.svg); --closing-glyph: url(images/tema/kamboja-bunga.svg); --divider: url(images/tema/kamboja-bunga.svg);
+    --font-display: 'Belleza', cursive; --font-names: 'Petit Formal Script', cursive; --font-script: 'Petit Formal Script', cursive; --font-quote: 'Open Sans', sans-serif; --font-body: 'Open Sans', sans-serif; --name-scale: 0.72; --title-scale: 0.93; --script-scale: 0.7;
+    --radius-hero: 50%; --radius-portrait: 50%; --radius-card: 30px; --radius-photo: 20px; --radius-panel: 20px; --radius-btn: 30px; --radius-field: 12px;
+}
+[data-tema="kamboja"] #cover .eyebrow { letter-spacing: 0; margin-bottom: -.5em; }
+
+[data-tema="cat-air"] {
+    --bg: #fffdfb; --tint: #f8e9e2; --tint-soft: #fcf3ef; --surface: #fffefd; --surface-alt: #fcf6f2; --panel: #fffefdf0; --field: #fffefd; --field-locked: #faeee8; --text: #3a4358; --muted: #636977; --gold: #a4512f; --cover-gold: #a4512f; --accent: #3d5475;
+    --accent-hover: #2e4059; --on-accent: #ffffff; --line: #7b524b42; --frame: #a4512f80; --frame-soft: #a4512f40; --shadow: #3b486116; --nav: #fffefdf2; --nav-active: #efe2dd; --nav-active-text: #3d5475;
+    --cover-bg: #fffdfb; --corner: url(images/tema/cat-air.svg); --corner-size: min(360px, 42vh, 84vw); --cover-space: 190px; --bottom-space: 130px; --glyph: url(images/tema/cat-air-daun.svg); --closing-glyph: url(images/tema/cat-air-daun.svg); --divider: url(images/tema/cat-air-daun.svg);
+    --font-display: 'Cardo', Georgia, serif; --font-names: 'Pinyon Script', cursive; --font-script: 'Pinyon Script', cursive; --font-body: 'Cabin', sans-serif; --name-scale: 1.07; --title-scale: 0.86; --script-scale: 1;
+    --radius-hero: 50% 0; --radius-portrait: 50% 0; --radius-card: 70px 8px; --radius-photo: 44px 6px; --radius-panel: 26px 6px; --radius-btn: 20px 4px; --radius-field: 8px;
+}
+
+[data-tema="mega-mendung"] {
+    --bg: #fffbf4; --tint: #dfeaf8; --tint-soft: #eff3f6; --surface: #fffdfb; --surface-alt: #f2f5fa; --panel: #fffdfbf0; --field: #fffdfb; --field-locked: #e7eef7; --text: #1d2f57; --muted: #53607d; --gold: #1f4e96; --cover-gold: #1f4e96; --accent: #b3202a;
+    --accent-hover: #881820; --on-accent: #ffffff; --line: #5a3c6b42; --frame: #1f4e9680; --frame-soft: #1f4e9640; --shadow: #4a2b4a16; --nav: #fffdfbf2; --nav-active: #dde0ee; --nav-active-text: #b3202a;
+    --cover-bg: #fff6e3; --top-art: url(images/tema/mega-mendung.svg); --buka: 190px; --top-size: var(--awan) auto; --top-repeat: repeat-x; --cover-space: 150px; --awan: 360px; --bottom-space: 100px; --glyph: url(images/tema/mega-mendung-awan.svg); --closing-glyph: url(images/tema/mega-mendung-awan.svg); --divider: url(images/tema/mega-mendung-awan.svg);
+    --font-display: 'Berkshire Swash', cursive; --font-script: 'Berkshire Swash', cursive; --font-quote: 'Nunito Sans', sans-serif; --font-body: 'Nunito Sans', sans-serif; --name-scale: 0.99; --title-scale: 0.86; --script-scale: 0.74;
+    --radius-hero: 50%; --radius-portrait: 50%; --radius-card: 30px; --radius-photo: 20px; --radius-panel: 20px; --radius-btn: 30px; --radius-field: 12px;
+}
+[data-tema="mega-mendung"] .cover-art::after, [data-tema="mega-mendung"] .closing-paper::after { width: 100%; height: calc(var(--awan) * .52); background: var(--top-art) 50% 0 / var(--awan) repeat-x; }
+@media (max-height: 740px) { [data-tema="mega-mendung"] { --awan: 220px; } }
+
+[data-tema="sekar-jagad"] {
+    --bg: #fdf4dd; --tint: #f3e2ba; --tint-soft: #f8ebcc; --surface: #fefbf1; --surface-alt: #faf1db; --panel: #fefbf1f0; --field: #fefbf1; --field-locked: #f6e7c3; --text: #45210f; --muted: #715440; --gold: #1f5a58; --cover-gold: #1f5a58; --accent: #7c1f2e;
+    --accent-hover: #5e1823; --on-accent: #ffffff; --line: #44424742; --frame: #1f5a5880; --frame-soft: #1f5a5840; --shadow: #56201816; --nav: #fefbf1f2; --nav-active: #edd8b3; --nav-active-text: #7c1f2e;
+    --cover-bg: url(images/tema/sekar-jagad.svg) 50% 50% / 240px; --radius-kartu: 14px; --frame: #7c1f2e; --glyph: url(images/tema/sekar-jagad-bunga.svg); --closing-glyph: url(images/tema/sekar-jagad-bunga.svg); --divider: url(images/tema/sekar-jagad-bunga.svg);
+    --font-display: 'Elsie', Georgia, serif; --font-script: 'Elsie', Georgia, serif; --font-body: 'Mukta', sans-serif; --name-scale: 0.89; --title-scale: 0.89; --script-scale: 0.76;
+    --radius-hero: 16px; --radius-portrait: 16px; --radius-card: 18px; --radius-photo: 12px; --radius-panel: 14px; --radius-btn: 10px; --radius-field: 8px;
+}
+[data-tema="sekar-jagad"] .cover-copy { outline: 2px solid #c8862b; outline-offset: -9px; }
+
+[data-tema="joglo"] {
+    --bg: #fdf5e4; --tint: #f3e0ba; --tint-soft: #f8ebcf; --surface: #fefbf4; --surface-alt: #faf0dd; --panel: #fefbf4f0; --field: #fefbf4; --field-locked: #f6e5c5; --text: #43280f; --muted: #705942; --gold: #5b661f; --cover-gold: #5b661f; --accent: #7d3a12;
+    --accent-hover: #5f2c0e; --on-accent: #ffffff; --line: #69541a42; --frame: #5b661f80; --frame-soft: #5b661f40; --shadow: #542d1016; --nav: #fefbf4f2; --nav-active: #edd8b2; --nav-active-text: #7d3a12;
+    --cover-bg: linear-gradient(#f9d9a0, #fdf3df 60%); --scene: url(images/tema/joglo.svg); --glyph: url(images/tema/joglo-kecil.svg); --closing-glyph: url(images/tema/joglo-kecil.svg); --divider: url(images/tema/joglo-kecil.svg);
+    --font-display: 'Kurale', Georgia, serif; --font-script: 'Kurale', Georgia, serif; --font-body: 'Hind Madurai', sans-serif; --name-scale: 0.98; --title-scale: 0.85; --script-scale: 0.73;
+    --radius-hero: 16px; --radius-portrait: 16px; --radius-card: 18px; --radius-photo: 12px; --radius-panel: 14px; --radius-btn: 10px; --radius-field: 8px;
+}
+
+[data-tema="gapura-bali"] {
+    --bg: #fff7ec; --tint: #f9e0c6; --tint-soft: #fcecd9; --surface: #fffcf7; --surface-alt: #fdf1e3; --panel: #fffcf7f0; --field: #fffcf7; --field-locked: #fbe6d0; --text: #4b241a; --muted: #76574c; --gold: #5d6a22; --cover-gold: #47520f; --accent: #93391f;
+    --accent-hover: #702b18; --on-accent: #ffffff; --line: #73562142; --frame: #5d6a2280; --frame-soft: #5d6a2240; --shadow: #612a1c16; --nav: #fffcf7f2; --nav-active: #f4d8be; --nav-active-text: #93391f;
+    --cover-bg: linear-gradient(#f6b384, #fdeacf 60%); --scene: url(images/tema/gapura-bali.svg); --glyph: url(images/tema/gapura-kecil.svg); --closing-glyph: url(images/tema/gapura-kecil.svg); --divider: url(images/tema/gapura-kecil.svg);
+    --font-display: 'Caudex', Georgia, serif; --font-script: 'Caudex', Georgia, serif; --font-body: 'Source Sans 3', sans-serif; --name-scale: 0.93; --title-scale: 0.81; --script-scale: 0.7;
+    --radius-hero: 0; --radius-portrait: 0; --radius-card: 0; --radius-photo: 0; --radius-panel: 0; --radius-btn: 0; --radius-field: 0;
+}
+
+[data-tema="betawi"] {
+    --bg: #fffaf0; --tint: #fdeac2; --tint-soft: #fef2d9; --surface: #fffdf9; --surface-alt: #fef5e3; --panel: #fffdf9f0; --field: #fffdf9; --field-locked: #feeece; --text: #3a2412; --muted: #695747; --gold: #0f6b45; --cover-gold: #0f6b45; --accent: #b3211a;
+    --accent-hover: #881914; --on-accent: #ffffff; --line: #514d3442; --frame: #0f6b4580; --frame-soft: #0f6b4540; --shadow: #5e231416; --nav: #fffdf9f2; --nav-active: #f9e0ba; --nav-active-text: #b3211a;
+    --cover-bg: #fff6dd; --top-art: url(images/tema/betawi.svg); --buka: 120px; --top-size: 56px auto; --top-repeat: repeat-x; --cover-space: 112px; --bottom-space: 170px; --glyph: url(images/tema/betawi-bunga.svg); --closing-glyph: url(images/tema/betawi-bunga.svg); --divider: url(images/tema/betawi-bunga.svg);
+    --font-display: 'Chonburi', sans-serif; --font-script: 'Chonburi', sans-serif; --font-quote: 'Sarabun', sans-serif; --font-body: 'Sarabun', sans-serif; --name-scale: 0.82; --title-scale: 0.71; --script-scale: 0.61;
+    --radius-hero: 16px; --radius-portrait: 16px; --radius-card: 18px; --radius-photo: 12px; --radius-panel: 14px; --radius-btn: 10px; --radius-field: 8px;
+}
+[data-tema="betawi"] .time-box span { font-size: 32px; } [data-tema="betawi"] .event-date strong { font-size: 67px; }
+[data-tema="betawi"] .cover-art::before, [data-tema="betawi"] .cover-art::after { top: auto; bottom: 0; width: min(240px, 27vh); height: min(300px, 34vh); background: url(images/tema/betawi-kembang.svg) 0 100% / contain no-repeat; }
+[data-tema="betawi"] .closing-paper::after { width: 210px; height: 262px; background: url(images/tema/betawi-kembang.svg) 0 100% / contain no-repeat; }
+[data-tema="betawi"] .cover-art::after, [data-tema="betawi"] .closing-paper::after { transform: scaleX(-1); }
+
+[data-tema="bugis"] {
+    --bg: #fff9f7; --tint: #fae3e9; --tint-soft: #fdeef0; --surface: #fffdfc; --surface-alt: #fdf3f4; --panel: #fffdfcf0; --field: #fffdfc; --field-locked: #fbe9ed; --text: #45162f; --muted: #724c5f; --gold: #1b6b57; --cover-gold: #1b6b57; --accent: #a3174f;
+    --accent-hover: #7c113c; --on-accent: #ffffff; --line: #51495442; --frame: #1b6b5780; --frame-soft: #1b6b5740; --shadow: #61163916; --nav: #fffdfcf2; --nav-active: #f6d9e1; --nav-active-text: #a3174f;
+    --cover-bg: url(images/tema/bugis.svg) 50% 50% / 120px; --frame: #c9973f; --glyph: url(images/tema/bugis-bunga.svg); --closing-glyph: url(images/tema/bugis-bunga.svg); --divider: url(images/tema/bugis-bunga.svg);
+    --font-display: 'Rufina', Georgia, serif; --font-script: 'Rufina', Georgia, serif; --font-body: 'Assistant', sans-serif; --name-scale: 0.83; --title-scale: 0.82; --script-scale: 0.71;
+    --radius-hero: 0; --radius-portrait: 0; --radius-card: 0; --radius-photo: 0; --radius-panel: 0; --radius-btn: 0; --radius-field: 0;
+}
+[data-tema="bugis"] .cover-copy { border-width: 3px; }
+
+[data-tema="pucuk-rebung"] {
+    --bg: #fffbee; --tint: #f3ebc9; --tint-soft: #f9f3dc; --surface: #fffdf8; --surface-alt: #faf6e5; --panel: #fffdf8f0; --field: #fffdf8; --field-locked: #f6efd2; --text: #2b3a1c; --muted: #5e684e; --gold: #8a5c08; --cover-gold: #8a5c08; --accent: #17603a;
+    --accent-hover: #11492c; --on-accent: #ffffff; --line: #5c5e1c42; --frame: #8a5c0880; --frame-soft: #8a5c0840; --shadow: #25452516; --nav: #fffdf8f2; --nav-active: #e8e4c2; --nav-active-text: #17603a;
+    --cover-bg: #fff8df; --top-art: url(images/tema/pucuk-rebung.svg); --buka: 160px; --top-size: var(--rebung) auto; --top-repeat: repeat-x; --rebung: 64px; --bottom-space: 70px; --cover-space: 104px; --glyph: url(images/tema/pucuk-rebung-bunga.svg); --closing-glyph: url(images/tema/pucuk-rebung-bunga.svg); --divider: url(images/tema/pucuk-rebung-bunga.svg);
+    --font-display: 'Aref Ruqaa', Georgia, serif; --font-script: 'Aref Ruqaa', Georgia, serif; --font-body: 'Almarai', sans-serif; --name-scale: 0.92; --title-scale: 0.8; --script-scale: 0.69;
+    --radius-hero: 16px; --radius-portrait: 16px; --radius-card: 18px; --radius-photo: 12px; --radius-panel: 14px; --radius-btn: 10px; --radius-field: 8px;
+}
+[data-tema="pucuk-rebung"] .cover-art::after, [data-tema="pucuk-rebung"] .closing-paper::after { width: 100%; height: calc(var(--rebung) * 2.04); background: var(--top-art) 50% 0 / var(--rebung) repeat-x; }
+@media (max-height: 740px) { [data-tema="pucuk-rebung"] { --rebung: 44px; } }
+
+[data-tema="rumah-gadang"] {
+    --bg: #fff9ec; --tint: #f8e6c0; --tint-soft: #fcf0d6; --surface: #fffdf7; --surface-alt: #fcf4e1; --panel: #fffdf7f0; --field: #fffdf7; --field-locked: #faebcb; --text: #43210f; --muted: #705544; --gold: #6b5a12; --cover-gold: #6b5a12; --accent: #8a1f1a;
+    --accent-hover: #691814; --on-accent: #ffffff; --line: #77421542; --frame: #6b5a1280; --frame-soft: #6b5a1240; --shadow: #58201216; --nav: #fffdf7f2; --nav-active: #f3dcb8; --nav-active-text: #8a1f1a;
+    --cover-bg: linear-gradient(#fbe0ab, #fdf3dc); --scene: url(images/tema/rumah-gadang.svg); --glyph: url(images/tema/gadang-kecil.svg); --closing-glyph: url(images/tema/gadang-kecil.svg); --divider: url(images/tema/gadang-kecil.svg);
+    --font-display: 'Della Respira', Georgia, serif; --font-script: 'Della Respira', Georgia, serif; --font-body: 'PT Sans', sans-serif; --name-scale: 0.92; --title-scale: 0.8; --script-scale: 0.69;
+    --radius-hero: 0; --radius-portrait: 0; --radius-card: 0; --radius-photo: 0; --radius-panel: 0; --radius-btn: 0; --radius-field: 0;
+}
+
+[data-tema="arabesk"] {
+    --bg: #fcfdf9; --tint: #e4eee0; --tint-soft: #f0f6ed; --surface: #fefefd; --surface-alt: #f4f8f1; --panel: #fefefdf0; --field: #fefefd; --field-locked: #eaf2e6; --text: #29402f; --muted: #5c6d5f; --gold: #7a6220; --cover-gold: #7a6220; --accent: #2f6141;
+    --accent-hover: #244a31; --on-accent: #ffffff; --line: #5c622d42; --frame: #7a622080; --frame-soft: #7a622040; --shadow: #2b4a3416; --nav: #fefefdf2; --nav-active: #dbe7d8; --nav-active-text: #2f6141;
+    --cover-bg: url(images/tema/arabesk.svg) 50% 0 / 96px; --frame: #7f9f80; --glyph: url(images/tema/arabesk-bintang.svg); --closing-glyph: url(images/tema/arabesk-bintang.svg); --divider: url(images/tema/arabesk-bintang.svg);
+    --font-display: 'Amiri', Georgia, serif; --font-script: 'Amiri', Georgia, serif; --font-body: 'Cairo', sans-serif; --name-scale: 0.84; --title-scale: 0.92; --script-scale: 0.79;
+    --radius-hero: 999px 999px 4px 4px; --radius-portrait: 999px 999px 4px 4px; --radius-card: 180px 180px 8px 8px; --radius-photo: 4px; --radius-panel: 8px; --radius-btn: 4px; --radius-field: 4px;
+}
+
+[data-tema="maroko"] {
+    --bg: #fffaf2; --tint: #f7e5d1; --tint-soft: #fbf0e2; --surface: #fffdfa; --surface-alt: #fcf3ea; --panel: #fffdfaf0; --field: #fffdfa; --field-locked: #f9ead9; --text: #3b2a20; --muted: #6a5c52; --gold: #a63f18; --cover-gold: #a63f18; --accent: #17527d;
+    --accent-hover: #113e5f; --on-accent: #ffffff; --line: #6d474042; --frame: #a63f1880; --frame-soft: #a63f1840; --shadow: #30363c16; --nav: #fffdfaf2; --nav-active: #ecdecd; --nav-active-text: #17527d;
+    --cover-bg: url(images/tema/maroko.svg) 50% 0 / 80px; --frame: #c4623a; --glyph: url(images/tema/maroko-bintang.svg); --closing-glyph: url(images/tema/maroko-bintang.svg); --divider: url(images/tema/maroko-bintang.svg);
+    --font-display: 'Reem Kufi', sans-serif; --font-script: 'Reem Kufi', sans-serif; --font-body: 'IBM Plex Sans', sans-serif; --name-scale: 0.77; --title-scale: 0.84; --script-scale: 0.73;
+    --radius-hero: 999px 999px 4px 4px; --radius-portrait: 999px 999px 4px 4px; --radius-card: 180px 180px 8px 8px; --radius-photo: 4px; --radius-panel: 8px; --radius-btn: 4px; --radius-field: 4px;
+}
+[data-tema="maroko"] .cover-art::before { border-width: 5px; }
+
+[data-tema="gunung-fajar"] {
+    --bg: #fff8f5; --tint: #fae1dd; --tint-soft: #fdede9; --surface: #fffcfb; --surface-alt: #fdf1ef; --panel: #fffcfbf0; --field: #fffcfb; --field-locked: #fbe7e3; --text: #45254a; --muted: #725873; --gold: #9c4038; --cover-gold: #9c4038; --accent: #7b3565;
+    --accent-hover: #5d284d; --on-accent: #ffffff; --line: #8f3c4a42; --frame: #9c403880; --frame-soft: #9c403840; --shadow: #552a5216; --nav: #fffcfbf2; --nav-active: #f4d8d7; --nav-active-text: #7b3565;
+    --cover-bg: linear-gradient(#fdf0e2, #f9cfc4); --scene: url(images/tema/gunung-fajar.svg); --glyph: url(images/tema/gunung-kecil.svg); --closing-glyph: url(images/tema/gunung-kecil.svg); --divider: url(images/tema/gunung-kecil.svg);
+    --font-display: 'Spectral', Georgia, serif; --font-script: 'Spectral', Georgia, serif; --font-body: 'Work Sans', sans-serif; --name-scale: 0.97; --title-scale: 0.85; --script-scale: 0.73;
+    --radius-hero: 16px; --radius-portrait: 16px; --radius-card: 18px; --radius-photo: 12px; --radius-panel: 14px; --radius-btn: 10px; --radius-field: 8px;
+}
+
+[data-tema="kebun-teh"] {
+    --bg: #fafdf6; --tint: #e2f0d8; --tint-soft: #eef7e7; --surface: #fdfefb; --surface-alt: #f2f8ed; --panel: #fdfefbf0; --field: #fdfefb; --field-locked: #e8f3e0; --text: #26402a; --muted: #596d5b; --gold: #8a4a1f; --cover-gold: #8a4a1f; --accent: #2c6b2a;
+    --accent-hover: #215120; --on-accent: #ffffff; --line: #64572342; --frame: #8a4a1f80; --frame-soft: #8a4a1f40; --shadow: #284d2a16; --nav: #fdfefbf2; --nav-active: #d9e9cf; --nav-active-text: #2c6b2a;
+    --cover-bg: linear-gradient(#d8edf0, #f7fbf2); --scene: url(images/tema/kebun-teh.svg); --glyph: url(images/tema/teh-daun.svg); --closing-glyph: url(images/tema/teh-daun.svg); --divider: url(images/tema/teh-daun.svg);
+    --font-display: 'Rozha One', Georgia, serif; --font-script: 'Rozha One', Georgia, serif; --font-quote: 'Catamaran', sans-serif; --font-body: 'Catamaran', sans-serif; --name-scale: 0.96; --title-scale: 0.83; --script-scale: 0.72;
+    --radius-hero: 50% 0; --radius-portrait: 50% 0; --radius-card: 70px 8px; --radius-photo: 44px 6px; --radius-panel: 26px 6px; --radius-btn: 20px 4px; --radius-field: 8px;
+}
+
+[data-tema="salju"] {
+    --bg: #f8fcff; --tint: #dfedf7; --tint-soft: #ecf5fb; --surface: #fcfeff; --surface-alt: #f0f7fc; --panel: #fcfefff0; --field: #fcfeff; --field-locked: #e5f1f9; --text: #24405a; --muted: #556b7f; --gold: #7a4b34; --cover-gold: #7a4b34; --accent: #1f5d82;
+    --accent-hover: #184763; --on-accent: #ffffff; --line: #56525342; --frame: #7a4b3480; --frame-soft: #7a4b3440; --shadow: #23496616; --nav: #fcfefff2; --nav-active: #d5e6f1; --nav-active-text: #1f5d82;
+    --cover-bg: linear-gradient(#cfe4f3, #eff7fc); --scene: url(images/tema/salju.svg); --top-art: url(images/tema/salju-turun.svg); --top-size: min(100%, 420px) auto; --top-repeat: no-repeat; --glyph: url(images/tema/salju-kepingan.svg); --closing-glyph: url(images/tema/salju-kepingan.svg); --divider: url(images/tema/salju-kepingan.svg);
+    --font-display: 'Federo', sans-serif; --font-script: 'Federo', sans-serif; --font-body: 'Nunito Sans', sans-serif; --name-scale: 1.04; --title-scale: 0.92; --script-scale: 0.79;
+    --radius-hero: 50%; --radius-portrait: 50%; --radius-card: 30px; --radius-photo: 20px; --radius-panel: 20px; --radius-btn: 30px; --radius-field: 12px;
+}
+[data-tema="salju"] .cover-guest p { color: var(--text); }
+
+[data-tema="daun-gugur"] {
+    --bg: #fff9ef; --tint: #fae5c4; --tint-soft: #fdefda; --surface: #fffdf9; --surface-alt: #fdf3e4; --panel: #fffdf9f0; --field: #fffdf9; --field-locked: #fbeacf; --text: #47230f; --muted: #735645; --gold: #7a5a08; --cover-gold: #7a5a08; --accent: #a13a12;
+    --accent-hover: #7a2c0e; --on-accent: #ffffff; --line: #8a4d0c42; --frame: #7a5a0880; --frame-soft: #7a5a0840; --shadow: #622a1016; --nav: #fffdf9f2; --nav-active: #f6dcbb; --nav-active-text: #a13a12;
+    --cover-bg: radial-gradient(circle at 50% 50%, #fffaf0 25%, #fbe2b8); --corner: url(images/tema/daun-gugur.svg); --corner-size: min(270px, 32vh, 64vw); --cover-space: 172px; --bottom-space: 130px; --glyph: url(images/tema/daun-gugur-maple.svg); --closing-glyph: url(images/tema/daun-gugur-maple.svg); --divider: url(images/tema/daun-gugur-maple.svg);
+    --font-display: 'Vidaloka', Georgia, serif; --font-script: 'Vidaloka', Georgia, serif; --font-body: 'Cabin', sans-serif; --name-scale: 1.03; --title-scale: 0.9; --script-scale: 0.77;
+    --radius-hero: 50% 0; --radius-portrait: 50% 0; --radius-card: 70px 8px; --radius-photo: 44px 6px; --radius-panel: 26px 6px; --radius-btn: 20px 4px; --radius-field: 8px;
+}
+
+[data-tema="kupu-kupu"] {
+    --bg: #fdfbff; --tint: #efe8fb; --tint-soft: #f6f2fd; --surface: #fefdff; --surface-alt: #f8f5fd; --panel: #fefdfff0; --field: #fefdff; --field-locked: #f3edfc; --text: #3c3358; --muted: #6a6380; --gold: #b1376f; --cover-gold: #b1376f; --accent: #6a4bb0;
+    --accent-hover: #513986; --on-accent: #ffffff; --line: #953f8942; --frame: #b1376f80; --frame-soft: #b1376f40; --shadow: #4a3a7216; --nav: #fefdfff2; --nav-active: #e8e0f7; --nav-active-text: #6a4bb0;
+    --cover-bg: linear-gradient(#fff, #f3ecfd); --top-art: url(images/tema/kupu-kupu.svg); --buka: 190px; --top-size: 390px auto; --top-repeat: no-repeat; --bottom-art: url(images/tema/kupu-bawah.svg); --bottom-size: 390px auto; --bottom-space: 70px; --cover-space: 150px; --top-y: 0; --copy-shift: 70px 0; --glyph: url(images/tema/kupu-kecil.svg); --closing-glyph: url(images/tema/kupu-kecil.svg); --divider: url(images/tema/kupu-kecil.svg);
+    --font-display: 'Courgette', cursive; --font-script: 'Courgette', cursive; --font-quote: 'Quicksand', sans-serif; --font-body: 'Quicksand', sans-serif; --name-scale: 0.99; --title-scale: 0.86; --script-scale: 0.74;
+    --radius-hero: 50%; --radius-portrait: 50%; --radius-card: 30px; --radius-photo: 20px; --radius-panel: 20px; --radius-btn: 30px; --radius-field: 12px;
+}
+@media (max-height: 740px) { [data-tema="kupu-kupu"] { --top-y: -62px; --bottom-size: 270px auto; } }
+
+[data-tema="angsa"] {
+    --bg: #fafcff; --tint: #e3ecf9; --tint-soft: #eff4fc; --surface: #fdfeff; --surface-alt: #f3f7fd; --panel: #fdfefff0; --field: #fdfeff; --field-locked: #e9f0fb; --text: #2f3f63; --muted: #5c6883; --gold: #b03a62; --cover-gold: #b03a62; --accent: #3b5690;
+    --accent-hover: #2d416d; --on-accent: #ffffff; --line: #81457442; --frame: #b03a6280; --frame-soft: #b03a6240; --shadow: #33467116; --nav: #fdfefff2; --nav-active: #dbe5f4; --nav-active-text: #3b5690;
+    --cover-bg: linear-gradient(#fde3ea, #e6edfa); --scene: url(images/tema/angsa.svg); --glyph: url(images/tema/angsa-kecil.svg); --closing-glyph: url(images/tema/angsa-kecil.svg); --divider: url(images/tema/angsa-kecil.svg);
+    --font-display: 'Bellota Text', sans-serif; --font-names: 'Italianno', cursive; --font-script: 'Italianno', cursive; --font-body: 'Bellota Text', sans-serif; --name-scale: 1.2; --title-scale: 0.89; --script-scale: 1.02;
+    --radius-hero: 50%; --radius-portrait: 50%; --radius-card: 30px; --radius-photo: 20px; --radius-panel: 20px; --radius-btn: 30px; --radius-field: 12px;
+}
+
+[data-tema="balon-udara"] {
+    --bg: #f7fcff; --tint: #d9f0f4; --tint-soft: #e8f6fa; --surface: #fcfeff; --surface-alt: #eef8fb; --panel: #fcfefff0; --field: #fcfeff; --field-locked: #e1f3f7; --text: #24485c; --muted: #526c7b; --gold: #25705a; --cover-gold: #25705a; --accent: #b83a28;
+    --accent-hover: #8c2c1e; --on-accent: #ffffff; --line: #605a4642; --frame: #25705a80; --frame-soft: #25705a40; --shadow: #50444c16; --nav: #fcfefff2; --nav-active: #d7e7ea; --nav-active-text: #b43927;
+    --cover-bg: linear-gradient(#b5e2f6, #f3fbff 60%); --scene: url(images/tema/balon-udara.svg); --scene-pos: 50% 40%; --glyph: url(images/tema/balon-kecil.svg); --closing-glyph: url(images/tema/balon-kecil.svg); --divider: url(images/tema/balon-kecil.svg);
+    --font-display: 'Comfortaa', sans-serif; --font-script: 'Comfortaa', sans-serif; --font-quote: 'Quicksand', sans-serif; --font-body: 'Quicksand', sans-serif; --name-scale: 0.86; --title-scale: 0.75; --script-scale: 0.64;
+    --radius-hero: 50%; --radius-portrait: 50%; --radius-card: 30px; --radius-photo: 20px; --radius-panel: 20px; --radius-btn: 30px; --radius-field: 12px;
+}
+
+[data-tema="marmer"] {
+    --bg: #ffffff; --tint: #f3f0ea; --tint-soft: #f9f8f5; --surface: #ffffff; --surface-alt: #faf9f7; --panel: #fffffff0; --field: #ffffff; --field-locked: #f6f4ef; --text: #33302b; --muted: #64625e; --gold: #86652a; --cover-gold: #86652a; --accent: #4a4238;
+    --accent-hover: #38322b; --on-accent: #ffffff; --line: #6e573042; --frame: #86652a80; --frame-soft: #86652a40; --shadow: #3a352f16; --nav: #fffffff2; --nav-active: #ebe7e1; --nav-active-text: #4a4238;
+    --cover-bg: url(images/tema/marmer.svg) 50% 50% / cover; --frame: #c9a24a; --frame-soft: #c9a24a66; --kertas: #fffffff2; --divider: '── ◆ ──'; --glyph: '◆'; --closing-glyph: '◆';
+    --font-display: 'Cinzel', Georgia, serif; --font-script: 'Cinzel', Georgia, serif; --font-quote: 'Montserrat', sans-serif; --font-body: 'Montserrat', sans-serif; --name-scale: 0.72; --title-scale: 0.72; --script-scale: 0.62;
+    --radius-hero: 0; --radius-portrait: 0; --radius-card: 0; --radius-photo: 0; --radius-panel: 0; --radius-btn: 0; --radius-field: 0;
+}
+[data-tema="marmer"] .opening, [data-tema="marmer"] .closing-paper { background: linear-gradient(#ffffffd9, #ffffffd9), url(images/tema/marmer.svg) 50% 50% / cover; }
+[data-tema="marmer"] .opening::before, [data-tema="marmer"] .closing-paper::after { display: none; }
+
+[data-tema="renda"] {
+    --bg: #fdf7f5; --tint: #f6e4e1; --tint-soft: #faeeeb; --surface: #fefcfb; --surface-alt: #fbf2f1; --panel: #fefcfbf0; --field: #fefcfb; --field-locked: #f8e9e6; --text: #573036; --muted: #7c5e62; --gold: #7a5540; --cover-gold: #7a5540; --accent: #8f4450;
+    --accent-hover: #6d343d; --on-accent: #ffffff; --line: #824e4642; --frame: #7a554080; --frame-soft: #7a554040; --shadow: #68363e16; --nav: #fefcfbf2; --nav-active: #f1dcda; --nav-active-text: #8f4450;
+    --cover-bg: #f4dcd8; --top-art: url(images/tema/renda.svg); --buka: 150px; --top-size: 96px auto; --top-repeat: repeat-x; --cover-space: 128px; --bottom-space: 70px; --glyph: url(images/tema/renda-bunga.svg); --closing-glyph: url(images/tema/renda-bunga.svg); --divider: url(images/tema/renda-bunga.svg);
+    --font-display: 'Quattrocento', Georgia, serif; --font-names: 'Rochester', cursive; --font-script: 'Rochester', cursive; --font-body: 'Quattrocento Sans', sans-serif; --name-scale: 1.1; --title-scale: 0.86; --script-scale: 1.02;
+    --radius-hero: 50%; --radius-portrait: 50%; --radius-card: 30px; --radius-photo: 20px; --radius-panel: 20px; --radius-btn: 30px; --radius-field: 12px;
+}
+[data-tema="renda"] .cover-guest p { color: var(--text); }
+[data-tema="renda"] .cover-art::after, [data-tema="renda"] .closing-paper::after { width: 100%; height: 104px; background: var(--top-art) 50% 0 / 96px repeat-x; }
+[data-tema="renda"] :is(.opening, .closing-paper) { background-color: #f4dcd8; }
+
+[data-tema="surat-cinta"] {
+    --bg: #fdf6ea; --tint: #f4e2ca; --tint-soft: #f9ecda; --surface: #fefbf7; --surface-alt: #faf1e5; --panel: #fefbf7f0; --field: #fefbf7; --field-locked: #f6e7d2; --text: #4b3226; --muted: #745f53; --gold: #7a5224; --cover-gold: #7a5224; --accent: #8f1c2e;
+    --accent-hover: #6d1523; --on-accent: #ffffff; --line: #823c2842; --frame: #7a522480; --frame-soft: #7a522440; --shadow: #5f2b2816; --nav: #fefbf7f2; --nav-active: #efd8c2; --nav-active-text: #8f1c2e;
+    --cover-bg: linear-gradient(#f6e6d0, #ecd4b4); --top-art: url(images/tema/surat-tutup.svg); --top-size: var(--amplop) auto; --top-repeat: no-repeat; --amplop: max(560px, 60vw); --cover-space: 236px; --copy-shift: 290px 0; --bottom-space: 0px; --glyph: url(images/tema/surat-hati.svg); --closing-glyph: url(images/tema/surat-hati.svg); --divider: url(images/tema/surat-hati.svg);
+    --font-display: 'La Belle Aurore', cursive; --font-script: 'La Belle Aurore', cursive; --font-quote: 'Cutive', monospace; --font-body: 'Cutive', monospace; --name-scale: 0.94; --title-scale: 0.81; --script-scale: 0.7;
+    --radius-hero: 0; --radius-portrait: 0; --radius-card: 0; --radius-photo: 0; --radius-panel: 0; --radius-btn: 0; --radius-field: 0;
+}
+[data-tema="surat-cinta"] .cover-guest p { color: var(--text); }
+[data-tema="surat-cinta"] .cover-art::before { left: calc(50% - var(--segel) / 2); top: calc(var(--amplop) * .435 - var(--segel) / 2); width: var(--segel); height: var(--segel); background: url(images/tema/surat-segel.svg) 0 0 / contain; }
+[data-tema="surat-cinta"] { --segel: 100px; }
+@media (max-height: 740px) { [data-tema="surat-cinta"] { --amplop: 400px; --segel: 76px; } }
+@media (min-width: 701px) { [data-tema="surat-cinta"] { --amplop: 760px; --segel: 90px; --copy-shift: 330px 0; } }
+@media (min-width: 701px) and (max-height: 860px) { [data-tema="surat-cinta"] { --amplop: 460px; --copy-shift: 210px 0; --cover-space: 266px; } }
+[data-tema="surat-cinta"] .closing-paper::after { width: 300px; height: 110px; right: calc(50% - 150px); bottom: 100px; transform: none; background: url(images/tema/surat-perangko.svg) 0 0 / contain no-repeat; }
+[data-tema="surat-cinta"] .closing-paper { padding-bottom: 240px; } [data-tema="surat-cinta"] .opening { background: var(--bg); }
+
+[data-tema="terazo"] {
+    --bg: #fffdf9; --tint: #f5eae1; --tint-soft: #faf4ed; --surface: #fffefd; --surface-alt: #fbf6f2; --panel: #fffefdf0; --field: #fffefd; --field-locked: #f8efe7; --text: #2e3644; --muted: #60666f; --gold: #2f6258; --cover-gold: #2f6258; --accent: #a8452f;
+    --accent-hover: #803424; --on-accent: #ffffff; --line: #5f564842; --frame: #2f625880; --frame-soft: #2f625840; --shadow: #533b3e16; --nav: #fffefdf2; --nav-active: #f1e2d8; --nav-active-text: #a8452f;
+    --cover-bg: url(images/tema/terazo.svg) 50% 50% / 260px; --radius-kartu: 22px; --frame: #2e364400; --glyph: url(images/tema/terazo-serpih.svg); --closing-glyph: url(images/tema/terazo-serpih.svg); --divider: url(images/tema/terazo-serpih.svg);
+    --font-display: 'Syne', sans-serif; --font-script: 'Syne', sans-serif; --font-quote: 'Inter', sans-serif; --font-body: 'Inter', sans-serif; --name-scale: .7; --title-scale: 0.83; --script-scale: 0.71;
+    --radius-hero: 16px; --radius-portrait: 16px; --radius-card: 18px; --radius-photo: 12px; --radius-panel: 14px; --radius-btn: 10px; --radius-field: 8px;
+}
+[data-tema="terazo"] :is(h1, h2, h3) { font-weight: 600; }
+
+[data-tema="bauhaus"] {
+    --bg: #f6efe1; --tint: #f3e2b6; --tint-soft: #f5e9cc; --surface: #fbf9f3; --surface-alt: #f8f0db; --panel: #fbf9f3f0; --field: #fbf9f3; --field-locked: #f4e5c1; --text: #1b1b1b; --muted: #504e4b; --gold: #b8240f; --cover-gold: #b8240f; --accent: #1b1b1b;
+    --accent-hover: #151515; --on-accent: #ffffff; --line: #79201442; --frame: #b8240f80; --frame-soft: #b8240f40; --shadow: #1b1b1b16; --nav: #fbf9f3f2; --nav-active: #e8d8ae; --nav-active-text: #1b1b1b;
+    --cover-bg: #f6efe1; --top-art: url(images/tema/bauhaus.svg); --top-size: max(360px, min(100%, 72vh)) auto; --top-repeat: repeat-x; --cover-space: 214px; --copy-shift: 190px 0; --bottom-art: url(images/tema/bauhaus-tepi.svg); --bottom-size: 240px auto; --bottom-space: 40px; --glyph: url(images/tema/bauhaus-bentuk.svg); --closing-glyph: url(images/tema/bauhaus-bentuk.svg); --divider: url(images/tema/bauhaus-bentuk.svg);
+    --font-display: 'Archivo Black', sans-serif; --font-script: 'Archivo Black', sans-serif; --font-quote: 'Archivo', sans-serif; --font-body: 'Archivo', sans-serif; --name-scale: 0.93; --title-scale: 0.7; --script-scale: 0.6;
+    --radius-hero: 0; --radius-portrait: 0; --radius-card: 0; --radius-photo: 0; --radius-panel: 0; --radius-btn: 0; --radius-field: 0;
+}
+[data-tema="bauhaus"] .time-box span { font-size: 32px; } [data-tema="bauhaus"] .event-date strong { font-size: 66px; }
+[data-tema="bauhaus"] .cover-art { background: var(--top-art) 0 0 / auto min(27vh, 230px) repeat-x; }
+[data-tema="bauhaus"] #cover { justify-content: flex-start; padding-top: calc(min(27vh, 230px) + 28px); } [data-tema="bauhaus"] .cover-copy { margin: 0; }
+[data-tema="bauhaus"] .portrait-photo { filter: grayscale(1) contrast(1.05); }
+[data-tema="bauhaus"] #cover h1 em, [data-tema="bauhaus"] .opening h2 em { color: #1d4f9e; }
+
+[data-tema="memphis"] {
+    --bg: #fffaf4; --tint: #ffe9ee; --tint-soft: #fff2f1; --surface: #fffdfb; --surface-alt: #fff5f6; --panel: #fffdfbf0; --field: #fffdfb; --field-locked: #ffedf0; --text: #2a2140; --muted: #5d556b; --gold: #b32458; --cover-gold: #b32458; --accent: #6337b5;
+    --accent-hover: #4b2a8a; --on-accent: #ffffff; --line: #932c7d42; --frame: #b3245880; --frame-soft: #b3245840; --shadow: #3b286316; --nav: #fffdfbf2; --nav-active: #f7e0eb; --nav-active-text: #6337b5;
+    --cover-bg: url(images/tema/memphis.svg) 50% 50% / 220px; --radius-kartu: 18px; --frame: #2a2140; --glyph: url(images/tema/memphis-zigzag.svg); --closing-glyph: url(images/tema/memphis-zigzag.svg); --divider: url(images/tema/memphis-zigzag.svg);
+    --font-display: 'Bungee', sans-serif; --font-script: 'Bungee', sans-serif; --font-quote: 'Poppins', sans-serif; --font-body: 'Poppins', sans-serif; --name-scale: 0.66; --title-scale: 0.65; --script-scale: 0.56;
+    --radius-hero: 16px; --radius-portrait: 16px; --radius-card: 18px; --radius-photo: 12px; --radius-panel: 14px; --radius-btn: 10px; --radius-field: 8px;
+}
+[data-tema="memphis"] .time-box span { font-size: 30px; } [data-tema="memphis"] .event-date strong { font-size: 61px; }
+[data-tema="memphis"] .cover-copy, [data-tema="memphis"] .event-card { border: 3px solid #2a2140; box-shadow: 8px 8px 0 #ffc53d; }
+[data-tema="memphis"] .event-card::before { display: none; }
+[data-tema="memphis"] .btn { border: 2px solid #2a2140; box-shadow: 4px 4px 0 #2a2140; }
+
+[data-tema="gradasi-peach"] {
+    --bg: #fff8f3; --tint: #ffe8db; --tint-soft: #fff0e7; --surface: #fffcfa; --surface-alt: #fff4ee; --panel: #fffcfaf0; --field: #fffcfa; --field-locked: #ffece1; --text: #43282c; --muted: #705a5c; --gold: #8a3f7a; --cover-gold: #6b2a62; --accent: #a83a2e;
+    --accent-hover: #802c23; --on-accent: #ffffff; --line: #963d5c42; --frame: #8a3f7a80; --frame-soft: #8a3f7a40; --shadow: #612d2d16; --nav: #fffcfaf2; --nav-active: #fbdfd2; --nav-active-text: #a83a2e;
+    --cover-bg: radial-gradient(90% 60% at 100% 0, #ff9e7d, #ff9e7d00), radial-gradient(90% 60% at 0 25%, #f7a8c4, #f7a8c400), radial-gradient(110% 60% at 80% 100%, #c9b2f2, #c9b2f200), #fff1e6; --copy-shift: auto 0; --cover-space: 150px; --divider: ''; --glyph: ''; --closing-glyph: '';
+    --font-display: 'Instrument Serif', Georgia, serif; --font-script: 'Instrument Serif', Georgia, serif; --font-body: 'Instrument Sans', sans-serif; --name-scale: 1.49; --title-scale: 0.98; --script-scale: 0.86;
+    --radius-hero: 50%; --radius-portrait: 50%; --radius-card: 30px; --radius-photo: 20px; --radius-panel: 20px; --radius-btn: 30px; --radius-field: 12px;
+}
+[data-tema="gradasi-peach"] .cover-guest p { color: var(--text); }
+[data-tema="gradasi-peach"] #cover { justify-content: flex-end; padding-block: 48px; }
+[data-tema="gradasi-peach"] .opening, [data-tema="gradasi-peach"] .closing-paper { background: radial-gradient(80% 60% at 100% 0, #ffc4ae, #ffc4ae00), radial-gradient(80% 60% at 0 100%, #e6d6fa, #e6d6fa00), var(--bg); }
+[data-tema="gradasi-peach"] #cover .btn { background: #43282c; border-color: #43282c; }
+
+[data-tema="gingham"] {
+    --bg: #fffdfb; --tint: #fde8e8; --tint-soft: #fef3f2; --surface: #fffefd; --surface-alt: #fef5f5; --panel: #fffefdf0; --field: #fffefd; --field-locked: #feeded; --text: #4a1c24; --muted: #755258; --gold: #3c7030; --cover-gold: #3c7030; --accent: #b81f38;
+    --accent-hover: #8c182b; --on-accent: #ffffff; --line: #6e503342; --frame: #3c703080; --frame-soft: #3c703040; --shadow: #6b1d2a16; --nav: #fffefdf2; --nav-active: #fadedf; --nav-active-text: #b81f38;
+    --cover-bg: linear-gradient(#e2445a73 50%, #0000 0) 0 0 / 40px 40px, linear-gradient(90deg, #e2445a73 50%, #0000 0) 0 0 / 40px 40px, #fff; --radius-kartu: 26px; --frame: #b81f38; --glyph: url(images/tema/gingham-stroberi.svg); --closing-glyph: url(images/tema/gingham-stroberi.svg); --divider: url(images/tema/gingham-stroberi.svg);
+    --font-display: 'Pacifico', cursive; --font-script: 'Pacifico', cursive; --font-quote: 'Nunito', sans-serif; --font-body: 'Nunito', sans-serif; --name-scale: 0.84; --title-scale: 0.83; --script-scale: 0.71;
+    --radius-hero: 50%; --radius-portrait: 50%; --radius-card: 30px; --radius-photo: 20px; --radius-panel: 20px; --radius-btn: 30px; --radius-field: 12px;
+}
+[data-tema="gingham"] .cover-copy { border: 2px dashed; outline: 8px solid #fffdfb; }
+
+[data-tema="santorini"] {
+    --bg: #fafdff; --tint: #ddeffa; --tint-soft: #ecf6fd; --surface: #fdfeff; --surface-alt: #f0f8fd; --panel: #fdfefff0; --field: #fdfeff; --field-locked: #e4f3fb; --text: #163a63; --muted: #4d6988; --gold: #a31f63; --cover-gold: #a31f63; --accent: #154c94;
+    --accent-hover: #103a70; --on-accent: #ffffff; --line: #6a317742; --frame: #a31f6380; --frame-soft: #a31f6340; --shadow: #163f7216; --nav: #fdfefff2; --nav-active: #d3e7f5; --nav-active-text: #154c94;
+    --cover-bg: linear-gradient(#97d3f1, #e9f7fd 60%); --scene: url(images/tema/santorini.svg); --glyph: url(images/tema/santorini-kecil.svg); --closing-glyph: url(images/tema/santorini-kecil.svg); --divider: url(images/tema/santorini-kecil.svg);
+    --font-display: 'GFS Didot', Georgia, serif; --font-script: 'GFS Didot', Georgia, serif; --font-body: 'Commissioner', sans-serif; --name-scale: 0.92; --title-scale: 0.8; --script-scale: 0.69;
+    --radius-hero: 999px 999px 4px 4px; --radius-portrait: 999px 999px 4px 4px; --radius-card: 180px 180px 8px 8px; --radius-photo: 4px; --radius-panel: 8px; --radius-btn: 4px; --radius-field: 4px;
+}
+[data-tema="santorini"] .cover-guest p { color: var(--text); }
+
+[data-tema="tiket-pesawat"] {
+    --bg: #fdfcf8; --tint: #deecf4; --tint-soft: #eef4f6; --surface: #fefefc; --surface-alt: #f1f7f9; --panel: #fefefcf0; --field: #fefefc; --field-locked: #e6f0f5; --text: #17334d; --muted: #4e6376; --gold: #1f5f86; --cover-gold: #1f5f86; --accent: #b8371f;
+    --accent-hover: #8c2a18; --on-accent: #ffffff; --line: #5c4f5d42; --frame: #1f5f8680; --frame-soft: #1f5f8640; --shadow: #47343f16; --nav: #fefefcf2; --nav-active: #dce3e9; --nav-active-text: #b4361e;
+    --cover-bg: url(images/tema/pesawat.svg) 50% max(12px, 4vh) / 420px no-repeat, linear-gradient(#9fd3ee, #e3f3fa); --radius-kartu: 18px; --bottom-space: 80px; --frame: #0000; --glyph: url(images/tema/pesawat-kecil.svg); --closing-glyph: url(images/tema/pesawat-kecil.svg); --divider: url(images/tema/pesawat-kecil.svg);
+    --font-display: 'Saira Condensed', sans-serif; --font-script: 'Saira Condensed', sans-serif; --font-quote: 'Saira', sans-serif; --font-body: 'Saira', sans-serif; --name-scale: .84; --title-scale: 0.98; --script-scale: 0.86;
+    --radius-hero: 16px; --radius-portrait: 16px; --radius-card: 18px; --radius-photo: 12px; --radius-panel: 14px; --radius-btn: 10px; --radius-field: 8px;
+}
+[data-tema="tiket-pesawat"] .cover-copy { margin-top: clamp(0px, 12vh, 120px); padding-top: 24px; text-align: left; -webkit-mask: radial-gradient(circle 13px at 0 var(--sobek), #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 13px at 100% var(--sobek), #0000 98%, #000) 100% 0 / 51% 100% no-repeat; mask: radial-gradient(circle 13px at 0 var(--sobek), #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 13px at 100% var(--sobek), #0000 98%, #000) 100% 0 / 51% 100% no-repeat; --sobek: calc(100% - 84px); }
+[data-tema="tiket-pesawat"] #cover h1 { text-transform: uppercase; font-weight: 700; }
+[data-tema="tiket-pesawat"] .cover-copy::after { content: ''; display: block; height: 40px; margin-top: 28px; background: url(images/tema/tiket-kode.svg) 50% 100% / 100% 34px no-repeat; border: 0; box-shadow: 0 -14px 0 -13px var(--frame-soft); }
+[data-tema="tiket-pesawat"] .cover-guest { max-width: none; border-block: 1px dashed #17334d59; padding: 14px 0; }
+[data-tema="tiket-pesawat"] #cover .guest-name { margin: 4px 0 0; }
+[data-tema="tiket-pesawat"] #cover .btn { width: 100%; }
+[data-tema="tiket-pesawat"] .closing-paper::after { height: 170px; }
+
+[data-tema="majalah"] {
+    --bg: #ffffff; --tint: #f2f0ed; --tint-soft: #f9f8f6; --surface: #ffffff; --surface-alt: #faf9f8; --panel: #fffffff0; --field: #ffffff; --field-locked: #f5f4f2; --text: #1c1a19; --muted: #525150; --gold: #a32638; --cover-gold: #a32638; --accent: #1c1a19;
+    --accent-hover: #151413; --on-accent: #ffffff; --line: #6d212c42; --frame: #a3263880; --frame-soft: #a3263840; --shadow: #1c1a1916; --nav: #fffffff2; --nav-active: #e7e5e2; --nav-active-text: #1c1a19;
+    --cover-bg: #fff; --scene: url(images/batamu_spc.jpg); --scene-pos: 50% 35%; --ruang: 352px; --divider: ''; --glyph: ''; --closing-glyph: '';
+    --font-display: 'Noto Serif Display', Georgia, serif; --font-script: 'Noto Serif Display', Georgia, serif; --font-body: 'Manrope', sans-serif; --name-scale: 0.93; --title-scale: 0.81; --script-scale: 0.69;
+    --radius-hero: 0; --radius-portrait: 0; --radius-card: 0; --radius-photo: 0; --radius-panel: 0; --radius-btn: 0; --radius-field: 0;
+}
+[data-tema="majalah"] .cover-art::before { -webkit-mask: linear-gradient(#000 75%, #0000); mask: linear-gradient(#000 75%, #0000); }
+[data-tema="majalah"] #cover h1 { font-weight: 600; letter-spacing: -.04em; margin: 4px 0 8px; }
+[data-tema="majalah"] .cover-guest { border-top: 2px solid; }
+[data-tema="majalah"] :is(.opening-portrait, .portrait-photo, .gallery-grid img) { padding: 0; border: 0; outline: 0; }
+[data-tema="majalah"] .closing-paper::after { display: none; }
+
+[data-tema="polaroid"] {
+    --bg: #fbf7ef; --tint: #efe6d6; --tint-soft: #f5efe3; --surface: #fdfcf9; --surface-alt: #f7f3eb; --panel: #fdfcf9f0; --field: #fdfcf9; --field-locked: #f2eadc; --text: #3a322b; --muted: #68615a; --gold: #5c6b34; --cover-gold: #5c6b34; --accent: #9c3b2b;
+    --accent-hover: #772d21; --on-accent: #ffffff; --line: #76583042; --frame: #5c6b3480; --frame-soft: #5c6b3440; --shadow: #57352b16; --nav: #fdfcf9f2; --nav-active: #ebddcd; --nav-active-text: #9c3b2b;
+    --cover-bg: radial-gradient(#d9cbb2 1px, #0000 1.6px) 0 0 / 18px 18px, #f1e8d8; --scene: url(images/batamu_spc.jpg); --ruang: 350px; --bottom-space: 0px; --glyph: url(images/tema/polaroid-coret.svg); --closing-glyph: url(images/tema/polaroid-coret.svg); --divider: url(images/tema/polaroid-coret.svg);
+    --font-display: 'Caveat', cursive; --font-script: 'Caveat', cursive; --font-quote: 'Karla', sans-serif; --font-body: 'Karla', sans-serif; --name-scale: 1.28; --title-scale: 0.98; --script-scale: 0.86;
+    --radius-hero: 0; --radius-portrait: 0; --radius-card: 0; --radius-photo: 0; --radius-panel: 0; --radius-btn: 0; --radius-field: 0;
+}
+[data-tema="polaroid"] .cover-art::before { --l: min(66vw, (100vh - 400px) * .72, 300px); left: calc(50% - var(--l) / 2); top: 34px; width: var(--l); height: calc(var(--l) * 1.16); -webkit-mask: none; mask: none; border: 12px solid #fffefa; border-bottom-width: 44px; background-position: 48% 40%; box-shadow: 0 14px 30px #3a322b40; transform: rotate(-3deg); }
+[data-tema="polaroid"] .cover-art::after { inset: 14px auto auto calc(50% - 52px); width: 104px; height: 50px; transform: rotate(4deg); background: url(images/tema/polaroid-selotip.svg) 0 0 / contain no-repeat; z-index: 0; }
+[data-tema="polaroid"] :is(.gallery-grid img, .opening-portrait, .portrait-photo) { padding: 10px 10px 38px; background: #fffefa; border: 0; outline: 0; box-shadow: 0 10px 26px #3a322b33; }
+[data-tema="polaroid"] .gallery-grid img:nth-child(odd) { transform: rotate(-1.6deg); }
+[data-tema="polaroid"] .gallery-grid img:nth-child(even) { transform: rotate(1.4deg); }
+[data-tema="polaroid"] .closing-paper::after { display: none; }
+@media (min-width: 700px) and (min-aspect-ratio: 1/1) { [data-tema="polaroid"] .cover-art::before { --l: min(34vw, 62vh); left: calc(27% - var(--l) / 2); top: calc(50% - var(--l) * .58); } [data-tema="polaroid"] .cover-art::after { left: calc(27% - 52px); top: calc(50% - min(34vw, 62vh) * .58 - 20px); } }
 
 /* ---------- Gelap ---------- */
 
@@ -390,7 +851,7 @@
 
 [data-tema="aurora"] {
     --bg: #070d22; --tint: #0c1531; --tint-soft: #0a1129; --surface: #141f45; --surface-alt: #18254f; --panel: #141f45f0;
-    --field: #141f45; --field-locked: #0e1735; --text: #eef4ff; --muted: #b0bfe0; --gold: #6ee7c5; --cover-gold: #8df0d4;
+    --field: #141f45; --field-locked: #0e1735; --text: #eef4ff; --muted: #b0bfe0; --gold: #6ee7c5; --cover-gold: #effff8;
     --accent: #dffcf3; --accent-hover: #fff; --on-accent: #07122c; --line: #6ee7c540; --frame: #6ee7c559; --frame-soft: transparent;
     --shadow: #0005; --nav: #141f45e6; --nav-active: #2a3f7c; --nav-active-text: #c6ffee;
     --cover-bg: linear-gradient(#060a1c, #101c46); --monogram: none;
@@ -429,7 +890,7 @@
 
 [data-tema="gunungan-wayang"] {
     --bg: #1a0b05; --tint: #2a1409; --tint-soft: #220f07; --surface: #351a0d; --surface-alt: #3d1f10; --panel: #351a0df0;
-    --field: #351a0d; --field-locked: #28130a; --text: #fbead2; --muted: #d5b592; --gold: #e8a860; --cover-gold: #ffd08d;
+    --field: #351a0d; --field-locked: #28130a; --text: #fbead2; --muted: #d5b592; --gold: #e8a860; --cover-gold: #ffe0a3;
     --accent: #ffcf8f; --accent-hover: #ffe7c4; --on-accent: #2a1409; --line: #e8a86047; --frame: #e8a86080; --frame-soft: #e8a86033;
     --shadow: #0006; --nav: #351a0df2; --nav-active: #63351a; --nav-active-text: #ffdcae;
     --cover-bg: radial-gradient(ellipse 85% 48% at 50% 30%, #a3591d, #5a2a0e 55%, #1a0b05); --monogram: none; --cover-space: calc(25vh + 40px);
@@ -488,3 +949,353 @@
 [data-tema="papan-tulis"] :is(.event-card, .bank-box, #ticket-card, .cover-guest) { border-style: dashed; border-width: 2px; }
 [data-tema="papan-tulis"] .cover-guest { border-inline: 0; }
 [data-tema="papan-tulis"] .event-card::before { display: none; }
+
+[data-tema="peoni-malam"] {
+    --bg: #1a0a13; --tint: #2b1220; --tint-soft: #230e1a; --surface: #200d18; --surface-alt: #240f1b; --panel: #200d18f0; --field: #200d18; --field-locked: #331b29; --text: #f6e6ea; --muted: #c1b1b6; --gold: #e3bf7f; --cover-gold: #e3bf7f; --accent: #f0a3b5;
+    --accent-hover: #f4bdca; --on-accent: #11070c; --line: #e8b49542; --frame: #e3bf7f80; --frame-soft: #e3bf7f40; --shadow: #00000059; --nav: #200d18f2; --nav-active: #472635; --nav-active-text: #f0a3b5;
+    --cover-bg: radial-gradient(circle at 50% 50%, #34121f, #150711 70%); --corner: url(images/tema/peoni.svg); --corner-size: min(270px, 32vh, 64vw); --cover-space: 172px; --bottom-space: 130px; --glyph: url(images/tema/peoni-bunga.svg); --closing-glyph: url(images/tema/peoni-bunga.svg); --divider: url(images/tema/peoni-bunga.svg);
+    --font-display: 'Cormorant', Georgia, serif; --font-names: 'Ephesis', cursive; --font-script: 'Ephesis', cursive; --font-body: 'Nunito Sans', sans-serif; --name-scale: 1.12; --title-scale: 0.92; --script-scale: 1.02;
+    --radius-hero: 50%; --radius-portrait: 50%; --radius-card: 30px; --radius-photo: 20px; --radius-panel: 20px; --radius-btn: 30px; --radius-field: 12px;
+}
+
+[data-tema="teratai-malam"] {
+    --bg: #07191b; --tint: #0d2b2d; --tint-soft: #0a2224; --surface: #091f21; --surface-alt: #0b2426; --panel: #091f21f0; --field: #091f21; --field-locked: #173335; --text: #e6f3ee; --muted: #b0bfbb; --gold: #f0c983; --cover-gold: #f0c983; --accent: #f5b5cf;
+    --accent-hover: #f8cadc; --on-accent: #051012; --line: #f2c1a142; --frame: #f0c98380; --frame-soft: #f0c98340; --shadow: #00000059; --nav: #091f21f2; --nav-active: #2d3e44; --nav-active-text: #f5b5cf;
+    --cover-bg: linear-gradient(#030f12, #0b2a2c); --scene: url(images/tema/teratai.svg); --glyph: url(images/tema/teratai-bunga.svg); --closing-glyph: url(images/tema/teratai-bunga.svg); --divider: url(images/tema/teratai-bunga.svg);
+    --font-display: 'Forum', Georgia, serif; --font-script: 'Forum', Georgia, serif; --font-body: 'Hind', sans-serif; --name-scale: 1.04; --title-scale: 0.93; --script-scale: 0.8;
+    --radius-hero: 50%; --radius-portrait: 50%; --radius-card: 30px; --radius-photo: 20px; --radius-panel: 20px; --radius-btn: 30px; --radius-field: 12px;
+}
+
+[data-tema="wijaya-kusuma"] {
+    --bg: #0f0e20; --tint: #1d1b38; --tint-soft: #16152c; --surface: #141328; --surface-alt: #18162e; --panel: #141328f0; --field: #141328; --field-locked: #262440; --text: #eceafb; --muted: #b7b5c6; --gold: #e8d384; --cover-gold: #e8d384; --accent: #d9d2ff;
+    --accent-hover: #e4dfff; --on-accent: #0a0915; --line: #e2d3b542; --frame: #e8d38480; --frame-soft: #e8d38440; --shadow: #00000059; --nav: #141328f2; --nav-active: #373554; --nav-active-text: #d9d2ff;
+    --cover-bg: radial-gradient(circle at 50% 28%, #34306a, #0f0e20 62%); --scene: url(images/tema/wijaya-kusuma.svg); --scene-size: contain; --scene-pos: 50% 50%; --glyph: url(images/tema/wijaya-kecil.svg); --closing-glyph: url(images/tema/wijaya-kecil.svg); --divider: url(images/tema/wijaya-kecil.svg);
+    --font-display: 'Bentham', Georgia, serif; --font-script: 'Bentham', Georgia, serif; --font-body: 'Cabin', sans-serif; --name-scale: 1.04; --title-scale: 0.93; --script-scale: 0.8;
+    --radius-hero: 999px 999px 4px 4px; --radius-portrait: 999px 999px 4px 4px; --radius-card: 180px 180px 8px 8px; --radius-photo: 4px; --radius-panel: 8px; --radius-btn: 4px; --radius-field: 4px;
+}
+
+[data-tema="daun-emas"] {
+    --bg: #0e1512; --tint: #18241e; --tint-soft: #131d18; --surface: #121a16; --surface-alt: #141e19; --panel: #121a16f0; --field: #121a16; --field-locked: #212d27; --text: #efe9da; --muted: #b9b6aa; --gold: #d9b45e; --cover-gold: #d9b45e; --accent: #ecd08a;
+    --accent-hover: #f1ddab; --on-accent: #090e0c; --line: #e1bf7042; --frame: #d9b45e80; --frame-soft: #d9b45e40; --shadow: #00000059; --nav: #121a16f2; --nav-active: #363c2d; --nav-active-text: #ecd08a;
+    --cover-bg: radial-gradient(circle at 50% 50%, #17261f, #0b110e 75%); --corner: url(images/tema/daun-emas.svg); --corner-size: min(290px, 30vh, 66vw); --cover-space: 172px; --bottom-space: 130px; --glyph: url(images/tema/daun-emas-kecil.svg); --closing-glyph: url(images/tema/daun-emas-kecil.svg); --divider: url(images/tema/daun-emas-kecil.svg);
+    --font-display: 'Cinzel Decorative', Georgia, serif; --font-script: 'Cinzel Decorative', Georgia, serif; --font-quote: 'Raleway', sans-serif; --font-body: 'Raleway', sans-serif; --name-scale: 0.78; --title-scale: 0.68; --script-scale: 0.58;
+    --radius-hero: 0; --radius-portrait: 0; --radius-card: 0; --radius-photo: 0; --radius-panel: 0; --radius-btn: 0; --radius-field: 0;
+}
+[data-tema="daun-emas"] .time-box span { font-size: 31px; } [data-tema="daun-emas"] .event-date strong { font-size: 63px; }
+
+[data-tema="anggur"] {
+    --bg: #190c1f; --tint: #2a1533; --tint-soft: #221129; --surface: #1f0f26; --surface-alt: #23112b; --panel: #1f0f26f0; --field: #1f0f26; --field-locked: #331e3b; --text: #f1e6f5; --muted: #bdb2c2; --gold: #a9cf7c; --cover-gold: #a9cf7c; --accent: #dcb0f2;
+    --accent-hover: #e6c6f6; --on-accent: #100814; --line: #bdc3ab42; --frame: #a9cf7c80; --frame-soft: #a9cf7c40; --shadow: #00000059; --nav: #1f0f26f2; --nav-active: #432b4e; --nav-active-text: #dcb0f2;
+    --cover-bg: linear-gradient(#2c1538, #150919); --top-art: url(images/tema/anggur.svg); --buka: 180px; --top-size: 420px auto; --top-repeat: repeat-x; --cover-space: 184px; --copy-shift: 90px 0; --top-y: 0; --glyph: url(images/tema/anggur-kecil.svg); --closing-glyph: url(images/tema/anggur-kecil.svg); --divider: url(images/tema/anggur-kecil.svg);
+    --font-display: 'Ovo', Georgia, serif; --font-names: 'Corinthia', cursive; --font-script: 'Corinthia', cursive; --font-body: 'Questrial', sans-serif; --name-scale: 1.07; --title-scale: 0.86; --script-scale: 1.01;
+    --radius-hero: 50% 0; --radius-portrait: 50% 0; --radius-card: 70px 8px; --radius-photo: 44px 6px; --radius-panel: 26px 6px; --radius-btn: 20px 4px; --radius-field: 8px;
+}
+@media (max-height: 740px) { [data-tema="anggur"] { --top-y: -14px; } }
+
+[data-tema="sidomukti"] {
+    --bg: #2a150a; --tint: #3b2111; --tint-soft: #331b0e; --surface: #30190c; --surface-alt: #341c0e; --panel: #30190cf0; --field: #30190c; --field-locked: #432a1b; --text: #f7e8d0; --muted: #c6b5a0; --gold: #e6b272; --cover-gold: #e6b272; --accent: #f0cf95;
+    --accent-hover: #f4dcb3; --on-accent: #1b0e07; --line: #eabe8042; --frame: #e6b27280; --frame-soft: #e6b27240; --shadow: #00000059; --nav: #30190cf2; --nav-active: #543923; --nav-active-text: #f0cf95;
+    --cover-bg: url(images/tema/sidomukti.svg) 50% 50% / 120px; --radius-kartu: 170px 170px 10px 10px; --frame: #d9a55f; --frame-soft: #d9a55f66; --kartu-atas: 76px; --glyph: url(images/tema/sidomukti-bunga.svg); --closing-glyph: url(images/tema/sidomukti-bunga.svg); --divider: url(images/tema/sidomukti-bunga.svg);
+    --font-display: 'Trirong', Georgia, serif; --font-script: 'Trirong', Georgia, serif; --font-body: 'Open Sans', sans-serif; --name-scale: 0.81; --title-scale: 0.81; --script-scale: 0.69;
+    --radius-hero: 999px 999px 4px 4px; --radius-portrait: 999px 999px 4px 4px; --radius-card: 180px 180px 8px 8px; --radius-photo: 4px; --radius-panel: 8px; --radius-btn: 4px; --radius-field: 4px;
+}
+
+[data-tema="truntum"] {
+    --bg: #0f1a3d; --tint: #1b2853; --tint-soft: #152148; --surface: #131f45; --surface-alt: #16234b; --panel: #131f45f0; --field: #131f45; --field-locked: #24315a; --text: #eaf0ff; --muted: #b5bdd0; --gold: #e3b95c; --cover-gold: #e3b95c; --accent: #f0d190;
+    --accent-hover: #f4deaf; --on-accent: #0a1128; --line: #e8c37142; --frame: #e3b95c80; --frame-soft: #e3b95c40; --shadow: #00000059; --nav: #131f45f2; --nav-active: #39405c; --nav-active-text: #f0d190;
+    --cover-bg: url(images/tema/truntum.svg) 50% 0 / 90px; --frame: #d9b25a; --glyph: url(images/tema/truntum-bunga.svg); --closing-glyph: url(images/tema/truntum-bunga.svg); --divider: url(images/tema/truntum-bunga.svg);
+    --font-display: 'Bona Nova', Georgia, serif; --font-script: 'Bona Nova', Georgia, serif; --font-body: 'Nunito Sans', sans-serif; --name-scale: 0.77; --title-scale: 0.85; --script-scale: 0.73;
+    --radius-hero: 999px 999px 4px 4px; --radius-portrait: 999px 999px 4px 4px; --radius-card: 180px 180px 8px 8px; --radius-photo: 4px; --radius-panel: 8px; --radius-btn: 4px; --radius-field: 4px;
+}
+[data-tema="truntum"] .cover-art::before { border: 4px double var(--frame); }
+
+[data-tema="tenun-sumba"] {
+    --bg: #1c0f0c; --tint: #331910; --tint-soft: #28140e; --surface: #24130d; --surface-alt: #2a150e; --panel: #24130df0; --field: #24130d; --field-locked: #3b221a; --text: #f8e9d8; --muted: #c3b5a7; --gold: #e8cf9a; --cover-gold: #e8cf9a; --accent: #f5b98a;
+    --accent-hover: #f8cdab; --on-accent: #120a08; --line: #edc69442; --frame: #e8cf9a80; --frame-soft: #e8cf9a40; --shadow: #00000059; --nav: #24130df2; --nav-active: #4e2f21; --nav-active-text: #f5b98a;
+    --cover-bg: #1c0f0c; --top-art: url(images/tema/sumba.svg); --buka: 190px; --top-size: var(--kain) auto; --top-repeat: repeat-x; --kain: 100px; --bottom-space: 90px; --cover-space: 116px; --glyph: url(images/tema/sumba-kuda.svg); --closing-glyph: url(images/tema/sumba-kuda.svg); --divider: url(images/tema/sumba-kuda.svg);
+    --font-display: 'Modern Antiqua', Georgia, serif; --font-script: 'Modern Antiqua', Georgia, serif; --font-body: 'Alegreya Sans', sans-serif; --name-scale: 0.91; --title-scale: 0.8; --script-scale: 0.68;
+    --radius-hero: 0; --radius-portrait: 0; --radius-card: 0; --radius-photo: 0; --radius-panel: 0; --radius-btn: 0; --radius-field: 0;
+}
+[data-tema="tenun-sumba"] .cover-art::after, [data-tema="tenun-sumba"] .closing-paper::after { width: 100%; height: calc(var(--kain) * 1.5); background: var(--top-art) 50% 0 / var(--kain) repeat-x; }
+@media (max-height: 740px) { [data-tema="tenun-sumba"] { --kain: 62px; } }
+
+[data-tema="ulos"] {
+    --bg: #160b0b; --tint: #2d1213; --tint-soft: #220f0f; --surface: #1e0d0e; --surface-alt: #240f10; --panel: #1e0d0ef0; --field: #1e0d0e; --field-locked: #351b1c; --text: #f7e9e2; --muted: #c1b4ae; --gold: #e7c98a; --cover-gold: #e7c98a; --accent: #ffa398;
+    --accent-hover: #ffbdb5; --on-accent: #0e0707; --line: #f1ba9042; --frame: #e7c98a80; --frame-soft: #e7c98a40; --shadow: #00000059; --nav: #1e0d0ef2; --nav-active: #4a2626; --nav-active-text: #ffa398;
+    --cover-bg: #160b0b; --bottom-art: url(images/tema/ulos-rambu.svg); --bottom-size: 60px auto; --cover-space: 64px; --glyph: url(images/tema/ulos-wajik.svg); --closing-glyph: url(images/tema/ulos-wajik.svg); --divider: url(images/tema/ulos-wajik.svg);
+    --font-display: 'Inknut Antiqua', Georgia, serif; --font-script: 'Inknut Antiqua', Georgia, serif; --font-quote: 'Mukta', sans-serif; --font-body: 'Mukta', sans-serif; --name-scale: .62; --title-scale: 0.66; --script-scale: 0.57;
+    --radius-hero: 0; --radius-portrait: 0; --radius-card: 0; --radius-photo: 0; --radius-panel: 0; --radius-btn: 0; --radius-field: 0;
+}
+[data-tema="ulos"] .time-box span { font-size: 30px; } [data-tema="ulos"] .event-date strong { font-size: 62px; }
+[data-tema="ulos"] .cover-art::before, [data-tema="ulos"] .cover-art::after { top: 0; bottom: 0; width: var(--lajur); height: 100%; background: url(images/tema/ulos.svg) 0 0 / var(--lajur) auto repeat-y; transform: none; }
+[data-tema="ulos"] { --lajur: 44px; } [data-tema="ulos"] #cover { padding-inline: 58px; }
+@media (min-width: 701px) { [data-tema="ulos"] { --lajur: 120px; --cover-space: 150px; } }
+[data-tema="ulos"] .opening::before { width: 100%; height: 44px; background: url(images/tema/ulos.svg) 0 0 / 44px; opacity: .9; } [data-tema="ulos"] .opening { padding-top: 90px; }
+
+[data-tema="toraja"] {
+    --bg: #17100c; --tint: #2d160f; --tint-soft: #22130e; --surface: #1f120d; --surface-alt: #25140e; --panel: #1f120df0; --field: #1f120d; --field-locked: #351f19; --text: #fbeed9; --muted: #c4b9a8; --gold: #f59a7a; --cover-gold: #f59a7a; --accent: #f3b84a;
+    --accent-hover: #f6cc7d; --on-accent: #0f0a08; --line: #f4a66742; --frame: #f59a7a80; --frame-soft: #f59a7a40; --shadow: #00000059; --nav: #1f120df2; --nav-active: #492d17; --nav-active-text: #f3b84a;
+    --cover-bg: url(images/tema/toraja.svg) 50% 50% / 110px; --frame: #c4391f; --kartu-atas: 64px; --glyph: url(images/tema/toraja-surya.svg); --closing-glyph: url(images/tema/toraja-surya.svg); --divider: url(images/tema/toraja-surya.svg);
+    --font-display: 'Rakkas', sans-serif; --font-script: 'Rakkas', sans-serif; --font-quote: 'Cairo', sans-serif; --font-body: 'Cairo', sans-serif; --name-scale: 0.95; --title-scale: 0.94; --script-scale: 0.81;
+    --radius-hero: 0; --radius-portrait: 0; --radius-card: 0; --radius-photo: 0; --radius-panel: 0; --radius-btn: 0; --radius-field: 0;
+}
+[data-tema="toraja"] .cover-copy { position: relative; border-width: 4px; }
+[data-tema="toraja"] .cover-copy::before { content: url(images/tema/toraja-tedong.svg); position: absolute; left: calc(50% - 50px); top: -2px; line-height: 0; }
+
+[data-tema="tapis-lampung"] {
+    --bg: #1d0711; --tint: #340f20; --tint-soft: #290b19; --surface: #250a16; --surface-alt: #2b0c1a; --panel: #250a16f0; --field: #250a16; --field-locked: #3c1929; --text: #fbeadf; --muted: #c6b4ae; --gold: #e6b45a; --cover-gold: #e6b45a; --accent: #f0cd6b;
+    --accent-hover: #f4db94; --on-accent: #13050b; --line: #eabe6142; --frame: #e6b45a80; --frame-soft: #e6b45a40; --shadow: #00000059; --nav: #250a16f2; --nav-active: #4e2a2b; --nav-active-text: #f0cd6b;
+    --cover-bg: radial-gradient(circle at 50% 24%, #5c1530, #1d0711 60%); --top-art: url(images/tema/siger.svg); --buka: 190px; --top-size: min(300px, 76vw, 34vh) auto; --top-repeat: no-repeat; --top-y: clamp(16px, 9vh, 90px); --bottom-art: url(images/tema/tapis.svg); --bottom-size: 60px auto; --cover-space: 214px; --copy-shift: 100px 0; --bottom-space: 20px; --glyph: url(images/tema/tapis-bunga.svg); --closing-glyph: url(images/tema/tapis-bunga.svg); --divider: url(images/tema/tapis-bunga.svg);
+    --font-display: 'Quando', Georgia, serif; --font-script: 'Quando', Georgia, serif; --font-quote: 'Lato', sans-serif; --font-body: 'Lato', sans-serif; --name-scale: 0.81; --title-scale: 0.71; --script-scale: 0.61;
+    --radius-hero: 16px; --radius-portrait: 16px; --radius-card: 18px; --radius-photo: 12px; --radius-panel: 14px; --radius-btn: 10px; --radius-field: 8px;
+}
+[data-tema="tapis-lampung"] .time-box span { font-size: 32px; } [data-tema="tapis-lampung"] .event-date strong { font-size: 66px; }
+
+[data-tema="cendrawasih"] {
+    --bg: #0b1a14; --tint: #152b21; --tint-soft: #10231b; --surface: #0f2019; --surface-alt: #11241c; --panel: #0f2019f0; --field: #0f2019; --field-locked: #1e332a; --text: #eaf4e9; --muted: #b4c0b6; --gold: #f3ae6c; --cover-gold: #f3ae6c; --accent: #f7d46a;
+    --accent-hover: #f9e094; --on-accent: #07110d; --line: #f5bd6b42; --frame: #f3ae6c80; --frame-soft: #f3ae6c40; --shadow: #00000059; --nav: #0f2019f2; --nav-active: #35432b; --nav-active-text: #f7d46a;
+    --cover-bg: radial-gradient(circle at 50% 25%, #1c4434, #0b1a14 65%); --scene: url(images/tema/cendrawasih.svg); --scene-size: contain; --scene-pos: 50% 45%; --glyph: url(images/tema/cendrawasih-bulu.svg); --closing-glyph: url(images/tema/cendrawasih-bulu.svg); --divider: url(images/tema/cendrawasih-bulu.svg);
+    --font-display: 'Merienda', cursive; --font-script: 'Merienda', cursive; --font-quote: 'Nunito', sans-serif; --font-body: 'Nunito', sans-serif; --name-scale: 0.9; --title-scale: 0.78; --script-scale: 0.67;
+    --radius-hero: 50% 0; --radius-portrait: 50% 0; --radius-card: 70px 8px; --radius-photo: 44px 6px; --radius-panel: 26px 6px; --radius-btn: 20px 4px; --radius-field: 8px;
+}
+
+[data-tema="borobudur"] {
+    --bg: #1a0e2b; --tint: #2d1a42; --tint-soft: #241437; --surface: #211233; --surface-alt: #261539; --panel: #211233f0; --field: #211233; --field-locked: #35234a; --text: #f8eaf0; --muted: #c3b5c1; --gold: #f5a995; --cover-gold: #f5a995; --accent: #ffcf95;
+    --accent-hover: #ffdcb3; --on-accent: #11091c; --line: #f9b89542; --frame: #f5a99580; --frame-soft: #f5a99540; --shadow: #00000059; --nav: #211233f2; --nav-active: #4a334e; --nav-active-text: #ffcf95;
+    --cover-bg: linear-gradient(#170c28 30%, #55274f 75%, #a5525e); --scene: url(images/tema/borobudur.svg); --glyph: url(images/tema/borobudur-stupa.svg); --closing-glyph: url(images/tema/borobudur-stupa.svg); --divider: url(images/tema/borobudur-stupa.svg);
+    --font-display: 'Castoro Titling', Georgia, serif; --font-script: 'Castoro Titling', Georgia, serif; --font-quote: 'Source Sans 3', sans-serif; --font-body: 'Source Sans 3', sans-serif; --name-scale: 0.79; --title-scale: 0.68; --script-scale: 0.59;
+    --radius-hero: 16px; --radius-portrait: 16px; --radius-card: 18px; --radius-photo: 12px; --radius-panel: 14px; --radius-btn: 10px; --radius-field: 8px;
+}
+[data-tema="borobudur"] .time-box span { font-size: 31px; } [data-tema="borobudur"] .event-date strong { font-size: 64px; }
+
+[data-tema="dayak"] {
+    --bg: #100d0a; --tint: #271a10; --tint-soft: #1c140d; --surface: #18120c; --surface-alt: #1e150e; --panel: #18120cf0; --field: #18120c; --field-locked: #30231a; --text: #fbf1dd; --muted: #c3baaa; --gold: #ff9a7c; --cover-gold: #ff9a7c; --accent: #f5b53a;
+    --accent-hover: #f8ca71; --on-accent: #0a0807; --line: #fba56242; --frame: #ff9a7c80; --frame-soft: #ff9a7c40; --shadow: #00000059; --nav: #18120cf2; --nav-active: #443016; --nav-active-text: #f5b53a;
+    --cover-bg: #100d0a; --corner: url(images/tema/dayak.svg); --corner-size: min(230px, 28vh, 56vw); --cover-space: 156px; --bottom-space: 130px; --glyph: url(images/tema/dayak-ukir.svg); --closing-glyph: url(images/tema/dayak-ukir.svg); --divider: url(images/tema/dayak-ukir.svg);
+    --font-display: 'Akaya Kanadaka', sans-serif; --font-script: 'Akaya Kanadaka', sans-serif; --font-body: 'Catamaran', sans-serif; --name-scale: 1.04; --title-scale: 0.93; --script-scale: 0.8;
+    --radius-hero: 50% 0; --radius-portrait: 50% 0; --radius-card: 70px 8px; --radius-photo: 44px 6px; --radius-panel: 26px 6px; --radius-btn: 20px 4px; --radius-field: 8px;
+}
+[data-tema="dayak"] #cover::before { display: block; inset: 14px; border-color: #c4391f; outline-color: #f5b53a55; z-index: -2; }
+
+[data-tema="lentera"] {
+    --bg: #0d1736; --tint: #18254f; --tint-soft: #131e43; --surface: #111c3f; --surface-alt: #142045; --panel: #111c3ff0; --field: #111c3f; --field-locked: #212e56; --text: #e9eefc; --muted: #b4bacc; --gold: #7fd6cc; --cover-gold: #7fd6cc; --accent: #ffd27a;
+    --accent-hover: #ffdf9f; --on-accent: #080f23; --line: #b2d4ab42; --frame: #7fd6cc80; --frame-soft: #7fd6cc40; --shadow: #00000059; --nav: #111c3ff2; --nav-active: #383d55; --nav-active-text: #ffd27a;
+    --cover-bg: linear-gradient(#182a63, #0a1130); --top-art: url(images/tema/lentera.svg); --buka: 270px; --top-size: max(420px, 48vh) auto; --top-repeat: no-repeat; --top-y: 0; --cover-space: 178px; --copy-shift: 170px 0; --glyph: url(images/tema/lentera-kecil.svg); --closing-glyph: url(images/tema/lentera-kecil.svg); --divider: url(images/tema/lentera-kecil.svg);
+    --font-display: 'Lemonada', sans-serif; --font-script: 'Lemonada', sans-serif; --font-quote: 'Tajawal', sans-serif; --font-body: 'Tajawal', sans-serif; --name-scale: 0.78; --title-scale: 0.68; --script-scale: 0.58;
+    --radius-hero: 999px 999px 4px 4px; --radius-portrait: 999px 999px 4px 4px; --radius-card: 180px 180px 8px 8px; --radius-photo: 4px; --radius-panel: 8px; --radius-btn: 4px; --radius-field: 4px;
+}
+[data-tema="lentera"] .time-box span { font-size: 31px; } [data-tema="lentera"] .event-date strong { font-size: 64px; }
+@media (max-height: 740px) { [data-tema="lentera"] { --top-size: 360px auto; --top-y: -52px; } }
+
+[data-tema="masjid-senja"] {
+    --bg: #1f1030; --tint: #331b47; --tint-soft: #29163c; --surface: #261438; --surface-alt: #2b173e; --panel: #261438f0; --field: #261438; --field-locked: #3b244e; --text: #faebe8; --muted: #c5b6bc; --gold: #ffb592; --cover-gold: #ffb592; --accent: #ffd89a;
+    --accent-hover: #ffe3b6; --on-accent: #140a1f; --line: #ffc39542; --frame: #ffb59280; --frame-soft: #ffb59240; --shadow: #00000059; --nav: #261438f2; --nav-active: #503553; --nav-active-text: #ffd89a;
+    --cover-bg: linear-gradient(#231238 30%, #73305a 70%, #d9775c); --scene: url(images/tema/masjid-senja.svg); --glyph: url(images/tema/masjid-kecil.svg); --closing-glyph: url(images/tema/masjid-kecil.svg); --divider: url(images/tema/masjid-kecil.svg);
+    --font-display: 'Mirza', Georgia, serif; --font-script: 'Mirza', Georgia, serif; --font-body: 'Almarai', sans-serif; --name-scale: 1.16; --title-scale: 0.98; --script-scale: 0.86;
+    --radius-hero: 999px 999px 4px 4px; --radius-portrait: 999px 999px 4px 4px; --radius-card: 180px 180px 8px 8px; --radius-photo: 4px; --radius-panel: 8px; --radius-btn: 4px; --radius-field: 4px;
+}
+
+[data-tema="andalusia"] {
+    --bg: #4a0f1c; --tint: #5c1a28; --tint-soft: #531522; --surface: #501320; --surface-alt: #551623; --panel: #501320f0; --field: #501320; --field-locked: #632331; --text: #fbe9dc; --muted: #d1b5ae; --gold: #ecc088; --cover-gold: #ecc088; --accent: #f3d4a0;
+    --accent-hover: #f6e0bb; --on-accent: #300a12; --line: #efc89242; --frame: #ecc08880; --frame-soft: #ecc08840; --shadow: #00000059; --nav: #501320f2; --nav-active: #713439; --nav-active-text: #f3d4a0;
+    --cover-bg: url(images/tema/andalusia.svg) 50% 0 / 96px; --cover-space: 172px; --copy-shift: 17vh 0; --glyph: url(images/tema/andalusia-bunga.svg); --closing-glyph: url(images/tema/andalusia-bunga.svg); --divider: url(images/tema/andalusia-bunga.svg);
+    --font-display: 'Aboreto', sans-serif; --font-script: 'Aboreto', sans-serif; --font-quote: 'Cairo', sans-serif; --font-body: 'Cairo', sans-serif; --name-scale: .58; --title-scale: 0.71; --script-scale: 0.61;
+    --radius-hero: 999px 999px 4px 4px; --radius-portrait: 999px 999px 4px 4px; --radius-card: 180px 180px 8px 8px; --radius-photo: 4px; --radius-panel: 8px; --radius-btn: 4px; --radius-field: 4px;
+}
+[data-tema="andalusia"] .time-box span { font-size: 32px; } [data-tema="andalusia"] .event-date strong { font-size: 67px; }
+@media (min-width: 601px) { [data-tema="andalusia"] { --cover-space: 236px; } }
+[data-tema="andalusia"] .cover-art::before { border: 0; border-radius: 0; box-shadow: none; background: url(images/tema/andalusia-lengkung.svg) 50% 0 / 100% auto no-repeat, linear-gradient(#0000 60%, #4a0f1c 0); }
+
+[data-tema="hujan"] {
+    --bg: #131c2a; --tint: #1f2d42; --tint-soft: #192536; --surface: #172232; --surface-alt: #1a2638; --panel: #172232f0; --field: #172232; --field-locked: #28354a; --text: #e6edf6; --muted: #b3bbc5; --gold: #f3d99a; --cover-gold: #f3d99a; --accent: #ffa39c;
+    --accent-hover: #ffbdb8; --on-accent: #0c121b; --line: #f8c39b42; --frame: #f3d99a80; --frame-soft: #f3d99a40; --shadow: #00000059; --nav: #172232f2; --nav-active: #3e3e4f; --nav-active-text: #ffa39c;
+    --cover-bg: linear-gradient(#0f1724, #27364b); --scene: url(images/tema/hujan.svg); --glyph: url(images/tema/hujan-payung.svg); --closing-glyph: url(images/tema/hujan-payung.svg); --divider: url(images/tema/hujan-payung.svg);
+    --font-display: 'Gowun Batang', Georgia, serif; --font-script: 'Gowun Batang', Georgia, serif; --font-body: 'Gowun Dodum', sans-serif; --name-scale: 0.96; --title-scale: 0.84; --script-scale: 0.72;
+    --radius-hero: 16px; --radius-portrait: 16px; --radius-card: 18px; --radius-photo: 12px; --radius-panel: 14px; --radius-btn: 10px; --radius-field: 8px;
+}
+
+[data-tema="kunang-kunang"] {
+    --bg: #071a15; --tint: #0f2d24; --tint-soft: #0b241d; --surface: #0a211a; --surface-alt: #0c261e; --panel: #0a211af0; --field: #0a211a; --field-locked: #19352d; --text: #e6f4e6; --muted: #b0c0b4; --gold: #a9d8a0; --cover-gold: #a9d8a0; --accent: #e9f58a;
+    --accent-hover: #eff8ab; --on-accent: #05110e; --line: #c3e49742; --frame: #a9d8a080; --frame-soft: #a9d8a040; --shadow: #00000059; --nav: #0a211af2; --nav-active: #2e4932; --nav-active-text: #e9f58a;
+    --cover-bg: linear-gradient(#04110e, #0f3026); --scene: url(images/tema/kunang.svg); --glyph: url(images/tema/kunang-kecil.svg); --closing-glyph: url(images/tema/kunang-kecil.svg); --divider: url(images/tema/kunang-kecil.svg);
+    --font-display: 'Delius Swash Caps', cursive; --font-script: 'Delius Swash Caps', cursive; --font-body: 'Delius', cursive; --name-scale: 0.92; --title-scale: 0.8; --script-scale: 0.69;
+    --radius-hero: 50% 0; --radius-portrait: 50% 0; --radius-card: 70px 8px; --radius-photo: 44px 6px; --radius-panel: 26px 6px; --radius-btn: 20px 4px; --radius-field: 8px;
+}
+
+[data-tema="galaksi"] {
+    --bg: #100925; --tint: #21143f; --tint-soft: #190f32; --surface: #160d2e; --surface-alt: #1a1035; --panel: #160d2ef0; --field: #160d2e; --field-locked: #2a1d47; --text: #ece6fb; --muted: #b7b1c8; --gold: #a9d3ff; --cover-gold: #a9d3ff; --accent: #f7bcdc;
+    --accent-hover: #f9cfe6; --on-accent: #0a0618; --line: #c8caf142; --frame: #a9d3ff80; --frame-soft: #a9d3ff40; --shadow: #00000059; --nav: #160d2ef2; --nav-active: #3f2c55; --nav-active-text: #f7bcdc;
+    --cover-bg: url(images/tema/galaksi-bintang.svg) 50% 50% / 400px, radial-gradient(circle at 50% 30%, #2a1556, #0d071f 70%); --scene: url(images/tema/galaksi.svg); --scene-pos: 50% 40%; --glyph: url(images/tema/galaksi-kecil.svg); --closing-glyph: url(images/tema/galaksi-kecil.svg); --divider: url(images/tema/galaksi-kecil.svg);
+    --font-display: 'Michroma', sans-serif; --font-script: 'Michroma', sans-serif; --font-quote: 'Exo 2', sans-serif; --font-body: 'Exo 2', sans-serif; --name-scale: 0.69; --title-scale: 0.6; --script-scale: 0.52;
+    --radius-hero: 50%; --radius-portrait: 50%; --radius-card: 30px; --radius-photo: 20px; --radius-panel: 20px; --radius-btn: 30px; --radius-field: 12px;
+}
+[data-tema="galaksi"] .time-box span { font-size: 27px; } [data-tema="galaksi"] .event-date strong { font-size: 56px; }
+
+[data-tema="kembang-api"] {
+    --bg: #0b1030; --tint: #161d49; --tint-soft: #11173d; --surface: #0f1539; --surface-alt: #12183f; --panel: #0f1539f0; --field: #0f1539; --field-locked: #1f2650; --text: #eceffd; --muted: #b6b9cc; --gold: #ffa3c2; --cover-gold: #ffa3c2; --accent: #ffd27a;
+    --accent-hover: #ffdf9f; --on-accent: #070a1f; --line: #ffb6a542; --frame: #ffa3c280; --frame-soft: #ffa3c240; --shadow: #00000059; --nav: #0f1539f2; --nav-active: #373650; --nav-active-text: #ffd27a;
+    --cover-bg: linear-gradient(#0a0e2a, #0c1233); --scene: url(images/tema/kembang-api.svg); --scene-pos: 50% 60%; --glyph: url(images/tema/kembang-api-kecil.svg); --closing-glyph: url(images/tema/kembang-api-kecil.svg); --divider: url(images/tema/kembang-api-kecil.svg);
+    --font-display: 'Righteous', sans-serif; --font-script: 'Righteous', sans-serif; --font-quote: 'Nunito', sans-serif; --font-body: 'Nunito', sans-serif; --name-scale: 0.98; --title-scale: 0.85; --script-scale: 0.73;
+    --radius-hero: 50%; --radius-portrait: 50%; --radius-card: 30px; --radius-photo: 20px; --radius-panel: 20px; --radius-btn: 30px; --radius-field: 12px;
+}
+
+[data-tema="purnama"] {
+    --bg: #0c1c33; --tint: #152a49; --tint-soft: #11233e; --surface: #0f213b; --surface-alt: #112541; --panel: #0f213bf0; --field: #0f213b; --field-locked: #1e3350; --text: #e6eef8; --muted: #b2bcc9; --gold: #a9c8e6; --cover-gold: #a9c8e6; --accent: #f7e6ad;
+    --accent-hover: #f9edc4; --on-accent: #081221; --line: #c8d4cf42; --frame: #a9c8e680; --frame-soft: #a9c8e640; --shadow: #00000059; --nav: #0f213bf2; --nav-active: #354457; --nav-active-text: #f7e6ad;
+    --cover-bg: linear-gradient(#0a1428, #0c1c33); --scene: url(images/tema/purnama.svg); --scene-pos: 50% 45%; --glyph: url(images/tema/purnama-kecil.svg); --closing-glyph: url(images/tema/purnama-kecil.svg); --divider: url(images/tema/purnama-kecil.svg);
+    --font-display: 'Antic Didone', Georgia, serif; --font-script: 'Antic Didone', Georgia, serif; --font-body: 'Raleway', sans-serif; --name-scale: 0.94; --title-scale: 0.82; --script-scale: 0.7;
+    --radius-hero: 999px 999px 4px 4px; --radius-portrait: 999px 999px 4px 4px; --radius-card: 180px 180px 8px 8px; --radius-photo: 4px; --radius-panel: 8px; --radius-btn: 4px; --radius-field: 4px;
+}
+
+[data-tema="ubur-ubur"] {
+    --bg: #0a0d33; --tint: #161a4d; --tint-soft: #101440; --surface: #0e123c; --surface-alt: #111543; --panel: #0e123cf0; --field: #0e123c; --field-locked: #1f2354; --text: #e9ebfd; --muted: #b3b6cd; --gold: #9fe0ff; --cover-gold: #9fe0ff; --accent: #f3bdf4;
+    --accent-hover: #f6cff7; --on-accent: #070821; --line: #c1d2fb42; --frame: #9fe0ff80; --frame-soft: #9fe0ff40; --shadow: #00000059; --nav: #0e123cf2; --nav-active: #353164; --nav-active-text: #f3bdf4;
+    --cover-bg: linear-gradient(#1a1a66, #080a2b); --scene: url(images/tema/ubur-ubur.svg); --scene-pos: 50% 0; --glyph: url(images/tema/ubur-kecil.svg); --closing-glyph: url(images/tema/ubur-kecil.svg); --divider: url(images/tema/ubur-kecil.svg);
+    --font-display: 'MuseoModerno', sans-serif; --font-script: 'MuseoModerno', sans-serif; --font-quote: 'Nunito', sans-serif; --font-body: 'Nunito', sans-serif; --name-scale: 0.9; --title-scale: 0.78; --script-scale: 0.67;
+    --radius-hero: 50%; --radius-portrait: 50%; --radius-card: 30px; --radius-photo: 20px; --radius-panel: 20px; --radius-btn: 30px; --radius-field: 12px;
+}
+
+[data-tema="merak"] {
+    --bg: #04262b; --tint: #0a393f; --tint-soft: #073035; --surface: #062d32; --surface-alt: #083237; --panel: #062d32f0; --field: #062d32; --field-locked: #144147; --text: #e6f5f1; --muted: #b0c3c1; --gold: #6fdccb; --cover-gold: #6fdccb; --accent: #f0cf84;
+    --accent-hover: #f4dca6; --on-accent: #03191c; --line: #a3d7af42; --frame: #6fdccb80; --frame-soft: #6fdccb40; --shadow: #00000059; --nav: #062d32f2; --nav-active: #2a4e49; --nav-active-text: #f0cf84;
+    --cover-bg: radial-gradient(circle at 50% 60%, #0a444a, #031c20 75%); --top-art: url(images/tema/merak.svg); --buka: 190px; --top-size: 420px auto; --top-repeat: repeat-x; --cover-space: 168px; --copy-shift: 100px 0; --top-y: 0; --glyph: url(images/tema/merak-kecil.svg); --closing-glyph: url(images/tema/merak-kecil.svg); --divider: url(images/tema/merak-kecil.svg);
+    --font-display: 'Elsie Swash Caps', Georgia, serif; --font-script: 'Elsie Swash Caps', Georgia, serif; --font-body: 'Lato', sans-serif; --name-scale: 1.02; --title-scale: 0.89; --script-scale: 0.76;
+    --radius-hero: 999px 999px 4px 4px; --radius-portrait: 999px 999px 4px 4px; --radius-card: 180px 180px 8px 8px; --radius-photo: 4px; --radius-panel: 8px; --radius-btn: 4px; --radius-field: 4px;
+}
+@media (max-height: 740px) { [data-tema="merak"] { --top-y: -40px; } }
+
+[data-tema="gurun"] {
+    --bg: #1b1130; --tint: #301d43; --tint-soft: #26173a; --surface: #221537; --surface-alt: #28183c; --panel: #221537f0; --field: #221537; --field-locked: #38264b; --text: #f9ebe2; --muted: #c4b7b7; --gold: #f7b088; --cover-gold: #f7b088; --accent: #ffd79a;
+    --accent-hover: #ffe2b6; --on-accent: #120b1f; --line: #fac08f42; --frame: #f7b08880; --frame-soft: #f7b08840; --shadow: #00000059; --nav: #221537f2; --nav-active: #4d374f; --nav-active-text: #ffd79a;
+    --cover-bg: linear-gradient(#150d2a, #4a2550 70%, #8a4a4a); --scene: url(images/tema/gurun.svg); --scene-pos: 68% 100%; --glyph: url(images/tema/gurun-unta.svg); --closing-glyph: url(images/tema/gurun-unta.svg); --divider: url(images/tema/gurun-unta.svg);
+    --font-display: 'Katibeh', sans-serif; --font-script: 'Katibeh', sans-serif; --font-quote: 'Mada', sans-serif; --font-body: 'Mada', sans-serif; --name-scale: 1.3; --title-scale: 0.98; --script-scale: 0.86;
+    --radius-hero: 16px; --radius-portrait: 16px; --radius-card: 18px; --radius-photo: 12px; --radius-panel: 14px; --radius-btn: 10px; --radius-field: 8px;
+}
+
+[data-tema="barok"] {
+    --bg: #131d42; --tint: #1f2c5c; --tint-soft: #19254f; --surface: #17224b; --surface-alt: #1a2652; --panel: #17224bf0; --field: #17224b; --field-locked: #283463; --text: #edf0fb; --muted: #b9bdcf; --gold: #d9b872; --cover-gold: #d9b872; --accent: #ecd08c;
+    --accent-hover: #f1ddac; --on-accent: #0c132b; --line: #e1c27c42; --frame: #d9b87280; --frame-soft: #d9b87240; --shadow: #00000059; --nav: #17224bf2; --nav-active: #3c4363; --nav-active-text: #ecd08c;
+    --cover-bg: url(images/tema/barok.svg) 50% 50% / 130px; --frame: #d9b872; --frame-soft: #d9b87280; --kartu-atas: 96px; --radius-kartu: 6px; --glyph: url(images/tema/barok-kecil.svg); --closing-glyph: url(images/tema/barok-kecil.svg); --divider: url(images/tema/barok-kecil.svg);
+    --font-display: 'Goudy Bookletter 1911', Georgia, serif; --font-script: 'Goudy Bookletter 1911', Georgia, serif; --font-body: 'Lato', sans-serif; --name-scale: 0.88; --title-scale: 0.87; --script-scale: 0.75;
+    --radius-hero: 16px; --radius-portrait: 16px; --radius-card: 18px; --radius-photo: 12px; --radius-panel: 14px; --radius-btn: 10px; --radius-field: 8px;
+}
+[data-tema="barok"] .cover-copy { position: relative; }
+[data-tema="barok"] .cover-copy::before { content: ''; position: absolute; left: calc(50% - 80px); top: 18px; width: 160px; height: 70px; background: url(images/tema/barok-mahkota.svg) 50% 50% / contain no-repeat; }
+
+[data-tema="tirai"] {
+    --bg: #17070b; --tint: #2d0f16; --tint-soft: #220b11; --surface: #1f0a0f; --surface-alt: #250c12; --panel: #1f0a0ff0; --field: #1f0a0f; --field-locked: #35191f; --text: #fbebe4; --muted: #c4b4b0; --gold: #ffa6a0; --cover-gold: #ffa6a0; --accent: #f7d98a;
+    --accent-hover: #f9e4ab; --on-accent: #0f0507; --line: #fcba9742; --frame: #ffa6a080; --frame-soft: #ffa6a040; --shadow: #00000059; --nav: #1f0a0ff2; --nav-active: #492b26; --nav-active-text: #f7d98a;
+    --cover-bg: url(images/tema/tirai-sorot.svg) 50% 100% / auto 100% no-repeat, #17070b; --top-art: url(images/tema/tirai-atas.svg); --buka: 140px; --top-size: 400px auto; --top-repeat: repeat-x; --cover-space: 124px; --copy-shift: 60px 0; --glyph: url(images/tema/tirai-bintang.svg); --closing-glyph: url(images/tema/tirai-bintang.svg); --divider: url(images/tema/tirai-bintang.svg);
+    --font-display: 'Abril Fatface', Georgia, serif; --font-script: 'Abril Fatface', Georgia, serif; --font-quote: 'Lato', sans-serif; --font-body: 'Lato', sans-serif; --name-scale: .84; --title-scale: 0.84; --script-scale: 0.72;
+    --radius-hero: 16px; --radius-portrait: 16px; --radius-card: 18px; --radius-photo: 12px; --radius-panel: 14px; --radius-btn: 10px; --radius-field: 8px;
+}
+[data-tema="tirai"] .cover-art::before, [data-tema="tirai"] .cover-art::after { top: 0; bottom: auto; width: var(--sisi); height: 100%; background: url(images/tema/tirai-sisi.svg) 0 0 / 100% 100%; }
+[data-tema="tirai"] .cover-art::after { transform: scaleX(-1); }
+[data-tema="tirai"] { --sisi: min(17vw, 260px); } [data-tema="tirai"] #cover { padding-inline: 48px; }
+
+[data-tema="kristal"] {
+    --bg: #12151d; --tint: #1f2430; --tint-soft: #191d27; --surface: #171a24; --surface-alt: #1a1e29; --panel: #171a24f0; --field: #171a24; --field-locked: #282d38; --text: #eef1f7; --muted: #b9bcc3; --gold: #dcc691; --cover-gold: #dcc691; --accent: #e3ebf8;
+    --accent-hover: #ebf1fa; --on-accent: #0c0e13; --line: #dfd5ba42; --frame: #dcc69180; --frame-soft: #dcc69140; --shadow: #00000059; --nav: #171a24f2; --nav-active: #3a404c; --nav-active-text: #e3ebf8;
+    --cover-bg: radial-gradient(circle at 50% 22%, #3b4054, #12151d 62%); --scene: url(images/tema/kristal.svg); --scene-size: min(420px, 100%) auto; --scene-pos: 50% 0; --glyph: url(images/tema/kristal-kecil.svg); --closing-glyph: url(images/tema/kristal-kecil.svg); --divider: url(images/tema/kristal-kecil.svg);
+    --font-display: 'Oranienbaum', Georgia, serif; --font-script: 'Oranienbaum', Georgia, serif; --font-body: 'Raleway', sans-serif; --name-scale: 1.15; --title-scale: 0.98; --script-scale: 0.86;
+    --radius-hero: 0; --radius-portrait: 0; --radius-card: 0; --radius-photo: 0; --radius-panel: 0; --radius-btn: 0; --radius-field: 0;
+}
+
+[data-tema="marmer-hitam"] {
+    --bg: #121213; --tint: #212124; --tint-soft: #1a1a1c; --surface: #171719; --surface-alt: #1b1b1d; --panel: #171719f0; --field: #171719; --field-locked: #2a2a2d; --text: #f3efed; --muted: #bdbab9; --gold: #e0ab8a; --cover-gold: #e0ab8a; --accent: #f0c3a5;
+    --accent-hover: #f4d4be; --on-accent: #0c0c0c; --line: #e6b59542; --frame: #e0ab8a80; --frame-soft: #e0ab8a40; --shadow: #00000059; --nav: #171719f2; --nav-active: #3e3836; --nav-active-text: #f0c3a5;
+    --cover-bg: url(images/tema/marmer-hitam.svg) 50% 50% / cover; --frame: #c98f6b; --frame-soft: #c98f6b66; --kertas: #121213e6; --divider: '── ◆ ──'; --glyph: '◆'; --closing-glyph: '◆';
+    --font-display: 'Cormorant SC', Georgia, serif; --font-script: 'Cormorant SC', Georgia, serif; --font-quote: 'Montserrat', sans-serif; --font-body: 'Montserrat', sans-serif; --name-scale: 0.86; --title-scale: 0.85; --script-scale: 0.73;
+    --radius-hero: 0; --radius-portrait: 0; --radius-card: 0; --radius-photo: 0; --radius-panel: 0; --radius-btn: 0; --radius-field: 0;
+}
+[data-tema="marmer-hitam"] .opening, [data-tema="marmer-hitam"] .closing-paper { background: linear-gradient(#121213c7, #121213c7), url(images/tema/marmer-hitam.svg) 50% 50% / cover; }
+[data-tema="marmer-hitam"] .opening::before, [data-tema="marmer-hitam"] .closing-paper::after { display: none; }
+
+[data-tema="mandala"] {
+    --bg: #2a0d33; --tint: #411a4b; --tint-soft: #36143f; --surface: #32123b; --surface-alt: #381541; --panel: #32123bf0; --field: #32123b; --field-locked: #492352; --text: #fbeafa; --muted: #c9b5ca; --gold: #ffa8cc; --cover-gold: #ffa8cc; --accent: #ffc658;
+    --accent-hover: #ffd687; --on-accent: #1b0821; --line: #ffb49e42; --frame: #ffa8cc80; --frame-soft: #ffa8cc40; --shadow: #00000059; --nav: #32123bf2; --nav-active: #5c324d; --nav-active-text: #ffc658;
+    --cover-bg: radial-gradient(circle at 50% 38%, #5c1f66, #230a2b 70%); --ring: url(images/tema/mandala.svg); --ring-size: min(372px, 50vh, 96vw); --ring-hole: .54; --baris-tanggal: 4; --glyph: url(images/tema/mandala-kecil.svg); --closing-glyph: url(images/tema/mandala-kecil.svg); --divider: url(images/tema/mandala-kecil.svg);
+    --font-display: 'Yatra One', sans-serif; --font-script: 'Yatra One', sans-serif; --font-quote: 'Poppins', sans-serif; --font-body: 'Poppins', sans-serif; --name-scale: 0.91; --title-scale: 0.81; --script-scale: 0.7;
+    --radius-hero: 50%; --radius-portrait: 50%; --radius-card: 30px; --radius-photo: 20px; --radius-panel: 20px; --radius-btn: 30px; --radius-field: 12px;
+}
+[data-tema="mandala"] .opening::before { top: -90px; left: calc(50% - 110px); width: 220px; height: 220px; background: url(images/tema/mandala.svg) 0 0 / contain; opacity: .5; }
+
+[data-tema="lampion"] {
+    --bg: #2a0508; --tint: #450b11; --tint-soft: #38080d; --surface: #33070b; --surface-alt: #3a090d; --panel: #33070bf0; --field: #33070b; --field-locked: #4c151b; --text: #fdeade; --muted: #cab3ab; --gold: #ffb698; --cover-gold: #ffb698; --accent: #ffd375;
+    --accent-hover: #ffdf9c; --on-accent: #1b0305; --line: #ffc28a42; --frame: #ffb69880; --frame-soft: #ffb69840; --shadow: #00000059; --nav: #33070bf2; --nav-active: #5f271f; --nav-active-text: #ffd375;
+    --cover-bg: radial-gradient(circle at 50% 30%, #7a0f18, #2a0508 75%); --top-art: url(images/tema/lampion.svg); --buka: 270px; --top-size: max(420px, 46vh) auto; --top-repeat: no-repeat; --top-y: 0; --cover-space: 160px; --copy-shift: 150px 0; --bottom-art: url(images/tema/lampion-awan.svg); --bottom-size: 120px auto; --glyph: url(images/tema/lampion-kecil.svg); --closing-glyph: url(images/tema/lampion-kecil.svg); --divider: url(images/tema/lampion-kecil.svg);
+    --font-display: 'ZCOOL XiaoWei', Georgia, serif; --font-script: 'ZCOOL XiaoWei', Georgia, serif; --font-body: 'Noto Sans', sans-serif; --name-scale: 1.04; --title-scale: 0.92; --script-scale: 0.79;
+    --radius-hero: 16px; --radius-portrait: 16px; --radius-card: 18px; --radius-photo: 12px; --radius-panel: 14px; --radius-btn: 10px; --radius-field: 8px;
+}
+@media (max-height: 740px) { [data-tema="lampion"] { --top-size: 360px auto; --top-y: -56px; } }
+
+[data-tema="monokrom"] {
+    --bg: #0a0a0a; --tint: #171717; --tint-soft: #111111; --surface: #121212; --surface-alt: #141414; --panel: #121212f0; --field: #121212; --field-locked: #202020; --text: #f5f5f5; --muted: #bdbdbd; --gold: #bdbdbd; --cover-gold: #bdbdbd; --accent: #ffffff;
+    --accent-hover: #ffffff; --on-accent: #070707; --line: #d7d7d742; --frame: #bdbdbd80; --frame-soft: #bdbdbd40; --shadow: #00000059; --nav: #121212f2; --nav-active: #373737; --nav-active-text: #ffffff;
+    --cover-bg: #0a0a0a; --copy-shift: 0; --cover-space: 56px; --divider: ''; --glyph: ''; --closing-glyph: '';
+    --font-display: 'Anton', sans-serif; --font-script: 'Anton', sans-serif; --font-quote: 'Inter', sans-serif; --font-body: 'Inter', sans-serif; --name-scale: 1.35; --title-scale: 0.98; --script-scale: 0.86;
+    --radius-hero: 0; --radius-portrait: 0; --radius-card: 0; --radius-photo: 0; --radius-panel: 0; --radius-btn: 0; --radius-field: 0;
+}
+[data-tema="monokrom"] :is(h1, h2, h3) { text-transform: uppercase; }
+[data-tema="monokrom"] #cover h1 { font-size: clamp(88px, min(30vw, 19vh), 230px); line-height: .98; }
+[data-tema="monokrom"] #cover h1 em, [data-tema="monokrom"] .opening h2 em { color: #0000; -webkit-text-stroke: 1.5px #fff; }
+[data-tema="monokrom"] :is(.opening-portrait, .portrait-photo, .gallery-grid img) { filter: grayscale(1) contrast(1.1); }
+
+[data-tema="synthwave"] {
+    --bg: #14062c; --tint: #27104b; --tint-soft: #1e0b3c; --surface: #1b0a37; --surface-alt: #200c3f; --panel: #1b0a37f0; --field: #1b0a37; --field-locked: #301a52; --text: #f3e9ff; --muted: #bdb3cc; --gold: #5ee6f2; --cover-gold: #5ee6f2; --accent: #ff9ad6;
+    --accent-hover: #ffb6e1; --on-accent: #0d041d; --line: #9ec8e742; --frame: #5ee6f280; --frame-soft: #5ee6f240; --shadow: #00000059; --nav: #1b0a37f2; --nav-active: #45235e; --nav-active-text: #ff9ad6;
+    --cover-bg: linear-gradient(#10041f, #2c0a4e 70%, #7a1a78); --scene: url(images/tema/synthwave.svg); --glyph: url(images/tema/synthwave-surya.svg); --closing-glyph: url(images/tema/synthwave-surya.svg); --divider: url(images/tema/synthwave-surya.svg);
+    --font-display: 'Orbitron', sans-serif; --font-names: 'Mr Dafoe', cursive; --font-script: 'Mr Dafoe', cursive; --font-quote: 'Exo 2', sans-serif; --font-body: 'Exo 2', sans-serif; --name-scale: 1.15; --title-scale: 0.7; --script-scale: 1.02;
+    --radius-hero: 16px; --radius-portrait: 16px; --radius-card: 18px; --radius-photo: 12px; --radius-panel: 14px; --radius-btn: 10px; --radius-field: 8px;
+}
+[data-tema="synthwave"] .time-box span { font-size: 32px; } [data-tema="synthwave"] .event-date strong { font-size: 66px; }
+[data-tema="synthwave"] #cover h1, [data-tema="synthwave"] .opening h2 { text-shadow: 0 0 22px #ff2f92aa, 2px 2px 0 #7a1a78; }
+
+[data-tema="piksel"] {
+    --bg: #150c30; --tint: #271b4e; --tint-soft: #1e143f; --surface: #1b113b; --surface-alt: #201543; --panel: #1b113bf0; --field: #1b113b; --field-locked: #302455; --text: #f1ecff; --muted: #bcb6cd; --gold: #ffa8b8; --cover-gold: #ffa8b8; --accent: #ffe08a;
+    --accent-hover: #ffe9ab; --on-accent: #0e081f; --line: #ffbea642; --frame: #ffa8b880; --frame-soft: #ffa8b840; --shadow: #00000059; --nav: #1b113bf2; --nav-active: #453756; --nav-active-text: #ffe08a;
+    --cover-bg: linear-gradient(#150c30 25%, #21154a 0 50%, #2d1f5e 0 75%, #3b2a6b 0); --scene: url(images/tema/piksel.svg); --glyph: url(images/tema/piksel-hati.svg); --closing-glyph: url(images/tema/piksel-hati.svg); --divider: url(images/tema/piksel-hati.svg);
+    --font-display: 'Press Start 2P', monospace; --font-script: 'Press Start 2P', monospace; --font-quote: 'VT323', monospace; --font-body: 'VT323', monospace; --name-scale: 0.48; --title-scale: 0.42; --script-scale: 0.4;
+    --radius-hero: 0; --radius-portrait: 0; --radius-card: 0; --radius-photo: 0; --radius-panel: 0; --radius-btn: 0; --radius-field: 0;
+}
+[data-tema="piksel"] .time-box span { font-size: 19px; } [data-tema="piksel"] .event-date strong { font-size: 39px; }
+[data-tema="piksel"] body { font-size: 19px; line-height: 1.5; }
+[data-tema="piksel"] :is(p, summary, input, select, textarea, .eyebrow, .btn, .cover-date, label, .text-link, .event-date > span, .time-box) { font-size: 18px !important; letter-spacing: .03em !important; }
+[data-tema="piksel"] .bottom-nav a { font-size: 17px; }
+[data-tema="piksel"] .btn { border: 0; box-shadow: 0 -4px 0 #ffe08a, 0 4px 0 #ffe08a, -4px 0 0 #ffe08a, 4px 0 0 #ffe08a; }
+
+[data-tema="cetak-biru"] {
+    --bg: #0f3b73; --tint: #164682; --tint-soft: #13417b; --surface: #113f78; --surface-alt: #13427c; --panel: #113f78f0; --field: #113f78; --field-locked: #1f4d87; --text: #eaf4ff; --muted: #b5c8dd; --gold: #b5dbff; --cover-gold: #b5dbff; --accent: #ffffff;
+    --accent-hover: #ffffff; --on-accent: #0a264b; --line: #d3e9ff42; --frame: #b5dbff80; --frame-soft: #b5dbff40; --shadow: #00000059; --nav: #113f78f2; --nav-active: #376094; --nav-active-text: #ffffff;
+    --cover-bg: url(images/tema/cetak-kisi.svg) 50% 50% / 100px, #0f3b73; --scene: url(images/tema/cetak-biru.svg); --scene-size: contain; --scene-pos: 50% 50%; --glyph: url(images/tema/cetak-cincin.svg); --closing-glyph: url(images/tema/cetak-cincin.svg); --divider: url(images/tema/cetak-cincin.svg);
+    --font-display: 'Architects Daughter', cursive; --font-script: 'Architects Daughter', cursive; --font-quote: 'Share Tech Mono', monospace; --font-body: 'Share Tech Mono', monospace; --name-scale: 1.02; --title-scale: 0.89; --script-scale: 0.76;
+    --radius-hero: 0; --radius-portrait: 0; --radius-card: 0; --radius-photo: 0; --radius-panel: 0; --radius-btn: 0; --radius-field: 0;
+}
+[data-tema="cetak-biru"] :is(.opening, .closing-paper, #acara) { background: url(images/tema/cetak-kisi.svg) 50% 0 / 100px, var(--bg); }
+
+[data-tema="piringan-hitam"] {
+    --bg: #17120f; --tint: #2b211b; --tint-soft: #211a15; --surface: #1e1713; --surface-alt: #231b16; --panel: #1e1713f0; --field: #1e1713; --field-locked: #332a24; --text: #f7ece2; --muted: #c1b8af; --gold: #f7c59f; --cover-gold: #f7c59f; --accent: #ffa477;
+    --accent-hover: #ffbd9d; --on-accent: #0f0c0a; --line: #fab88f42; --frame: #f7c59f80; --frame-soft: #f7c59f40; --shadow: #00000059; --nav: #1e1713f2; --nav-active: #493328; --nav-active-text: #ffa477;
+    --cover-bg: radial-gradient(circle at 50% 35%, #5c3a28, #17120f 70%); --ring: url(images/tema/vinil.svg); --cover-space: 16px; --ring-size: min(400px, 48vh, 100vw); --ring-hole: .6; --baris-tanggal: 4; --bottom-art: url(images/tema/vinil-ekualiser.svg); --bottom-size: 240px auto; --bottom-space: 10px; --glyph: url(images/tema/vinil-kecil.svg); --closing-glyph: url(images/tema/vinil-kecil.svg); --divider: url(images/tema/vinil-kecil.svg);
+    --font-display: 'Lobster', cursive; --font-script: 'Lobster', cursive; --font-quote: 'Cabin', sans-serif; --font-body: 'Cabin', sans-serif; --name-scale: 1.02; --title-scale: 0.91; --script-scale: 0.78;
+    --radius-hero: 50%; --radius-portrait: 50%; --radius-card: 30px; --radius-photo: 20px; --radius-panel: 20px; --radius-btn: 30px; --radius-field: 12px;
+}
+[data-tema="piringan-hitam"] #cover :is(h1, h1 em, .eyebrow) { color: #1d0d06; }
+[data-tema="piringan-hitam"] .cover-art::after { bottom: auto; top: 4vh; right: max(-6px, calc(50% - 250px)); width: min(96px, 14vh); height: min(200px, 29vh); transform: none; z-index: 1; background: url(images/tema/vinil-jarum.svg) 0 0 / contain no-repeat; }
+
+[data-tema="paris"] {
+    --bg: #171030; --tint: #2a1c47; --tint-soft: #21163c; --surface: #1e1438; --surface-alt: #23173e; --panel: #1e1438f0; --field: #1e1438; --field-locked: #33254e; --text: #f5edf8; --muted: #c0b8c8; --gold: #f7b8c6; --cover-gold: #f7b8c6; --accent: #ffdf9a;
+    --accent-hover: #ffe8b6; --on-accent: #0f0a1f; --line: #fac8b442; --frame: #f7b8c680; --frame-soft: #f7b8c640; --shadow: #00000059; --nav: #1e1438f2; --nav-active: #483753; --nav-active-text: #ffdf9a;
+    --cover-bg: linear-gradient(#120c28, #3b2450 70%, #8f4f68); --scene: url(images/tema/paris.svg); --glyph: url(images/tema/paris-kecil.svg); --closing-glyph: url(images/tema/paris-kecil.svg); --divider: url(images/tema/paris-kecil.svg);
+    --font-display: 'Prata', Georgia, serif; --font-names: 'Rouge Script', cursive; --font-script: 'Rouge Script', cursive; --font-body: 'Raleway', sans-serif; --name-scale: 1.14; --title-scale: 0.79; --script-scale: 1.02;
+    --radius-hero: 999px 999px 4px 4px; --radius-portrait: 999px 999px 4px 4px; --radius-card: 180px 180px 8px 8px; --radius-photo: 4px; --radius-panel: 8px; --radius-btn: 4px; --radius-field: 4px;
+}
+
+[data-tema="lampu-taman"] {
+    --bg: #1d140e; --tint: #33251b; --tint-soft: #281d15; --surface: #251a13; --surface-alt: #2b1e16; --panel: #251a13f0; --field: #251a13; --field-locked: #3b2e24; --text: #f7ebdd; --muted: #c3b7ab; --gold: #a9cf8a; --cover-gold: #a9cf8a; --accent: #ffd98f;
+    --accent-hover: #ffe4ae; --on-accent: #130d09; --line: #cbd38c42; --frame: #a9cf8a80; --frame-soft: #a9cf8a40; --shadow: #00000059; --nav: #251a13f2; --nav-active: #503e2b; --nav-active-text: #ffd98f;
+    --cover-bg: linear-gradient(#0000, #150d08b3), url(images/tema/lampu-kayu.svg) 50% 0 / 240px; --top-art: url(images/tema/lampu-taman.svg); --buka: 200px; --top-size: 420px auto; --top-repeat: repeat-x; --cover-space: 166px; --copy-shift: 110px 0; --top-y: 0; --glyph: url(images/tema/lampu-bohlam.svg); --closing-glyph: url(images/tema/lampu-bohlam.svg); --divider: url(images/tema/lampu-bohlam.svg);
+    --font-display: 'Josefin Slab', Georgia, serif; --font-names: 'Sacramento', cursive; --font-script: 'Sacramento', cursive; --font-body: 'Josefin Sans', sans-serif; --name-scale: 1.07; --title-scale: 0.82; --script-scale: 1.01;
+    --radius-hero: 16px; --radius-portrait: 16px; --radius-card: 18px; --radius-photo: 12px; --radius-panel: 14px; --radius-btn: 10px; --radius-field: 8px;
+}
+@media (max-height: 740px) { [data-tema="lampu-taman"] { --top-y: -46px; } }
