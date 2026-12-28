@@ -101,6 +101,7 @@ function buka(id) {
     document.getElementById('nama-tema').textContent = DAFTAR_TEMA[id].nama;
     document.getElementById('gaya-tema').textContent = DAFTAR_TEMA[id].grade + '. ' + DAFTAR_TEMA[id].gaya;
     salin.textContent = 'Salin kode: ' + id;
+    layar.style.background = DAFTAR_TEMA[id].warna;
     layar.replaceChildren(bingkaiUndangan(id));
     history.replaceState(null, '', '#' + id);
     if (!dialog.open) dialog.showModal();
@@ -109,6 +110,7 @@ function geser(step) {
     const ids = terlihat();
     buka(ids[(ids.indexOf(terbuka) + step + ids.length) % ids.length]);
 }
+new ResizeObserver(() => layar.style.setProperty('--skala', Math.min(1, layar.clientHeight / 600 || 1))).observe(layar);
 // Removing the frame also stops its music.
 dialog.addEventListener('close', () => {
     layar.replaceChildren();
