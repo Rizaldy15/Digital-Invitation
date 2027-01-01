@@ -22,14 +22,14 @@ function calendarUrl({ id, title, date, startAt, endAt, venue, address }) {
     const stamp = value => value.toISOString().replace(/[-:]|\.\d{3}/g, '');
     const escapeText = value => value.replace(/[\\;,]/g, '\\$&').replace(/\r\n|\r|\n/g, '\\n');
     const lines = [
-        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Nadia Aldy//Wedding Invitation//ID',
+        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Nadia Aldo//Wedding Invitation//ID',
         'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
         'UID:' + id + '-' + date.replaceAll('-', '') + '@' + location.hostname,
         'DTSTAMP:' + stamp(new Date()), 'DTSTART:' + stamp(startAt)
     ];
     if (endAt) lines.push('DTEND:' + stamp(endAt));
     lines.push(
-        'SUMMARY:' + title + ' - Nadia & Aldy',
+        'SUMMARY:' + title + ' - Nadia & Aldo',
         'LOCATION:' + escapeText(venue + ', ' + address),
         'END:VEVENT', 'END:VCALENDAR'
     );

@@ -2,7 +2,7 @@
 
 Gambar tema Istimewa berasal dari koleksi museum dan perpustakaan yang membuka gambarnya untuk umum. Semuanya sudah bebas hak cipta atau dilepas dengan lisensi [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.id), jadi boleh dipakai dan diubah tanpa izin. Gambar di `images/istimewa/` dan `images/bingkai/` sudah dipotong, diperkecil, dan sebagian diatur warnanya.
 
-Hiasan tema Bagus dan Sederhana di `images/tema/` digambar khusus untuk situs ini. Foto di `images/bingkai/` adalah foto Nadia dan Aldy sendiri.
+Hiasan tema Bagus dan Sederhana di `images/tema/` digambar khusus untuk situs ini. Foto mempelai pria adalah foto Aldo sendiri. Foto lainnya masih foto pengganti, lihat bagian paling bawah.
 
 ## Smithsonian Open Access (CC0)
 
@@ -46,3 +46,16 @@ Tidak semua lukisan lama di museum ini boleh diunduh bebas. Lukisan bunga mataha
 | `ubur-1.webp`, `ubur-2.webp`, `ubur-3.webp` | Ernst Haeckel, [Kunstformen der Natur](https://archive.org/details/kunstformenderna00haec), 1904 |
 | `kupu-*.webp` | W. C. Hewitson, [Illustrations of New Species of Exotic Butterflies](https://archive.org/details/illustrationsofn01hewi), jilid 1, 1850-an |
 | `daun-hijau.webp`, `daun-gugur.webp`, `melati.webp` | Köhler's Medizinal-Pflanzen, [gambar jeruk lemon](https://archive.org/details/mobot31753002839139), akhir abad ke-19 |
+
+## Foto pengganti (CC0)
+
+Dipakai sampai ada foto asli kedua mempelai. Orang di foto-foto ini bukan mempelai, jadi dipilih yang wajahnya tidak terlihat. Semuanya dari Unsplash lewat Wikimedia Commons.
+
+| File | Foto asli |
+| --- | --- |
+| `bingkai/foto-utuh*.webp`, `bingkai/foto-dekat.webp`, `bingkai/galeri-malam.webp`, `batamu_spc.jpg`, `preview.jpg` | [Couple Wedding Bridge London](https://commons.wikimedia.org/wiki/File:Couple_Wedding_Bridge_London_(Unsplash).jpg), Scott Webb |
+| `bingkai/potret-nadia.webp`, `bingkai/foto-berdua*.webp`, `diul_main1.png` | [Bridal bouquet](https://commons.wikimedia.org/wiki/File:22,_Bridal_bouquet_(Unsplash).jpg), Alvin Mahmudov |
+| `bingkai/galeri-selfie.webp`, `pnck.jpg` | [Bride holds wedding bands](https://commons.wikimedia.org/wiki/File:Bride_holds_wedding_bands_(Unsplash).jpg), Petr Ovralov |
+| `bingkai/galeri-kucing.webp`, `blok-m.jpg` | [Sunset beach couple](https://commons.wikimedia.org/wiki/File:Sunset_beach_couple_(Unsplash).jpg) |
+
+`bingkai/galeri-nadia.webp` dan `diulala.jpg` adalah hiasan gedung dari foto Aldo, tanpa orang.

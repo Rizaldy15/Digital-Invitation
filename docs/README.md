@@ -1,4 +1,4 @@
-# Undangan digital Nadia & Aldy
+# Undangan digital Nadia & Aldo
 
 Website undangan pernikahan dengan link pribadi untuk setiap tamu, RSVP, kartu masuk QR, dan halaman check-in untuk petugas penerima tamu.
 
@@ -52,12 +52,13 @@ Halaman petugas tidak ikut berganti tema.
 
   | File | Ukuran (piksel) | Tampil di |
   | --- | --- | --- |
-  | `foto-utuh.webp`, `foto-utuh-lebar.webp` | 1300 x 2311, 1920 x 1200 | Beranda dan penutup, di HP dan di laptop. Di file HP, wajah berada di 45% dari kiri dan 17% dari atas |
+  | `foto-utuh.webp`, `foto-utuh-lebar.webp` | 1300 x 2311, 1920 x 1200 | Beranda dan penutup, di HP dan di laptop. Di file HP, pasangan berada di 46% dari kiri dan 46% dari atas; kalau berbeda, ubah `transform-origin` di `bingkai.css` |
   | `foto-berdua.webp`, `foto-berdua-lebar.webp` | 1080 x 1920, 1920 x 1200 | Bagian Acara |
   | `foto-dekat.webp` | 900 x 1306 | Bingkai di sampul |
-  | `potret-nadia.webp`, `potret-aldy.webp` | 560 x 793 | Mempelai |
+  | `potret-nadia.webp`, `potret-aldo.webp` | 560 x 793 | Mempelai |
   | `galeri-kucing.webp` | 900 x 1253 | Bingkai besar di galeri |
-  | `galeri-selfie.webp`, `galeri-nadia.webp`, `galeri-malam.webp` | lebar 900 | Galeri |
+  | `galeri-selfie.webp`, `galeri-nadia.webp` | lebar 900 | Galeri |
+  | `galeri-malam.webp` | 1200 x 800 | Foto lebar di galeri |
 
 - Lebar 1080 piksel sudah cukup, dan ukurannya harus di bawah 500 KB. Foto langsung dari HP bisa lebih dari 10 MB dan kadang menyimpan video pendek di dalamnya. Perkecil dulu, misalnya di <https://squoosh.app>.
 - `images/preview.jpg` (1200 x 630 piksel) adalah gambar yang muncul saat link dibagikan di WhatsApp.

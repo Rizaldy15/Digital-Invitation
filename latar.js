@@ -11,7 +11,7 @@
     // In the frames: prints made for this theme take the place of the photos in index.html.
     const CETAK = {
         'images/diul_main1.png': 'images/bingkai/potret-nadia.webp',
-        'images/copy_aldy.jpg': 'images/bingkai/potret-aldy.webp',
+        'images/copy_aldo.jpg': 'images/bingkai/potret-aldo.webp',
         'images/batamu_spc.jpg': 'images/bingkai/galeri-kucing.webp',
         'images/pnck.jpg': 'images/bingkai/galeri-selfie.webp',
         'images/diulala.jpg': 'images/bingkai/galeri-nadia.webp',

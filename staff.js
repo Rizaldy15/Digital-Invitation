@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     // Scanners may reuse a tab and change only #ticket, which does not reload.
     window.addEventListener('hashchange', () => location.reload());
-    const key = 'nadia-aldy-staff-session-v1';
+    const key = 'nadia-aldo-staff-session-v1';
     const $ = id => document.getElementById(id);
     const ticket = new URLSearchParams(location.hash.slice(1)).get('ticket');
     const undoLabel = 'Batalkan check-in ini';
