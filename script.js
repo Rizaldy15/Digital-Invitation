@@ -1,6 +1,3 @@
-// Tema ivory dan champagne ditetapkan melalui CSS pada branch dev.
-let isPlaying = false;
-
 function bukaUndangan() {
     if (document.getElementById('open-invitation').disabled || document.body.classList.contains('invitation-open')) return;
 
@@ -10,16 +7,19 @@ function bukaUndangan() {
     document.body.classList.add('invitation-open');
     cover.inert = true;
     document.getElementById('beranda').focus({ preventScroll: true });
+    // Themes with their own opening movement (effects.js) say how long it takes.
+    const ownOpening = reducedMotion ? null : siapkanBukaan(cover);
     const finishOpening = () => {
         document.body.classList.remove('invitation-opening');
         cover.removeEventListener('transitionend', onCoverTransitionEnd);
+        selesaiBukaan(cover);
     };
     const onCoverTransitionEnd = (event) => {
-        if (event.target === cover && event.propertyName === 'transform') finishOpening();
+        if (!ownOpening && event.target === cover && event.propertyName === 'transform') finishOpening();
     };
     cover.addEventListener('transitionend', onCoverTransitionEnd);
     // Fallback also handles a motion preference changed during the transition.
-    window.setTimeout(finishOpening, reducedMotion ? 0 : 1400);
+    window.setTimeout(finishOpening, reducedMotion ? 0 : ownOpening || 1400);
 
     // Aktifkan section pertama segera setelah cover dibuka. Section berikutnya
     // tetap muncul satu per satu ketika tamu menggulir halaman.
@@ -33,32 +33,20 @@ function bukaUndangan() {
 
 }
 
+// The button follows the player's own play and pause events (syncMusic below).
 function toggleMusic() {
     const music = document.getElementById('bg-music');
-    const musicBtn = document.getElementById('music-btn');
-    if (isPlaying) {
-        music.pause();
-        musicBtn.innerText = '🔇';
-        isPlaying = false;
-    } else {
-        const playPromise = music.play();
-        musicBtn.innerText = '🎵';
-        isPlaying = true;
-        if (playPromise !== undefined) {
-            playPromise.catch(() => {
-                isPlaying = false;
-                musicBtn.innerText = '🔇';
-            });
-        }
-    }
+    if (!music.paused) return music.pause();
+    // After a failed download, for example without a signal, the player needs a fresh start.
+    if (music.networkState === music.NETWORK_NO_SOURCE) music.load();
+    music.play().catch(() => music.pause());
 }
 
-async function salinRekening() {
-    const norek = document.getElementById('norek').innerText;
+async function salinRekening(norek) {
     const toast = document.getElementById('toast');
     try {
         await navigator.clipboard.writeText(norek);
-        toast.textContent = 'Nomor rekening berhasil disalin.';
+        toast.textContent = 'Nomor rekening ' + norek + ' berhasil disalin.';
     } catch (error) {
         toast.textContent = 'Silakan salin nomor rekening secara manual: ' + norek;
     }
@@ -100,16 +88,6 @@ document.addEventListener('DOMContentLoaded', function() {
         guestCount.disabled = !attending;
         guestCount.required = attending;
     });
-    const field = document.querySelector('.star-field');
-    const fragment = document.createDocumentFragment();
-    for (let i = 0; i < 95; i++) {
-        const star = document.createElement('i');
-        star.className = 'star';
-        star.style.cssText = '--size:' + (i % 5 === 0 ? 2 : 1) + 'px;--duration:' + (3 + i % 7) + 's;--delay:-' + (i % 11) + 's;left:' + ((i * 37.31) % 100) + '%;top:' + ((i * 23.17) % 100) + '%';
-        fragment.appendChild(star);
-    }
-    field.appendChild(fragment);
-    document.addEventListener('visibilitychange', () => document.body.classList.toggle('motion-paused', document.hidden));
     const navObserver = new IntersectionObserver(entries => {
         entries.forEach(entry => {
             if (!entry.isIntersecting) return;
@@ -122,7 +100,7 @@ document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('main [id]').forEach(el => { if (document.querySelector('.bottom-nav a[href="#' + el.id + '"]')) navObserver.observe(el); });
     const music = document.getElementById('bg-music');
     const syncMusic = () => {
-        isPlaying = !music.paused;
+        const isPlaying = !music.paused;
         const button = document.getElementById('music-btn');
         button.textContent = isPlaying ? '♫' : '♪';
         button.setAttribute('aria-label', isPlaying ? 'Jeda musik' : 'Putar musik');
@@ -130,5 +108,6 @@ document.addEventListener('DOMContentLoaded', function() {
     };
     music.addEventListener('play', syncMusic);
     music.addEventListener('pause', syncMusic);
+    music.addEventListener('error', () => music.pause(), true); // a failed <source> reports here only while capturing
     syncMusic();
 });

@@ -2,11 +2,8 @@ const { createServer } = require('node:http');
 const { readFile } = require('node:fs/promises');
 const { extname, join } = require('node:path');
 
-const pagesAndScripts = new Set([
-    'index.html', 'staff.html',
-    'style.css', 'photo-config.css', 'photo-layout.css', 'staff.css',
-    'script.js', 'rsvp-config.js', 'invitation-api.js', 'invitation.js', 'staff.js'
-]);
+// Only what the site itself uses: the files next to index.html, and pictures, music and vendor code.
+const siteFile = /^([\w-]+\.(html|css|js)|(audio|images|images\/(tema|istimewa|bingkai|sampul)|vendor)\/[\w-][\w .-]*)$/;
 const contentTypes = {
     '.html': 'text/html; charset=utf-8',
     '.css': 'text/css; charset=utf-8',
@@ -15,10 +12,11 @@ const contentTypes = {
     '.jpeg': 'image/jpeg',
     '.mp3': 'audio/mpeg',
     '.png': 'image/png',
+    '.svg': 'image/svg+xml',
     '.webp': 'image/webp'
 };
 const host = '127.0.0.1';
-const port = 5173;
+const port = process.env.PORT || 5173;
 
 createServer(async (request, response) => {
     if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -36,8 +34,7 @@ createServer(async (request, response) => {
     }
 
     const contentType = contentTypes[extname(filename).toLowerCase()];
-    const isAsset = /^(audio|images|vendor)\/[\w-][\w .-]*$/.test(filename);
-    if (!contentType || (!pagesAndScripts.has(filename) && !isAsset)) {
+    if (!contentType || !siteFile.test(filename)) {
         response.writeHead(404).end('File tidak ditemukan.');
         return;
     }
@@ -57,6 +54,6 @@ createServer(async (request, response) => {
         console.error(error);
         response.writeHead(500).end('File tidak dapat dibaca.');
     }
-}).listen(port, host, () => {
-    console.log(`Preview undangan tersedia di http://${host}:${port}/`);
+}).listen(port, host, function () {
+    console.log(`Preview undangan tersedia di http://${host}:${this.address().port}/`);
 });
