@@ -1,0 +1,13 @@
+{
+  "name": "digital-invitation",
+  "private": true,
+  "scripts": {
+    "dev": "node dev-server.cjs",
+    "sampul": "node buat-sampul.cjs",
+    "test": "node --test tests/security.test.cjs",
+    "test:ui": "node --test tests/browser-smoke.cjs tests/themes.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

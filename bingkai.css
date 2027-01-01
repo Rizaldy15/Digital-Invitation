@@ -1,0 +1,341 @@
+/* Bingkai Bunga: the couple's photo in a carved gold frame among dark red flowers, on ivory wallpaper.
+   Every ornament is cut from an old print, a painting or a museum photograph (docs/SUMBER-GAMBAR.md); images/bingkai/.
+   The photos behind the page come from latar.js. Starts from the shared rules of grade Istimewa in istimewa.css. */
+
+[data-tema="bingkai-bunga"] {
+    --font-names: 'Imperial Script', cursive; --font-script: var(--font-names); --font-display: var(--font-names);
+    --font-body: 'Sorts Mill Goudy', Georgia, serif; --font-quote: var(--font-body); --radius-btn: 50px; --radius-field: 10px; --name-scale: 1; --title-scale: 1; --script-scale: 1;
+    --gading: #fbf6ed; --marun: #6b1426; --marun-tua: #4c0b19; --emas: #b08a4a; --pekat: 46 8 18;
+    --bg: #fbf6ed; --tint: #fbf6ed; --surface: #fbf6ed; --tint-soft: #fbf6ed; --surface-alt: #fbf6ed; --panel: #fffdf8; --field: #fffdf8; --field-locked: #f6eedf;
+    --text: #43332b; --muted: #6d5a4c; --gold: #84622c; --cover-gold: #84622c; --accent: #6b1426; --accent-hover: #4c0b19; --on-accent: #fdf6e9;
+    --line: #b08a4a66; --frame: #0000; --frame-soft: #0000; --shadow: #4c0b1922; --nav: #fffaf1f0; --nav-active: #6b1426; --nav-active-text: #fdf6e9; --cover-bg: var(--gading);
+    --vh: 1vh; --dinding: url(images/bingkai/dinding.webp) 50% 0 / 220px; --tepi: 28px;
+    background: var(--gading); color-scheme: light;
+}
+@supports (height: 1svh) { [data-tema="bingkai-bunga"] { --vh: 1svh; } }
+[data-tema="bingkai-bunga"] body { background: none; font-size: 17px; line-height: 1.6; }
+[data-tema="bingkai-bunga"] .paper-layout { background: none; }
+[data-tema="bingkai-bunga"] #main-content { overflow: clip; }
+
+/* ---------- Foto di belakang halaman ---------- */
+
+#latar { position: fixed; inset: 0 0 auto; z-index: -1; height: 100vh; height: 100lvh; overflow: hidden; background: #fbf6ed; }
+#latar :is(picture, img) { position: absolute; inset: 0; width: 100%; height: 100%; }
+#latar picture { opacity: 0; }
+#latar .tampil { opacity: 1; }
+#latar img { object-fit: cover; object-position: 50% 0; }
+#latar [data-foto="utuh"] img { transform-origin: 45% 17%; } /* their faces */
+/* On the cover and at the end the camera stands close to them. */
+:is(body:not(.invitation-open) #latar, #latar.dekat) [data-foto="utuh"] img { scale: 1.5; }
+
+/* ---------- Sampul: foto dalam bingkai ----------
+   Every layer is as large as the screen and shares one centre, the middle of the window in the frame,
+   so that on opening the camera can move straight through it. */
+
+[data-tema="bingkai-bunga"] #cover {
+    --bh: min(calc(var(--vh) * 52), 124vw, 640px); --bw: calc(var(--bh) * .65); --by: max(46px, calc(var(--vh) * 6.4)); --px: 50vw; --lb: calc(var(--bh) * .52); --pusat: var(--px) calc(var(--by) + var(--bh) * .56);
+    justify-content: flex-start; padding: 0 20px; background: var(--dinding), var(--gading); overflow: hidden auto;
+}
+[data-tema="bingkai-bunga"] .cover-art i { position: absolute; inset: 0; background-repeat: no-repeat; transform-origin: var(--pusat); }
+[data-tema="bingkai-bunga"] .cover-art i:nth-child(1) { background: linear-gradient(#fbf6ed4d, #fbf6ed4d), url(images/bingkai/lanskap.webp) 24% 100% / auto calc(var(--vh) * 62) no-repeat; -webkit-mask: linear-gradient(#0000 38%, #000 60%); mask: linear-gradient(#0000 38%, #000 60%); }
+[data-tema="bingkai-bunga"] .cover-art i:nth-child(2) {
+    inset: calc(var(--by) + var(--bh) * .19) auto auto calc(var(--px) - var(--bw) * .37); width: calc(var(--bw) * .74); height: calc(var(--bh) * .74);
+    transform-origin: 50% calc(50%); border-radius: 42% 42% 3% 3% / 13% 13% 2% 2%; background: url(images/bingkai/foto-dekat.webp) 50% 12% / cover;
+}
+[data-tema="bingkai-bunga"] .cover-art i:nth-child(3) { background: url(images/bingkai/bingkai.webp) calc(var(--px) - var(--bw) / 2) var(--by) / var(--bw) var(--bh) no-repeat; }
+[data-tema="bingkai-bunga"] .cover-art i:nth-child(4) { transform-origin: calc(var(--px) - var(--bw) * .42) calc(var(--by) + var(--bh) * .9); background: url(images/bingkai/bunga-kiri.webp) calc(var(--px) - var(--lb) / 2 - var(--bw) * .42) calc(var(--by) + var(--bh) * .60) / var(--lb) no-repeat; }
+[data-tema="bingkai-bunga"] .cover-art i:nth-child(5) { transform-origin: calc(var(--px) + var(--bw) * .42) calc(var(--by) + var(--bh) * .9); background: url(images/bingkai/bunga-kanan.webp) calc(var(--px) - var(--lb) / 2 + var(--bw) * .43) calc(var(--by) + var(--bh) * .64) / var(--lb) no-repeat; }
+[data-tema="bingkai-bunga"] .cover-copy { display: flex; flex-direction: column; align-items: center; width: 100%; padding-top: calc(var(--by) + var(--bh) + calc(var(--vh) * 2.6)); }
+[data-tema="bingkai-bunga"] #cover .eyebrow { display: block; position: absolute; top: max(18px, calc(var(--vh) * 2.6)); left: 0; right: 0; margin: 0; color: var(--gold); font: 400 15px/1.4 var(--font-body); letter-spacing: .16em; text-transform: uppercase; }
+[data-tema="bingkai-bunga"] #cover h1 { margin: 0; color: var(--marun); font-family: var(--font-names); font-weight: 400; font-size: min(17.4vw, calc(var(--vh) * 9.4), 96px); line-height: 1.02; white-space: nowrap; }
+[data-tema="bingkai-bunga"] #cover h1 em, [data-tema="bingkai-bunga"] .opening h2 em { margin-inline: -.06em .02em; color: var(--emas); font-size: .82em; font-style: normal; }
+[data-tema="bingkai-bunga"] #cover .cover-date { margin: calc(var(--vh) * .4) 0 0; text-transform: none; color: var(--text); font-size: 17px; letter-spacing: 0; }
+[data-tema="bingkai-bunga"] .cover-guest { max-width: 100%; margin-top: calc(var(--vh) * 1.4); }
+[data-tema="bingkai-bunga"] .cover-guest p { color: var(--text); font-size: 16px; line-height: 1.4; }
+[data-tema="bingkai-bunga"] #cover .guest-name { margin: 0; color: var(--marun); font: 400 23px/1.3 var(--font-body); }
+[data-tema="bingkai-bunga"] #cover .guest-name.panjang { font-size: 20px; line-height: 1.25; }
+[data-tema="bingkai-bunga"] #cover #access-status { max-width: 25em; margin: 10px 0 0; padding: 0; background: none; color: var(--text); font-size: 16px; line-height: 1.45; }
+
+[data-tema="bingkai-bunga"] .btn {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 28px; border: 0; border-radius: 50px; box-shadow: 0 4px 12px #4c0b1938;
+    background: var(--accent); color: var(--on-accent); font: 400 18px/1.3 var(--font-body); letter-spacing: .01em; text-transform: none;
+}
+[data-tema="bingkai-bunga"] .paper-layout .btn:hover { background: var(--accent-hover); color: var(--on-accent); }
+[data-tema="bingkai-bunga"] .paper-layout .btn span { display: none; }
+[data-tema="bingkai-bunga"] #cover .btn { margin: calc(var(--vh) * 1.9) 0 0; padding: 10px 32px; }
+[data-tema="bingkai-bunga"] #cover .btn[hidden] { display: none; }
+
+/* ---------- Pembuka: foto larut ke kertas ---------- */
+
+[data-tema="bingkai-bunga"] .paper-layout :is(section, .opening, .venue-section, .closing-paper) { border: 0; text-align: center; box-shadow: none; }
+[data-tema="bingkai-bunga"] .paper-layout .opening {
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-height: calc(var(--vh) * 100); padding: 0 var(--tepi) 96px;
+    background: linear-gradient(#fbf6ed00 calc(100% - 440px), #fbf6edd9 calc(100% - 315px), #fbf6ed calc(100% - 250px));
+}
+[data-tema="bingkai-bunga"] .opening-portrait { display: none; }
+[data-tema="bingkai-bunga"] .opening:focus { outline: 0; }
+[data-tema="bingkai-bunga"] .paper-layout .opening::before, [data-tema="bingkai-bunga"] .paper-layout .opening::after {
+    content: ''; display: block; position: absolute; z-index: 1; width: min(58vw, 340px); height: auto; aspect-ratio: 900 / 850; pointer-events: none;
+    background: url(images/bingkai/bunga-kanan.webp) 0 0 / 100% no-repeat;
+}
+[data-tema="bingkai-bunga"] .paper-layout .opening::before { top: -13vw; left: -21vw; right: auto; rotate: 168deg; }
+[data-tema="bingkai-bunga"] .paper-layout .opening::after { background-image: url(images/bingkai/bunga-kiri.webp); top: -15vw; right: -22vw; bottom: auto; left: auto; rotate: 186deg; }
+[data-tema="bingkai-bunga"] .paper-layout .opening h2 { margin: 0 0 6px; color: var(--marun); font-family: var(--font-names); font-weight: 400; font-size: min(18vw, calc(var(--vh) * 11), 120px); line-height: 1.02; white-space: nowrap; }
+[data-tema="bingkai-bunga"] #event-summary { margin: 0 0 10px; color: var(--marun); font: 400 21px/1.35 var(--font-body); letter-spacing: 0; text-transform: none; }
+[data-tema="bingkai-bunga"] .opening .intro-copy { max-width: 22em; margin: 0; color: var(--text); line-height: 1.5; text-wrap: balance; }
+[data-tema="bingkai-bunga"] .text-link {
+    display: inline-block; min-height: 44px; margin: 0; padding: 12px 0 0; border: 0; background: none; color: var(--accent); font: 400 17px/1.4 var(--font-body); letter-spacing: 0; text-transform: none;
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px;
+}
+
+/* ---------- Judul dan kertas ---------- */
+
+[data-tema="bingkai-bunga"] .paper-layout section + section { margin-top: -1px; } /* no hairline of the photo in between */
+[data-tema="bingkai-bunga"] .paper-layout section { padding: 74px var(--tepi); background: var(--dinding), var(--gading); }
+[data-tema="bingkai-bunga"] .paper-layout :is(section, .venue-section) h2 { margin: 0 0 10px; color: var(--marun); font: 400 clamp(46px, 13vw, 64px)/1.02 var(--font-names); letter-spacing: 0; text-wrap: balance; }
+[data-tema="bingkai-bunga"] .paper-layout section > p { max-width: 30em; margin-inline: auto; line-height: 1.6; text-wrap: pretty; }
+[data-tema="bingkai-bunga"] .paper-layout h3 { font-weight: 400; letter-spacing: 0; }
+
+[data-tema="bingkai-bunga"] .paper-layout section.quote-section { position: relative; padding: 26px var(--tepi) 232px; border: 0; background: url(images/bingkai/renda.webp) 50% calc(100% + 1px) / 200px repeat-x, var(--dinding), var(--gading); }
+[data-tema="bingkai-bunga"] .quote-section h2 { display: none; }
+[data-tema="bingkai-bunga"] .paper-layout .quote-section::before { content: ''; display: block; width: 168px; height: 122px; margin: 0 auto 18px; background: url(images/bingkai/mahkota.webp) 50% / contain no-repeat; }
+[data-tema="bingkai-bunga"] .paper-layout .quote-section p i { color: var(--text); font: italic 400 22px/1.5 var(--font-quote); letter-spacing: 0; }
+[data-tema="bingkai-bunga"] .paper-layout .quote-section p { max-width: 19.6em; margin-block: 0 12px; }
+[data-tema="bingkai-bunga"] .quote-section p b { color: var(--gold); font-size: 17px; font-weight: 400; letter-spacing: 0; }
+
+/* ---------- Kedua mempelai, masing-masing dalam bingkai ---------- */
+
+[data-tema="bingkai-bunga"] .paper-layout #mempelai { padding: 60px 0 84px; background: linear-gradient(#fbf6ed calc(100% - 760px), #fbf6ed00 calc(100% - 460px)), url(images/bingkai/lanskap.webp) 40% 100% / auto 720px no-repeat, var(--gading); }
+[data-tema="bingkai-bunga"] .paper-layout .couple-wrapper { display: grid; grid-template-columns: 1fr; gap: 58px; width: 100%; max-width: none; margin: 30px 0 0; justify-items: center; }
+[data-tema="bingkai-bunga"] .paper-layout .person { --w: min(66vw, 280px); display: grid; justify-items: center; width: 100%; max-width: none; margin: 0; padding: 0; border: 0; background: none; text-align: center; }
+[data-tema="bingkai-bunga"] .person::before { content: ''; grid-area: 1 / 1; z-index: 1; width: var(--w); height: calc(var(--w) / .65); background: url(images/bingkai/bingkai.webp) 0 0 / 100% 100%; }
+[data-tema="bingkai-bunga"] .paper-layout .portrait-photo {
+    grid-area: 1 / 1; align-self: start; width: calc(var(--w) * .74); max-width: none; height: calc(var(--w) * 1.135); margin: calc(var(--w) * .295) 0 0; padding: 0; border: 0; box-shadow: none; outline: 0; filter: none; rotate: none;
+    border-radius: 42% 42% 3% 3% / 13% 13% 2% 2%; object-fit: cover; object-position: 50% 20%; background: #cdbfa6;
+}
+[data-tema="bingkai-bunga"] .person::after { content: ''; grid-area: 1 / 1; z-index: 2; align-self: end; width: calc(var(--w) * .84); aspect-ratio: 900 / 858; margin: 0 calc(var(--w) * .66) calc(var(--w) * -.20) 0; background: url(images/bingkai/bunga-kiri.webp) 0 0 / 100% no-repeat; }
+[data-tema="bingkai-bunga"] .person:nth-child(2)::after { aspect-ratio: 900 / 830; margin: 0 0 calc(var(--w) * -.18) calc(var(--w) * .66); background-image: url(images/bingkai/bunga-kanan.webp); }
+[data-tema="bingkai-bunga"] .paper-layout .person h3 { position: relative; z-index: 3; max-width: 8.4em; margin: calc(var(--w) * .22) 0 6px; color: var(--marun); font: 400 clamp(36px, 10vw, 44px)/1.05 var(--font-names); text-wrap: balance; }
+[data-tema="bingkai-bunga"] .paper-layout .person p { margin: 0; color: var(--text); font-size: 17px; line-height: 1.5; }
+
+/* ---------- Hari H: jendela foto, hitung mundur, dua gerbang acara ---------- */
+
+[data-tema="bingkai-bunga"] .paper-layout #acara { position: relative; padding: calc(var(--vh) * 72) var(--tepi) 40px; background: linear-gradient(#fbf6ed00 calc(var(--vh) * 44), #fbf6ed calc(var(--vh) * 66)); }
+[data-tema="bingkai-bunga"] .paper-layout #acara::before { content: ''; display: block; position: absolute; inset: -1px 0 auto; height: 112px; margin: 0; background: url(images/bingkai/renda.webp) 50% 100% / 122px repeat-x; transform: scaleY(-1); filter: drop-shadow(0 -4px 5px #2a120b52); }
+[data-tema="bingkai-bunga"] .paper-layout #acara::after { display: none; }
+[data-tema="bingkai-bunga"] .countdown-wrapper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; max-width: 420px; margin: 12px auto 26px; padding: 0; border: 0; }
+[data-tema="bingkai-bunga"] .countdown-wrapper .time-box { width: auto; min-width: 0; margin: 0; padding: 12px 0 10px; border: 1px solid var(--emas); border-radius: 12px; outline: 1px solid #b08a4a66; outline-offset: -5px; background: #fffdf8; color: var(--muted); font-size: 16px; line-height: 1.3; letter-spacing: 0; text-transform: none; }
+[data-tema="bingkai-bunga"] .countdown-wrapper .time-box span { display: block; min-width: 0; color: var(--marun); font: 400 34px/1.1 var(--font-body); font-variant-numeric: lining-nums tabular-nums; }
+[data-tema="bingkai-bunga"] .paper-layout #acara .event-intro { max-width: 27em; margin: 0 auto 84px; padding: 0; color: var(--text); font-size: 17px; line-height: 1.6; }
+[data-tema="bingkai-bunga"] .paper-layout .event-grid { display: grid; grid-template-columns: 1fr; gap: 96px; max-width: none; justify-items: center; }
+[data-tema="bingkai-bunga"] .paper-layout .event-card {
+    position: relative; display: block; isolation: isolate; overflow: visible; width: min(100%, 330px); max-width: none; margin: 0; padding: 96px 34px 110px; text-align: center;
+    border: 1.5px solid var(--emas); border-radius: 170px 170px 16px 16px; outline: 1px solid #b08a4a66; outline-offset: -9px; box-shadow: 0 14px 34px #4c0b1917;
+    background: linear-gradient(#fffdf8 calc(100% - 330px), #fffdf866 calc(100% - 150px)), url(images/bingkai/lanskap.webp) 20% 100% / 128% auto no-repeat, #fffdf8;
+}
+[data-tema="bingkai-bunga"] .paper-layout .event-card::before { content: ''; display: block; position: absolute; top: -72px; left: 50%; width: 190px; height: 137px; translate: -50% 0; border: 0; opacity: 1; background: url(images/bingkai/mahkota.webp) 50% / contain no-repeat; }
+[data-tema="bingkai-bunga"] .paper-layout .event-card::after { content: ''; display: block; position: absolute; inset: auto auto -26px -30px; width: 88px; height: 264px; z-index: -1; border: 0; opacity: 1; background: url(images/bingkai/sulur.webp) 0 100% / 100% auto no-repeat; -webkit-mask: linear-gradient(#000 88%, #0000); mask: linear-gradient(#000 88%, #0000); pointer-events: none; }
+[data-tema="bingkai-bunga"] .paper-layout .event-resepsi::after { inset: auto -30px -26px auto; transform: scaleX(-1); }
+[data-tema="bingkai-bunga"] .paper-layout .event-card h3 { margin: 0 0 12px; color: var(--marun); font: 400 52px/1 var(--font-names); }
+[data-tema="bingkai-bunga"] .paper-layout .event-card .event-date { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0 12px; margin: 0 -8px 10px; color: var(--text); font: 400 16px/1.3 var(--font-body); letter-spacing: 0; text-transform: none; }
+[data-tema="bingkai-bunga"] .event-date > span { padding: 7px 0; border-block: 1px solid var(--line); font: inherit; letter-spacing: 0; text-transform: none; }
+[data-tema="bingkai-bunga"] .event-date > span :is(span, b) { display: inline; font: inherit; }
+[data-tema="bingkai-bunga"] .paper-layout .event-date strong { margin: 0; color: var(--marun); font: 400 48px/1 var(--font-body); font-variant-numeric: lining-nums; }
+[data-tema="bingkai-bunga"] .paper-layout .event-card .event-time { margin: 0 0 6px; color: var(--marun); font: 400 20px/1.5 var(--font-body); letter-spacing: 0; font-variant-numeric: lining-nums; }
+[data-tema="bingkai-bunga"] .event-time span { font: inherit; color: inherit; }
+[data-tema="bingkai-bunga"] .event-card .event-caption { margin: 0 0 16px; color: var(--muted); font-size: 17px; line-height: 1.5; }
+[data-tema="bingkai-bunga"] .paper-layout .event-card .btn { width: auto; padding-inline: 26px; position: relative; z-index: 1; }
+[data-tema="bingkai-bunga"] .paper-layout .event-card .event-location { display: none; }
+
+[data-tema="bingkai-bunga"] .paper-layout .venue-section { display: block; padding: 60px var(--tepi) 120px; background: linear-gradient(#fbf6ed00 70%, #fbf6ed00), var(--gading); }
+[data-tema="bingkai-bunga"] .venue-copy { max-width: 460px; margin: 0 auto; }
+[data-tema="bingkai-bunga"] .paper-layout .venue-name { margin: 6px 0 0; color: var(--marun); font: 400 24px/1.35 var(--font-body); }
+[data-tema="bingkai-bunga"] #venue-address { margin: 0 0 18px; color: var(--text); font-size: 17px; }
+[data-tema="bingkai-bunga"] .paper-layout #venue-link { background: var(--accent); color: var(--on-accent); }
+[data-tema="bingkai-bunga"] #venue-link::after { display: none; }
+[data-tema="bingkai-bunga"] .paper-layout .venue-section .map-container { margin-top: 30px; border: 1.5px solid var(--emas); border-radius: 16px; box-shadow: none; }
+
+/* ---------- Galeri: dinding merah marun dengan bingkai emas ---------- */
+
+[data-tema="bingkai-bunga"] .paper-layout #galeri { position: relative; overflow: visible; padding: 96px 22px 104px; background: url(images/bingkai/dinding-marun.webp) 50% 0 / 220px, var(--marun-tua); }
+[data-tema="bingkai-bunga"] .paper-layout #galeri::before { content: ''; display: block; position: absolute; inset: -78px 0 auto; z-index: 1; height: 155px; margin: 0; background: url(images/bingkai/rumpun.webp) 50% 100% / 440px repeat-x; -webkit-mask: linear-gradient(#000 74%, #0000 98%); mask: linear-gradient(#000 74%, #0000 98%); pointer-events: none; }
+[data-tema="bingkai-bunga"] .paper-layout #galeri h2 { color: #f3dfb4; }
+[data-tema="bingkai-bunga"] .paper-layout .gallery-grid { --w: min(82vw, 380px); display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; max-width: 420px; margin: 18px auto 0; justify-items: center; align-items: start; }
+[data-tema="bingkai-bunga"] .gallery-grid::before { content: ''; grid-area: 1 / 1 / 2 / 3; z-index: 1; width: var(--w); height: calc(var(--w) / .65); background: url(images/bingkai/bingkai.webp) 0 0 / 100% 100%; pointer-events: none; }
+[data-tema="bingkai-bunga"] .paper-layout .gallery-grid img { width: 100%; height: auto; aspect-ratio: 4 / 5; margin: 0; padding: 0; border: 7px solid; border-image: linear-gradient(135deg, #8a6226, #ecd08c 22%, #a87b36 48%, #f0d898 72%, #7d571f) 1; border-radius: 0; box-shadow: 0 8px 16px #16030880; background: none; rotate: none; object-fit: cover; object-position: 50% 30%; }
+[data-tema="bingkai-bunga"] .paper-layout .gallery-grid img[src$="galeri-kucing.webp"] { grid-area: 1 / 1 / 2 / 3; width: calc(var(--w) * .74); height: calc(var(--w) * 1.135); margin: calc(var(--w) * .295) 0 0; border: 0; border-radius: 42% 42% 3% 3% / 13% 13% 2% 2%; box-shadow: none; aspect-ratio: auto; object-position: 40% 10%; }
+[data-tema="bingkai-bunga"] .gallery-grid img[src$="galeri-selfie.webp"] { grid-area: 2 / 1; }
+[data-tema="bingkai-bunga"] .gallery-grid img[src$="galeri-nadia.webp"] { grid-area: 2 / 2; }
+[data-tema="bingkai-bunga"] .paper-layout .gallery-grid img[src$="galeri-malam.webp"] { grid-area: 3 / 1 / 4 / 3; aspect-ratio: 3 / 2; object-position: 50% 42%; }
+
+/* ---------- QR, RSVP, tanda kasih ---------- */
+
+[data-tema="bingkai-bunga"] .paper-layout #tiket { padding: 0 22px 110px; background: url(images/bingkai/dinding-marun.webp) 50% 0 / 220px, var(--marun-tua); color: #f1e3cc; }
+[data-tema="bingkai-bunga"] .paper-layout #tiket h2 { color: #f3dfb4; }
+[data-tema="bingkai-bunga"] .paper-layout #tiket > p { color: #f1e3cc; }
+[data-tema="bingkai-bunga"] .paper-layout #ticket-card { position: relative; max-width: 330px; margin: 20px auto 0; padding: 34px 28px 30px; border: 1.5px solid var(--emas); border-radius: 18px; outline: 1px solid #b08a4a66; outline-offset: -8px; background: #fffdf8; color: var(--text); box-shadow: 0 14px 30px #16030880; text-align: center; }
+[data-tema="bingkai-bunga"] #ticket-card h3 { margin: 0 0 4px; color: var(--marun); font: 400 24px/1.3 var(--font-body); overflow-wrap: anywhere; }
+[data-tema="bingkai-bunga"] #ticket-qr { width: 220px; margin: 0 auto 8px; padding: 0; background: none; }
+[data-tema="bingkai-bunga"] #ticket-qr img { display: block; width: 100%; margin: 0; padding: 0; mix-blend-mode: multiply; }
+[data-tema="bingkai-bunga"] #ticket-card .btn { margin: 0 0 14px; }
+[data-tema="bingkai-bunga"] #ticket-card p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.5; }
+
+[data-tema="bingkai-bunga"] .paper-layout #rsvp { position: relative; padding: 120px 20px 70px; background: var(--dinding), var(--gading); }
+[data-tema="bingkai-bunga"] .paper-layout #rsvp::before { content: ''; display: block; position: absolute; inset: -1px 0 auto; height: 112px; margin: 0; background: url(images/bingkai/renda.webp) 50% 100% / 121px repeat-x; transform: scaleY(-1); }
+[data-tema="bingkai-bunga"] .paper-layout #rsvp-form { max-width: 480px; margin: 22px auto 0; padding: 30px 24px 32px; border: 1.5px solid var(--emas); border-radius: 18px; outline: 1px solid #b08a4a66; outline-offset: -8px; background: #fffdf8; box-shadow: 0 14px 34px #4c0b1917; text-align: left; }
+[data-tema="bingkai-bunga"] form label { margin-bottom: 5px; color: var(--text); font: 400 17px/1.45 var(--font-body); letter-spacing: 0; text-transform: none; }
+[data-tema="bingkai-bunga"] form :is(input:not([type="checkbox"]), select, textarea) { padding: 11px 14px; border: 1px solid #b08a4a99; border-radius: 10px; background-color: #fbf6ed; color: var(--text); font: 400 18px/1.45 var(--font-body); }
+[data-tema="bingkai-bunga"] ::placeholder { color: var(--muted); opacity: 1; }
+[data-tema="bingkai-bunga"] form select { appearance: none; padding-right: 38px; background: #fbf6ed url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10' fill='none' stroke='%236b1426' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='m1.500 2 6.500 6 6.500-6'/%3E%3C/svg%3E") calc(100% - 14px) 50% / 14px no-repeat; }
+[data-tema="bingkai-bunga"] form :disabled:not(.btn) { opacity: .6; }
+[data-tema="bingkai-bunga"] form .btn { width: 100%; margin: 12px 0 0; }
+[data-tema="bingkai-bunga"] .guest-wishes { max-width: 480px; margin: 54px auto 0; padding: 0; border: 0; background: none; text-align: center; }
+[data-tema="bingkai-bunga"] .paper-layout .guest-wishes h3 { margin: 0 0 12px; color: var(--marun); font: 400 44px/1.05 var(--font-names); }
+[data-tema="bingkai-bunga"] .guest-wishes .btn { margin: 18px 0 0; }
+[data-tema="bingkai-bunga"] #wishes article { margin: 0 0 10px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: #fffdf8; text-align: left; }
+[data-tema="bingkai-bunga"] #wishes article > * { margin: 0; font-size: 17px; letter-spacing: 0; }
+[data-tema="bingkai-bunga"] #wishes article :is(b, strong, h4) { color: var(--marun); font-weight: 400; }
+
+[data-tema="bingkai-bunga"] .paper-layout .gift-section { padding: 34px 20px 96px; background: var(--dinding), var(--gading); }
+[data-tema="bingkai-bunga"] .paper-layout .gift-section::before { content: ''; display: block; width: 150px; height: 108px; margin: 0 auto 12px; background: url(images/bingkai/mahkota.webp) 50% / contain no-repeat; }
+[data-tema="bingkai-bunga"] .gift-details { max-width: 480px; margin: 22px auto 0; border: 0; border-radius: 18px; background: none; text-align: center; }
+[data-tema="bingkai-bunga"] .gift-details summary { list-style: none; }
+[data-tema="bingkai-bunga"] .gift-details summary::-webkit-details-marker { display: none; }
+[data-tema="bingkai-bunga"] .paper-layout .gift-details summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 10px 24px; border: 0; border-radius: 50px; background: var(--marun); color: var(--on-accent); font: 400 18px/1.4 var(--font-body); letter-spacing: 0; }
+[data-tema="bingkai-bunga"] .gift-details[open] summary span { rotate: 45deg; }
+[data-tema="bingkai-bunga"] .paper-layout .bank-box { margin: 12px 0 0; padding: 24px 20px; border: 1.5px solid var(--emas); border-radius: 18px; outline: 1px solid #b08a4a66; outline-offset: -8px; background: #fffdf8; box-shadow: none; text-align: center; }
+[data-tema="bingkai-bunga"] .bank-box h3 { margin: 0; color: var(--text); font: 400 19px/1.4 var(--font-body); }
+[data-tema="bingkai-bunga"] .bank-box .account-number { margin: 2px 0; color: var(--marun); font: 400 28px/1.3 var(--font-body); letter-spacing: .02em; font-variant-numeric: lining-nums; }
+[data-tema="bingkai-bunga"] .bank-box .btn { margin: 14px 0 0; }
+
+/* ---------- Penutup: foto memenuhi layar dan kamera mendekat ---------- */
+
+[data-tema="bingkai-bunga"] .paper-layout .closing-paper {
+    --text: #fdf4e6; display: flex; flex-direction: column; justify-content: flex-end; min-height: calc(var(--vh) * 118); padding: 0 var(--tepi) 196px;
+    background: linear-gradient(#fbf6ed, #fbf6edb0 11%, #fbf6ed00 25%, rgb(var(--pekat) / 0) calc(100% - 510px), rgb(var(--pekat) / .72) calc(100% - 350px), rgb(var(--pekat) / .92) calc(100% - 190px));
+}
+[data-tema="bingkai-bunga"] .closing-copy { position: relative; z-index: 1; max-width: none; margin: 0; }
+[data-tema="bingkai-bunga"] .paper-layout .closing-paper h2 { margin: 0; color: #fdf4e6; font-family: var(--font-names); font-weight: 400; font-size: min(16.4vw, 120px); line-height: 1.05; white-space: nowrap; text-shadow: 0 1px 16px rgb(var(--pekat) / .6); }
+[data-tema="bingkai-bunga"] .paper-layout .closing-paper p { max-width: 17em; margin: 0 auto 6px; color: #fdf4e6; font: 400 21px/1.45 var(--font-body); text-shadow: 0 0 12px rgb(var(--pekat) / .7); text-wrap: balance; }
+[data-tema="bingkai-bunga"] .paper-layout .closing-paper p.eyebrow { display: none; }
+[data-tema="bingkai-bunga"] .paper-layout .closing-paper::after { content: ''; display: block; position: absolute; inset: auto -20vw -20px; z-index: 0; width: auto; height: auto; aspect-ratio: 1500 / 527; max-height: 300px; transform: none; background: url(images/bingkai/rumpun.webp) 50% 100% / 100% auto repeat-x; }
+[data-tema="bingkai-bunga"] .bottom-nav { border-color: #b08a4a66; }
+[data-tema="bingkai-bunga"] .bottom-nav a:not([aria-current="location"]) { color: var(--marun); }
+[data-tema="bingkai-bunga"] #music-btn { background: var(--nav); color: var(--marun); border-color: #b08a4a66; }
+
+/* ---------- Gerak ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+    #latar picture { transition: opacity 1.4s ease-in-out; animation: mendekat 26s ease-in-out infinite alternate paused; }
+    #latar .tampil { animation-play-state: running; }
+    @keyframes mendekat { from { scale: 1; } to { scale: 1.07; } }
+    #latar img { transition: scale 2.8s cubic-bezier(.4, 0, .1, 1); }
+    .invitation-opening #latar img { transition-delay: .7s; }
+
+    /* Sampul: the frame comes forward, the flowers unfold along its foot and then sway a little. */
+    @keyframes muncul { from { opacity: 0; } }
+    @keyframes maju { from { opacity: 0; scale: .94; } }
+    @keyframes mekar { from { opacity: 0; scale: .55; rotate: var(--dari, -14deg); } }
+    [data-tema="bingkai-bunga"] .cover-art i:nth-child(1) { animation: muncul 1.8s ease-out backwards; }
+    [data-tema="bingkai-bunga"] .cover-art i:nth-child(n + 2) { animation: maju 1.4s .1s cubic-bezier(.2, .7, .2, 1) backwards; }
+    [data-tema="bingkai-bunga"] .cover-art i:nth-child(4) { --ayun-a: -1.1deg; --ayun-b: 1.3deg; animation: mekar 1.5s .7s cubic-bezier(.2, .8, .2, 1) backwards, ayun 6.5s ease-in-out infinite alternate; }
+    [data-tema="bingkai-bunga"] .cover-art i:nth-child(5) { --dari: 14deg; --ayun-a: 1.2deg; --ayun-b: -1.1deg; animation: mekar 1.5s .85s cubic-bezier(.2, .8, .2, 1) backwards, ayun 7.5s ease-in-out infinite alternate; }
+    @keyframes naik { from { opacity: 0; translate: 0 16px; } }
+    [data-tema="bingkai-bunga"] .cover-copy > * { animation: naik 1.1s calc(1s + var(--n, 0) * .15s) cubic-bezier(.2, .7, .2, 1) backwards; }
+    [data-tema="bingkai-bunga"] .cover-copy > .cover-date { --n: 1; }
+    [data-tema="bingkai-bunga"] .cover-copy > .cover-guest { --n: 2; }
+    [data-tema="bingkai-bunga"] .cover-copy > :is(.btn, .cover-status) { --n: 3; }
+
+    /* Opening: the camera walks through the frame, and the photo inside becomes the photo behind the page. */
+    [data-buka="lewat"] { --lama-buka: 2.7s; --jeda-isi: 1.9s; }
+    [data-buka="lewat"] .invitation-opening #cover { animation: teks-pergi .9s 1.45s ease-in-out both; }
+    @keyframes lewat { to { scale: var(--besar, 3.6); } }
+    @keyframes minggir { 75% { opacity: 1; } to { scale: 3.2; translate: var(--ke); opacity: 0; } }
+    [data-tema="bingkai-bunga"] .invitation-opening .cover-art i:nth-child(n) { animation: lewat 2.3s cubic-bezier(.6, 0, .5, 1) both; }
+    [data-tema="bingkai-bunga"] .invitation-opening .cover-art i:nth-child(1) { --besar: 1.5; }
+    [data-tema="bingkai-bunga"] .invitation-opening .cover-art i:nth-child(4) { --ke: -110vw 46vh; animation: minggir 1.9s cubic-bezier(.6, 0, .6, 1) both; }
+    [data-tema="bingkai-bunga"] .invitation-opening .cover-art i:nth-child(5) { --ke: 110vw 46vh; animation: minggir 1.9s cubic-bezier(.6, 0, .6, 1) both; }
+
+    /* Flowers in the corners of the first page. */
+    @keyframes turun { from { opacity: 0; translate: 0 -46%; } }
+    [data-tema="bingkai-bunga"] .paper-layout .opening::before, [data-tema="bingkai-bunga"] .paper-layout .opening::after { animation: turun 1.6s cubic-bezier(.2, .7, .2, 1) backwards; }
+    [data-tema="bingkai-bunga"] .invitation-opening .opening::before, [data-tema="bingkai-bunga"] .invitation-opening .opening::after { animation-delay: 1.7s; }
+
+    /* Chapters: the photo appears in its frame first, then the flowers open beside it. */
+    [data-tema="bingkai-bunga"] .reveal .portrait-photo, [data-tema="bingkai-bunga"] .reveal .gallery-grid img { clip-path: none; transition: opacity 1.2s .2s, scale 1.6s .2s cubic-bezier(.2, .7, .2, 1); opacity: 0; scale: 1.08; }
+    [data-tema="bingkai-bunga"] .reveal.active .portrait-photo, [data-tema="bingkai-bunga"] .reveal.active .gallery-grid img { clip-path: none; opacity: 1; scale: 1; }
+    [data-tema="bingkai-bunga"] .person::after { transform-origin: 72% 40%; transition: opacity 1s .7s, scale 1.4s .7s cubic-bezier(.2, .8, .2, 1), rotate 1.4s .7s cubic-bezier(.2, .8, .2, 1); }
+    [data-tema="bingkai-bunga"] .person:nth-child(2)::after { transform-origin: 28% 40%; }
+    [data-tema="bingkai-bunga"] .reveal:not(.active) .person::after { opacity: 0; scale: .55; rotate: -14deg; }
+    [data-tema="bingkai-bunga"] .reveal:not(.active) .person:nth-child(2)::after { rotate: 14deg; }
+
+    /* Browsers that can tie a movement to scrolling let the lace slide down and the last flowers grow in. */
+    @supports (animation-timeline: view()) {
+        @keyframes tumbuh { from { translate: 0 70%; } to { translate: 0 0; } }
+        [data-tema="bingkai-bunga"] .paper-layout .closing-paper::after { animation: tumbuh linear both; animation-timeline: view(); animation-range: entry 20% entry 96%; }
+        [data-tema="bingkai-bunga"] .paper-layout #galeri::before { animation: tumbuh linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    }
+}
+
+/* ---------- HP kecil dan pendek ---------- */
+
+@media (max-width: 389px) { [data-tema="bingkai-bunga"] .paper-layout .event-card { padding-inline: 24px; } }
+@media (max-width: 359px) {
+    [data-tema="bingkai-bunga"] { --tepi: 20px; }
+    [data-tema="bingkai-bunga"] .paper-layout :is(section, .venue-section) h2 { font-size: 41px; }
+    [data-tema="bingkai-bunga"] .paper-layout .event-card { padding-inline: 18px; }
+    [data-tema="bingkai-bunga"] .paper-layout #rsvp-form { padding-inline: 18px; }
+}
+@media (max-height: 700px) and (max-width: 899px) {
+    [data-tema="bingkai-bunga"] #cover { --bh: min(calc(var(--vh) * 48), 124vw); --by: 38px; }
+    [data-tema="bingkai-bunga"] #cover .eyebrow { top: 12px; font-size: 14px; }
+    [data-tema="bingkai-bunga"] .cover-copy { padding-top: calc(var(--by) + var(--bh) + calc(var(--vh) * 1.6)); }
+    [data-tema="bingkai-bunga"] .cover-guest { margin-top: calc(var(--vh) * .8); }
+    [data-tema="bingkai-bunga"] #cover .btn { margin-top: calc(var(--vh) * 1.4); }
+    [data-tema="bingkai-bunga"] .paper-layout .closing-paper { padding-bottom: 158px; background: linear-gradient(#fbf6ed, #fbf6edb0 11%, #fbf6ed00 25%, rgb(var(--pekat) / 0) calc(100% - 420px), rgb(var(--pekat) / .72) calc(100% - 290px), rgb(var(--pekat) / .92) calc(100% - 160px)); }
+    [data-tema="bingkai-bunga"] .paper-layout .closing-paper p { font-size: 18px; }
+    [data-tema="bingkai-bunga"] .paper-layout .closing-paper::after { max-height: 150px; }
+}
+
+/* ---------- Tablet dan laptop ---------- */
+
+@media (min-width: 600px) {
+    [data-tema="bingkai-bunga"] .paper-layout .couple-wrapper { grid-template-columns: 1fr 1fr; gap: 20px; max-width: 900px; margin-inline: auto; }
+    [data-tema="bingkai-bunga"] .paper-layout #mempelai { background: linear-gradient(#fbf6ed calc(100% - 620px), #fbf6ed00 calc(100% - 360px)), url(images/bingkai/lanskap-lebar.webp) 50% 100% / max(100%, 1500px) auto no-repeat, var(--gading); }
+    [data-tema="bingkai-bunga"] .paper-layout .person { --w: min(32vw, 300px); align-content: start; }
+    [data-tema="bingkai-bunga"] .paper-layout .quote-section p { max-width: 26em; }
+    [data-tema="bingkai-bunga"] .paper-layout section.quote-section { background-size: 240px, 220px, auto; padding-bottom: 270px; }
+    [data-tema="bingkai-bunga"] .countdown-wrapper { max-width: 480px; gap: 12px; }
+    [data-tema="bingkai-bunga"] .paper-layout .closing-paper::after { inset-inline: 0; background-size: auto 100%; background-position: 50% 100%; height: 220px; aspect-ratio: auto; }
+}
+@media (min-width: 760px) {
+    [data-tema="bingkai-bunga"] .paper-layout .event-grid { grid-template-columns: 1fr 1fr; gap: 40px; max-width: 760px; margin-inline: auto; justify-items: center; }
+    [data-tema="bingkai-bunga"] .paper-layout .gallery-grid { --w: 340px; grid-template-columns: 370px 1fr 1fr; grid-template-rows: 1fr auto auto 1fr; gap: 18px; max-width: 920px; }
+    [data-tema="bingkai-bunga"] .paper-layout .gallery-grid::before, [data-tema="bingkai-bunga"] .paper-layout .gallery-grid img[src$="galeri-kucing.webp"] { grid-area: 1 / 1 / 5 / 2; }
+    [data-tema="bingkai-bunga"] .paper-layout .gallery-grid img[src$="galeri-selfie.webp"] { grid-area: 2 / 2; }
+    [data-tema="bingkai-bunga"] .paper-layout .gallery-grid img[src$="galeri-nadia.webp"] { grid-area: 2 / 3; }
+    [data-tema="bingkai-bunga"] .paper-layout .gallery-grid img[src$="galeri-malam.webp"] { grid-area: 3 / 2 / 4 / 4; }
+}
+@media (min-width: 560px) and (min-aspect-ratio: 1/1) {
+    [data-tema="bingkai-bunga"] { --tepi: max(6vw, calc(50% - 680px)); }
+    :is(body:not(.invitation-open) #latar, #latar.dekat) [data-foto="utuh"] img { scale: 1.2; }
+    #latar [data-foto="utuh"] img { transform-origin: 72% 40%; }
+    [data-tema="bingkai-bunga"] #cover { --bh: min(84vh, 60vw); --by: 7vh; --px: 30vw; }
+    [data-tema="bingkai-bunga"] .cover-art i:nth-child(1) { transform: scaleX(-1); transform-origin: 50% 50%; background: linear-gradient(#fbf6ed66, #fbf6ed66), url(images/bingkai/lanskap-lebar.webp) 0 100% / 116% auto no-repeat; }
+    [data-tema="bingkai-bunga"] #cover .eyebrow { position: static; margin: 0 0 10px; }
+    [data-tema="bingkai-bunga"] .cover-copy { justify-content: center; width: 44vw; min-height: 100vh; margin-left: 50vw; padding: 0; }
+    [data-tema="bingkai-bunga"] #cover h1 { font-size: min(8.4vw, 17vh, 136px); }
+    [data-tema="bingkai-bunga"] #cover .cover-date { font-size: 20px; }
+    [data-tema="bingkai-bunga"] .cover-guest { margin-top: 3vh; }
+    [data-tema="bingkai-bunga"] #cover .btn { margin-top: 3.4vh; }
+    [data-tema="bingkai-bunga"] .paper-layout .opening { align-items: flex-start; justify-content: center; min-height: 100vh; padding: 40px 54vw 40px var(--tepi); text-align: center; background: linear-gradient(90deg, #fbf6ed 27%, #fbf6edd9 38%, #fbf6ed00 60%); }
+    [data-tema="bingkai-bunga"] .paper-layout .opening > * { width: min(38vw, 540px); max-width: none; margin-inline: 0; }
+    [data-tema="bingkai-bunga"] .paper-layout .opening h2 { font-size: min(7.2vw, 17vh, 120px); }
+    [data-tema="bingkai-bunga"] .paper-layout .opening::before, [data-tema="bingkai-bunga"] .paper-layout .opening::after { width: min(24vw, 330px); }
+    [data-tema="bingkai-bunga"] .paper-layout .opening::before { top: -6vw; left: -8vw; }
+    [data-tema="bingkai-bunga"] .paper-layout .opening::after { top: -7vw; right: -9vw; }
+    [data-tema="bingkai-bunga"] .paper-layout #acara { padding-top: 84vh; background: linear-gradient(#fbf6ed00 48vh, #fbf6ed 78vh); }
+    [data-tema="bingkai-bunga"] .paper-layout .closing-paper { min-height: 118vh; padding: 0 0 max(236px, 36vh) var(--tepi); background: linear-gradient(#fbf6ed, #fbf6edb0 9%, #fbf6ed00 20%), linear-gradient(90deg, rgb(var(--pekat) / .86), rgb(var(--pekat) / .7) 34%, rgb(var(--pekat) / 0) 62%), linear-gradient(rgb(var(--pekat) / 0) 70%, rgb(var(--pekat) / .85)); }
+    [data-tema="bingkai-bunga"] .closing-copy { width: min(42vw, 620px); }
+    [data-tema="bingkai-bunga"] .paper-layout .closing-paper h2 { font-size: min(7.6vw, 18vh, 128px); }
+}
