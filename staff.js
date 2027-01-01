@@ -64,7 +64,8 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         run('Mengaktifkan browser…', async () => {
             // Check that a session fits in storage before consuming a one-time activation code.
-            localStorage.setItem(key, '-'.repeat(43)); localStorage.removeItem(key);
+            // Under its own key, because another tab may have saved a session since this page opened.
+            localStorage.setItem(key + '-cek', '-'.repeat(43)); localStorage.removeItem(key + '-cek');
             const s = await InvitationAPI.call('activate', { code: $('code').value.trim() });
             // The code is used up now. Even if saving fails, this tab goes on with the session.
             session = s.session; $('code').value = ''; $('activate').hidden = true;

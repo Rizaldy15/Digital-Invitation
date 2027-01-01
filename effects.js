@@ -49,7 +49,7 @@
         return dot;
     }
     const glow = (x, y, size, strength) => {
-        pen.globalAlpha = Math.max(0, strength);
+        pen.globalAlpha = Math.min(1, Math.max(0, strength));
         pen.drawImage(picture, x - size, y - size, size * 2, size * 2);
     };
 

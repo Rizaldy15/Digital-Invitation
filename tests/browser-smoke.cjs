@@ -288,6 +288,19 @@ visit('staff activate a phone, record an arrival, and can take it back', async v
     assert.equal(await page.evaluate(() => localStorage.length), 0);
 });
 
+visit('a wrong activation code keeps the session another tab saved', async ({ page, google, site }) => {
+    await page.goto(site + 'staff.html');
+    await page.locator('#activate').waitFor();
+    const key = 'nadia-aldy-staff-session-v1';
+    const saved = 's'.repeat(43);
+    await page.evaluate(entry => localStorage.setItem(...entry), [key, saved]);
+    google.createStaff();
+    await page.locator('#code').fill('x'.repeat(43));
+    await page.getByRole('button', { name: 'Aktifkan browser ini' }).click();
+    await waitForText(page, '#status', 'Kode aktivasi tidak valid');
+    assert.deepEqual(await page.evaluate(() => Object.entries(localStorage)), [[key, saved]]);
+});
+
 visit('a phone with full storage does not waste the activation code', async ({ page, google, site, calls }) => {
     await page.addInitScript(() => {
         const { setItem } = Storage.prototype;

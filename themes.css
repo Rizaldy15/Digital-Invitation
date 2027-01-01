@@ -324,7 +324,7 @@
 
 [data-tema="sekar-jagad"] {
     --bg: #fdf4dd; --tint: #f3e2ba; --tint-soft: #f8ebcc; --surface: #fefbf1; --surface-alt: #faf1db; --panel: #fefbf1f0; --field: #fefbf1; --field-locked: #f6e7c3; --text: #45210f; --muted: #715440; --gold: #1f5a58; --cover-gold: #1f5a58; --accent: #7c1f2e;
-    --accent-hover: #5e1823; --on-accent: #ffffff; --line: #44424742; --frame: #1f5a5880; --frame-soft: #1f5a5840; --shadow: #56201816; --nav: #fefbf1f2; --nav-active: #edd8b3; --nav-active-text: #7c1f2e;
+    --accent-hover: #5e1823; --on-accent: #ffffff; --line: #44424742; --frame-soft: #1f5a5840; --shadow: #56201816; --nav: #fefbf1f2; --nav-active: #edd8b3; --nav-active-text: #7c1f2e;
     --cover-bg: url(images/tema/sekar-jagad.svg) 50% 50% / 240px; --radius-kartu: 14px; --frame: #7c1f2e; --glyph: url(images/tema/sekar-jagad-bunga.svg); --closing-glyph: url(images/tema/sekar-jagad-bunga.svg); --divider: url(images/tema/sekar-jagad-bunga.svg);
     --font-display: 'Elsie', Georgia, serif; --font-script: 'Elsie', Georgia, serif; --font-body: 'Mukta', sans-serif; --name-scale: 0.89; --title-scale: 0.89; --script-scale: 0.76;
     --radius-hero: 16px; --radius-portrait: 16px; --radius-card: 18px; --radius-photo: 12px; --radius-panel: 14px; --radius-btn: 10px; --radius-field: 8px;
@@ -361,7 +361,7 @@
 
 [data-tema="bugis"] {
     --bg: #fff9f7; --tint: #fae3e9; --tint-soft: #fdeef0; --surface: #fffdfc; --surface-alt: #fdf3f4; --panel: #fffdfcf0; --field: #fffdfc; --field-locked: #fbe9ed; --text: #45162f; --muted: #724c5f; --gold: #1b6b57; --cover-gold: #1b6b57; --accent: #a3174f;
-    --accent-hover: #7c113c; --on-accent: #ffffff; --line: #51495442; --frame: #1b6b5780; --frame-soft: #1b6b5740; --shadow: #61163916; --nav: #fffdfcf2; --nav-active: #f6d9e1; --nav-active-text: #a3174f;
+    --accent-hover: #7c113c; --on-accent: #ffffff; --line: #51495442; --frame-soft: #1b6b5740; --shadow: #61163916; --nav: #fffdfcf2; --nav-active: #f6d9e1; --nav-active-text: #a3174f;
     --cover-bg: url(images/tema/bugis.svg) 50% 50% / 120px; --frame: #c9973f; --glyph: url(images/tema/bugis-bunga.svg); --closing-glyph: url(images/tema/bugis-bunga.svg); --divider: url(images/tema/bugis-bunga.svg);
     --font-display: 'Rufina', Georgia, serif; --font-script: 'Rufina', Georgia, serif; --font-body: 'Assistant', sans-serif; --name-scale: 0.83; --title-scale: 0.82; --script-scale: 0.71;
     --radius-hero: 0; --radius-portrait: 0; --radius-card: 0; --radius-photo: 0; --radius-panel: 0; --radius-btn: 0; --radius-field: 0;
@@ -388,7 +388,7 @@
 
 [data-tema="arabesk"] {
     --bg: #fcfdf9; --tint: #e4eee0; --tint-soft: #f0f6ed; --surface: #fefefd; --surface-alt: #f4f8f1; --panel: #fefefdf0; --field: #fefefd; --field-locked: #eaf2e6; --text: #29402f; --muted: #5c6d5f; --gold: #7a6220; --cover-gold: #7a6220; --accent: #2f6141;
-    --accent-hover: #244a31; --on-accent: #ffffff; --line: #5c622d42; --frame: #7a622080; --frame-soft: #7a622040; --shadow: #2b4a3416; --nav: #fefefdf2; --nav-active: #dbe7d8; --nav-active-text: #2f6141;
+    --accent-hover: #244a31; --on-accent: #ffffff; --line: #5c622d42; --frame-soft: #7a622040; --shadow: #2b4a3416; --nav: #fefefdf2; --nav-active: #dbe7d8; --nav-active-text: #2f6141;
     --cover-bg: url(images/tema/arabesk.svg) 50% 0 / 96px; --frame: #7f9f80; --glyph: url(images/tema/arabesk-bintang.svg); --closing-glyph: url(images/tema/arabesk-bintang.svg); --divider: url(images/tema/arabesk-bintang.svg);
     --font-display: 'Amiri', Georgia, serif; --font-script: 'Amiri', Georgia, serif; --font-body: 'Cairo', sans-serif; --name-scale: 0.84; --title-scale: 0.92; --script-scale: 0.79;
     --radius-hero: 999px 999px 4px 4px; --radius-portrait: 999px 999px 4px 4px; --radius-card: 180px 180px 8px 8px; --radius-photo: 4px; --radius-panel: 8px; --radius-btn: 4px; --radius-field: 4px;
@@ -396,7 +396,7 @@
 
 [data-tema="maroko"] {
     --bg: #fffaf2; --tint: #f7e5d1; --tint-soft: #fbf0e2; --surface: #fffdfa; --surface-alt: #fcf3ea; --panel: #fffdfaf0; --field: #fffdfa; --field-locked: #f9ead9; --text: #3b2a20; --muted: #6a5c52; --gold: #a63f18; --cover-gold: #a63f18; --accent: #17527d;
-    --accent-hover: #113e5f; --on-accent: #ffffff; --line: #6d474042; --frame: #a63f1880; --frame-soft: #a63f1840; --shadow: #30363c16; --nav: #fffdfaf2; --nav-active: #ecdecd; --nav-active-text: #17527d;
+    --accent-hover: #113e5f; --on-accent: #ffffff; --line: #6d474042; --frame-soft: #a63f1840; --shadow: #30363c16; --nav: #fffdfaf2; --nav-active: #ecdecd; --nav-active-text: #17527d;
     --cover-bg: url(images/tema/maroko.svg) 50% 0 / 80px; --frame: #c4623a; --glyph: url(images/tema/maroko-bintang.svg); --closing-glyph: url(images/tema/maroko-bintang.svg); --divider: url(images/tema/maroko-bintang.svg);
     --font-display: 'Reem Kufi', sans-serif; --font-script: 'Reem Kufi', sans-serif; --font-body: 'IBM Plex Sans', sans-serif; --name-scale: 0.77; --title-scale: 0.84; --script-scale: 0.73;
     --radius-hero: 999px 999px 4px 4px; --radius-portrait: 999px 999px 4px 4px; --radius-card: 180px 180px 8px 8px; --radius-photo: 4px; --radius-panel: 8px; --radius-btn: 4px; --radius-field: 4px;
@@ -454,7 +454,7 @@
 
 [data-tema="marmer"] {
     --bg: #ffffff; --tint: #f3f0ea; --tint-soft: #f9f8f5; --surface: #ffffff; --surface-alt: #faf9f7; --panel: #fffffff0; --field: #ffffff; --field-locked: #f6f4ef; --text: #33302b; --muted: #64625e; --gold: #86652a; --cover-gold: #86652a; --accent: #4a4238;
-    --accent-hover: #38322b; --on-accent: #ffffff; --line: #6e573042; --frame: #86652a80; --frame-soft: #86652a40; --shadow: #3a352f16; --nav: #fffffff2; --nav-active: #ebe7e1; --nav-active-text: #4a4238;
+    --accent-hover: #38322b; --on-accent: #ffffff; --line: #6e573042; --shadow: #3a352f16; --nav: #fffffff2; --nav-active: #ebe7e1; --nav-active-text: #4a4238;
     --cover-bg: url(images/tema/marmer.svg) 50% 50% / cover; --frame: #c9a24a; --frame-soft: #c9a24a66; --kertas: #fffffff2; --divider: '── ◆ ──'; --glyph: '◆'; --closing-glyph: '◆';
     --font-display: 'Cinzel', Georgia, serif; --font-script: 'Cinzel', Georgia, serif; --font-quote: 'Montserrat', sans-serif; --font-body: 'Montserrat', sans-serif; --name-scale: 0.72; --title-scale: 0.72; --script-scale: 0.62;
     --radius-hero: 0; --radius-portrait: 0; --radius-card: 0; --radius-photo: 0; --radius-panel: 0; --radius-btn: 0; --radius-field: 0;
@@ -475,7 +475,7 @@
 
 [data-tema="terazo"] {
     --bg: #fffdf9; --tint: #f5eae1; --tint-soft: #faf4ed; --surface: #fffefd; --surface-alt: #fbf6f2; --panel: #fffefdf0; --field: #fffefd; --field-locked: #f8efe7; --text: #2e3644; --muted: #60666f; --gold: #2f6258; --cover-gold: #2f6258; --accent: #a8452f;
-    --accent-hover: #803424; --on-accent: #ffffff; --line: #5f564842; --frame: #2f625880; --frame-soft: #2f625840; --shadow: #533b3e16; --nav: #fffefdf2; --nav-active: #f1e2d8; --nav-active-text: #a8452f;
+    --accent-hover: #803424; --on-accent: #ffffff; --line: #5f564842; --frame-soft: #2f625840; --shadow: #533b3e16; --nav: #fffefdf2; --nav-active: #f1e2d8; --nav-active-text: #a8452f;
     --cover-bg: url(images/tema/terazo.svg) 50% 50% / 260px; --radius-kartu: 22px; --frame: #2e364400; --glyph: url(images/tema/terazo-serpih.svg); --closing-glyph: url(images/tema/terazo-serpih.svg); --divider: url(images/tema/terazo-serpih.svg);
     --font-display: 'Syne', sans-serif; --font-script: 'Syne', sans-serif; --font-quote: 'Inter', sans-serif; --font-body: 'Inter', sans-serif; --name-scale: .7; --title-scale: 0.83; --script-scale: 0.71;
     --radius-hero: 16px; --radius-portrait: 16px; --radius-card: 18px; --radius-photo: 12px; --radius-panel: 14px; --radius-btn: 10px; --radius-field: 8px;
@@ -498,7 +498,7 @@
 
 [data-tema="memphis"] {
     --bg: #fffaf4; --tint: #ffe9ee; --tint-soft: #fff2f1; --surface: #fffdfb; --surface-alt: #fff5f6; --panel: #fffdfbf0; --field: #fffdfb; --field-locked: #ffedf0; --text: #2a2140; --muted: #5d556b; --gold: #b32458; --cover-gold: #b32458; --accent: #6337b5;
-    --accent-hover: #4b2a8a; --on-accent: #ffffff; --line: #932c7d42; --frame: #b3245880; --frame-soft: #b3245840; --shadow: #3b286316; --nav: #fffdfbf2; --nav-active: #f7e0eb; --nav-active-text: #6337b5;
+    --accent-hover: #4b2a8a; --on-accent: #ffffff; --line: #932c7d42; --frame-soft: #b3245840; --shadow: #3b286316; --nav: #fffdfbf2; --nav-active: #f7e0eb; --nav-active-text: #6337b5;
     --cover-bg: url(images/tema/memphis.svg) 50% 50% / 220px; --radius-kartu: 18px; --frame: #2a2140; --glyph: url(images/tema/memphis-zigzag.svg); --closing-glyph: url(images/tema/memphis-zigzag.svg); --divider: url(images/tema/memphis-zigzag.svg);
     --font-display: 'Bungee', sans-serif; --font-script: 'Bungee', sans-serif; --font-quote: 'Poppins', sans-serif; --font-body: 'Poppins', sans-serif; --name-scale: 0.66; --title-scale: 0.65; --script-scale: 0.56;
     --radius-hero: 16px; --radius-portrait: 16px; --radius-card: 18px; --radius-photo: 12px; --radius-panel: 14px; --radius-btn: 10px; --radius-field: 8px;
@@ -522,7 +522,7 @@
 
 [data-tema="gingham"] {
     --bg: #fffdfb; --tint: #fde8e8; --tint-soft: #fef3f2; --surface: #fffefd; --surface-alt: #fef5f5; --panel: #fffefdf0; --field: #fffefd; --field-locked: #feeded; --text: #4a1c24; --muted: #755258; --gold: #3c7030; --cover-gold: #3c7030; --accent: #b81f38;
-    --accent-hover: #8c182b; --on-accent: #ffffff; --line: #6e503342; --frame: #3c703080; --frame-soft: #3c703040; --shadow: #6b1d2a16; --nav: #fffefdf2; --nav-active: #fadedf; --nav-active-text: #b81f38;
+    --accent-hover: #8c182b; --on-accent: #ffffff; --line: #6e503342; --frame-soft: #3c703040; --shadow: #6b1d2a16; --nav: #fffefdf2; --nav-active: #fadedf; --nav-active-text: #b81f38;
     --cover-bg: linear-gradient(#e2445a73 50%, #0000 0) 0 0 / 40px 40px, linear-gradient(90deg, #e2445a73 50%, #0000 0) 0 0 / 40px 40px, #fff; --radius-kartu: 26px; --frame: #b81f38; --glyph: url(images/tema/gingham-stroberi.svg); --closing-glyph: url(images/tema/gingham-stroberi.svg); --divider: url(images/tema/gingham-stroberi.svg);
     --font-display: 'Pacifico', cursive; --font-script: 'Pacifico', cursive; --font-quote: 'Nunito', sans-serif; --font-body: 'Nunito', sans-serif; --name-scale: 0.84; --title-scale: 0.83; --script-scale: 0.71;
     --radius-hero: 50%; --radius-portrait: 50%; --radius-card: 30px; --radius-photo: 20px; --radius-panel: 20px; --radius-btn: 30px; --radius-field: 12px;
@@ -540,7 +540,7 @@
 
 [data-tema="tiket-pesawat"] {
     --bg: #fdfcf8; --tint: #deecf4; --tint-soft: #eef4f6; --surface: #fefefc; --surface-alt: #f1f7f9; --panel: #fefefcf0; --field: #fefefc; --field-locked: #e6f0f5; --text: #17334d; --muted: #4e6376; --gold: #1f5f86; --cover-gold: #1f5f86; --accent: #b8371f;
-    --accent-hover: #8c2a18; --on-accent: #ffffff; --line: #5c4f5d42; --frame: #1f5f8680; --frame-soft: #1f5f8640; --shadow: #47343f16; --nav: #fefefcf2; --nav-active: #dce3e9; --nav-active-text: #b4361e;
+    --accent-hover: #8c2a18; --on-accent: #ffffff; --line: #5c4f5d42; --frame-soft: #1f5f8640; --shadow: #47343f16; --nav: #fefefcf2; --nav-active: #dce3e9; --nav-active-text: #b4361e;
     --cover-bg: url(images/tema/pesawat.svg) 50% max(12px, 4vh) / 420px no-repeat, linear-gradient(#9fd3ee, #e3f3fa); --radius-kartu: 18px; --bottom-space: 80px; --frame: #0000; --glyph: url(images/tema/pesawat-kecil.svg); --closing-glyph: url(images/tema/pesawat-kecil.svg); --divider: url(images/tema/pesawat-kecil.svg);
     --font-display: 'Saira Condensed', sans-serif; --font-script: 'Saira Condensed', sans-serif; --font-quote: 'Saira', sans-serif; --font-body: 'Saira', sans-serif; --name-scale: .84; --title-scale: 0.98; --script-scale: 0.86;
     --radius-hero: 16px; --radius-portrait: 16px; --radius-card: 18px; --radius-photo: 12px; --radius-panel: 14px; --radius-btn: 10px; --radius-field: 8px;
@@ -793,7 +793,7 @@
 
 [data-tema="sidomukti"] {
     --bg: #2a150a; --tint: #3b2111; --tint-soft: #331b0e; --surface: #30190c; --surface-alt: #341c0e; --panel: #30190cf0; --field: #30190c; --field-locked: #432a1b; --text: #f7e8d0; --muted: #c6b5a0; --gold: #e6b272; --cover-gold: #e6b272; --accent: #f0cf95;
-    --accent-hover: #f4dcb3; --on-accent: #1b0e07; --line: #eabe8042; --frame: #e6b27280; --frame-soft: #e6b27240; --shadow: #00000059; --nav: #30190cf2; --nav-active: #543923; --nav-active-text: #f0cf95;
+    --accent-hover: #f4dcb3; --on-accent: #1b0e07; --line: #eabe8042; --shadow: #00000059; --nav: #30190cf2; --nav-active: #543923; --nav-active-text: #f0cf95;
     --cover-bg: url(images/tema/sidomukti.svg) 50% 50% / 120px; --radius-kartu: 170px 170px 10px 10px; --frame: #d9a55f; --frame-soft: #d9a55f66; --kartu-atas: 76px; --glyph: url(images/tema/sidomukti-bunga.svg); --closing-glyph: url(images/tema/sidomukti-bunga.svg); --divider: url(images/tema/sidomukti-bunga.svg);
     --font-display: 'Trirong', Georgia, serif; --font-script: 'Trirong', Georgia, serif; --font-body: 'Open Sans', sans-serif; --name-scale: 0.81; --title-scale: 0.81; --script-scale: 0.69;
     --radius-hero: 999px 999px 4px 4px; --radius-portrait: 999px 999px 4px 4px; --radius-card: 180px 180px 8px 8px; --radius-photo: 4px; --radius-panel: 8px; --radius-btn: 4px; --radius-field: 4px;
@@ -801,7 +801,7 @@
 
 [data-tema="truntum"] {
     --bg: #0f1a3d; --tint: #1b2853; --tint-soft: #152148; --surface: #131f45; --surface-alt: #16234b; --panel: #131f45f0; --field: #131f45; --field-locked: #24315a; --text: #eaf0ff; --muted: #b5bdd0; --gold: #e3b95c; --cover-gold: #e3b95c; --accent: #f0d190;
-    --accent-hover: #f4deaf; --on-accent: #0a1128; --line: #e8c37142; --frame: #e3b95c80; --frame-soft: #e3b95c40; --shadow: #00000059; --nav: #131f45f2; --nav-active: #39405c; --nav-active-text: #f0d190;
+    --accent-hover: #f4deaf; --on-accent: #0a1128; --line: #e8c37142; --frame-soft: #e3b95c40; --shadow: #00000059; --nav: #131f45f2; --nav-active: #39405c; --nav-active-text: #f0d190;
     --cover-bg: url(images/tema/truntum.svg) 50% 0 / 90px; --frame: #d9b25a; --glyph: url(images/tema/truntum-bunga.svg); --closing-glyph: url(images/tema/truntum-bunga.svg); --divider: url(images/tema/truntum-bunga.svg);
     --font-display: 'Bona Nova', Georgia, serif; --font-script: 'Bona Nova', Georgia, serif; --font-body: 'Nunito Sans', sans-serif; --name-scale: 0.77; --title-scale: 0.85; --script-scale: 0.73;
     --radius-hero: 999px 999px 4px 4px; --radius-portrait: 999px 999px 4px 4px; --radius-card: 180px 180px 8px 8px; --radius-photo: 4px; --radius-panel: 8px; --radius-btn: 4px; --radius-field: 4px;
@@ -823,7 +823,7 @@
 
 [data-tema="toraja"] {
     --bg: #17100c; --tint: #2d160f; --tint-soft: #22130e; --surface: #1f120d; --surface-alt: #25140e; --panel: #1f120df0; --field: #1f120d; --field-locked: #351f19; --text: #fbeed9; --muted: #c4b9a8; --gold: #f59a7a; --cover-gold: #f59a7a; --accent: #f3b84a;
-    --accent-hover: #f6cc7d; --on-accent: #0f0a08; --line: #f4a66742; --frame: #f59a7a80; --frame-soft: #f59a7a40; --shadow: #00000059; --nav: #1f120df2; --nav-active: #492d17; --nav-active-text: #f3b84a;
+    --accent-hover: #f6cc7d; --on-accent: #0f0a08; --line: #f4a66742; --frame-soft: #f59a7a40; --shadow: #00000059; --nav: #1f120df2; --nav-active: #492d17; --nav-active-text: #f3b84a;
     --cover-bg: url(images/tema/toraja.svg) 50% 50% / 110px; --frame: #c4391f; --kartu-atas: 64px; --glyph: url(images/tema/toraja-surya.svg); --closing-glyph: url(images/tema/toraja-surya.svg); --divider: url(images/tema/toraja-surya.svg);
     --font-display: 'Rakkas', sans-serif; --font-script: 'Rakkas', sans-serif; --font-quote: 'Cairo', sans-serif; --font-body: 'Cairo', sans-serif; --name-scale: 0.95; --title-scale: 0.94; --script-scale: 0.81;
     --radius-hero: 0; --radius-portrait: 0; --radius-card: 0; --radius-photo: 0; --radius-panel: 0; --radius-btn: 0; --radius-field: 0;
@@ -928,7 +928,7 @@
 
 [data-tema="barok"] {
     --bg: #131d42; --tint: #1f2c5c; --tint-soft: #19254f; --surface: #17224b; --surface-alt: #1a2652; --panel: #17224bf0; --field: #17224b; --field-locked: #283463; --text: #edf0fb; --muted: #b9bdcf; --gold: #d9b872; --cover-gold: #d9b872; --accent: #ecd08c;
-    --accent-hover: #f1ddac; --on-accent: #0c132b; --line: #e1c27c42; --frame: #d9b87280; --frame-soft: #d9b87240; --shadow: #00000059; --nav: #17224bf2; --nav-active: #3c4363; --nav-active-text: #ecd08c;
+    --accent-hover: #f1ddac; --on-accent: #0c132b; --line: #e1c27c42; --shadow: #00000059; --nav: #17224bf2; --nav-active: #3c4363; --nav-active-text: #ecd08c;
     --cover-bg: url(images/tema/barok.svg) 50% 50% / 130px; --frame: #d9b872; --frame-soft: #d9b87280; --kartu-atas: 96px; --radius-kartu: 6px; --glyph: url(images/tema/barok-kecil.svg); --closing-glyph: url(images/tema/barok-kecil.svg); --divider: url(images/tema/barok-kecil.svg);
     --font-display: 'Goudy Bookletter 1911', Georgia, serif; --font-script: 'Goudy Bookletter 1911', Georgia, serif; --font-body: 'Lato', sans-serif; --name-scale: 0.88; --title-scale: 0.87; --script-scale: 0.75;
     --radius-hero: 16px; --radius-portrait: 16px; --radius-card: 18px; --radius-photo: 12px; --radius-panel: 14px; --radius-btn: 10px; --radius-field: 8px;
@@ -958,7 +958,7 @@
 
 [data-tema="marmer-hitam"] {
     --bg: #121213; --tint: #212124; --tint-soft: #1a1a1c; --surface: #171719; --surface-alt: #1b1b1d; --panel: #171719f0; --field: #171719; --field-locked: #2a2a2d; --text: #f3efed; --muted: #bdbab9; --gold: #e0ab8a; --cover-gold: #e0ab8a; --accent: #f0c3a5;
-    --accent-hover: #f4d4be; --on-accent: #0c0c0c; --line: #e6b59542; --frame: #e0ab8a80; --frame-soft: #e0ab8a40; --shadow: #00000059; --nav: #171719f2; --nav-active: #3e3836; --nav-active-text: #f0c3a5;
+    --accent-hover: #f4d4be; --on-accent: #0c0c0c; --line: #e6b59542; --shadow: #00000059; --nav: #171719f2; --nav-active: #3e3836; --nav-active-text: #f0c3a5;
     --cover-bg: url(images/tema/marmer-hitam.svg) 50% 50% / cover; --frame: #c98f6b; --frame-soft: #c98f6b66; --kertas: #121213e6; --divider: '── ◆ ──'; --glyph: '◆'; --closing-glyph: '◆';
     --font-display: 'Cormorant SC', Georgia, serif; --font-script: 'Cormorant SC', Georgia, serif; --font-quote: 'Montserrat', sans-serif; --font-body: 'Montserrat', sans-serif; --name-scale: 0.86; --title-scale: 0.85; --script-scale: 0.73;
     --radius-hero: 0; --radius-portrait: 0; --radius-card: 0; --radius-photo: 0; --radius-panel: 0; --radius-btn: 0; --radius-field: 0;
