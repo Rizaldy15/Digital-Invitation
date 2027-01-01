@@ -44,7 +44,7 @@
 }
 .paper-layout #cover h1 { color: var(--accent); font-family: var(--font-names); font-size: calc(clamp(64px, 9vw, 112px) * var(--name-scale)); margin: 12px 0 20px; }
 .paper-layout #cover h1 em { color: var(--gold); }
-.paper-layout #cover .cover-date { font-size: 13px; letter-spacing: .2em; margin-bottom: 32px; }
+.paper-layout #cover .cover-date { font-size: 13px; letter-spacing: .2em; margin-bottom: 32px; text-transform: uppercase; }
 .cover-guest { border-block: 1px solid var(--line); padding: 20px 8px; max-width: 340px; margin: auto; }
 .cover-guest p { font-size: 13px; margin: 0; color: var(--muted); }
 .paper-layout #cover .guest-name { color: var(--accent); font-size: 26px; margin: 8px auto 0; overflow-wrap: anywhere; }

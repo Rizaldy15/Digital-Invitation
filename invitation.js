@@ -61,7 +61,7 @@ function renderEvent(event) {
     const inWib = time => new Date(date + 'T' + time + ':00+07:00');
     const displayTime = time => time.replace(':', '.');
     const coverDate = document.getElementById('cover-date');
-    coverDate.textContent = fullDate.toLocaleUpperCase('id-ID');
+    coverDate.textContent = fullDate;
     coverDate.hidden = false;
     document.getElementById('event-summary').textContent = fullDate;
     document.getElementById('venue-name').textContent = venue;

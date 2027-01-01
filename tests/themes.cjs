@@ -41,7 +41,7 @@ const setTheme = (page, id) => page.evaluate(name => pasangTema(name), id);
 test('the list, the styles and the pictures of the themes match', async () => {
     const page = await open('');
     const themes = await page.evaluate(() => DAFTAR_TEMA);
-    const css = read('themes.css') + read('istimewa.css');
+    const css = read('themes.css') + read('istimewa.css') + read('bingkai.css');
     const found = attribute => [...new Set([...css.matchAll(new RegExp(`data-${attribute}="([\\w-]+)"`, 'g'))].map(match => match[1]))].sort();
     const ids = Object.keys(themes);
     assert.deepEqual(found('tema'), [...ids].sort());
@@ -50,16 +50,16 @@ test('the list, the styles and the pictures of the themes match', async () => {
         assert.ok(kategori, `${nama}: no category`);
     }
     const count = mode => Object.values(themes).filter(theme => theme.mode === mode).length;
-    assert.deepEqual([count('light'), count('dark')], [50, 50]);
+    assert.deepEqual([count('light'), count('dark')], [51, 50]);
     assert.equal(new Set(Object.values(themes).map(theme => theme.nama)).size, ids.length);
     const graded = grade => Object.values(themes).filter(theme => theme.grade === grade);
-    assert.deepEqual(['Istimewa', 'Bagus', 'Sederhana'].map(grade => graded(grade).length), [20, 30, 50]);
+    assert.deepEqual(['Istimewa', 'Bagus', 'Sederhana'].map(grade => graded(grade).length), [21, 30, 50]);
     for (const { nama, buka } of [...graded('Istimewa'), ...graded('Bagus')]) assert.ok(buka, `${nama}: no opening`);
     for (const { nama, buka, efek } of graded('Sederhana')) assert.ok(!buka && !efek, `${nama}: a plain theme with effects`);
 
-    // Pictures are named in the styles, the falling ones in effects.js.
-    const sources = css + read('effects.js');
-    for (const folder of ['tema', 'istimewa']) {
+    // Pictures are named in the styles, the falling ones in effects.js, the photos of a theme in latar.js.
+    const sources = css + read('effects.js') + read('latar.js');
+    for (const folder of ['tema', 'istimewa', 'bingkai']) {
         const used = new Set([...sources.matchAll(new RegExp(`images/${folder}/([\\w-]+\\.\\w+)`, 'g'))].map(match => match[1]));
         assert.deepEqual([...used].sort(), fs.readdirSync(path.join(root, 'images', folder)).sort());
     }
@@ -86,6 +86,18 @@ test('switching themes leaves nothing of the previous one', async () => {
         fonts: [...document.querySelectorAll('link[href*="fonts.googleapis.com/css2"]')].map(link => link.href.includes(DAFTAR_TEMA.zamrud.font))
     }));
     assert.deepEqual(left, { layout: false, fonts: [true] });
+
+    // Bingkai Bunga puts photos behind the page and its own prints in the frames.
+    const photos = () => page.evaluate(() => ({
+        behind: document.querySelectorAll('#latar').length,
+        prints: document.querySelectorAll('#main-content img[src^="images/bingkai/"]').length
+    }));
+    assert.deepEqual(await photos(), { behind: 0, prints: 0 });
+    await setTheme(page, 'bingkai-bunga');
+    assert.deepEqual(await photos(), { behind: 1, prints: 7 });
+    await setTheme(page, 'daisy');
+    assert.deepEqual(await photos(), { behind: 0, prints: 0 });
+    assert.deepEqual(page.errors, []);
     await page.close();
 });
 
@@ -127,7 +139,7 @@ test('every theme fits a small phone', async () => {
     await page.evaluate(() => {
         document.getElementById('open-invitation').disabled = false;
         document.getElementById('access-status').hidden = true;
-        document.getElementById('cover-date').textContent = '01 JANUARI 2030';
+        document.getElementById('cover-date').textContent = '1 Januari 2030';
         document.getElementById('cover-date').hidden = false;
     });
     const measure = () => page.evaluate(() => ({
@@ -195,7 +207,7 @@ test('the local preview serves every file of the site and nothing else', async (
     try {
         const [line] = await once(server.stdout, 'data');
         const [address] = String(line).match(/http:\S+/);
-        const files = ['', 'images', 'images/tema', 'images/istimewa', 'images/sampul', 'audio', 'vendor'].flatMap(folder =>
+        const files = ['', 'images', 'images/tema', 'images/istimewa', 'images/bingkai', 'images/sampul', 'audio', 'vendor'].flatMap(folder =>
             fs.readdirSync(path.join(root, folder)).filter(name => /\.(html|css|js|jpg|png|svg|webp|mp3)$/.test(name)).map(name => path.posix.join(folder, name)));
         const status = async name => (await fetch(address + encodeURI(name), { method: 'HEAD' })).status;
         const missing = [];

@@ -1,12 +1,13 @@
 // TEMA UNDANGAN
 // Ganti nama di baris berikut untuk mengubah tema semua tamu. Daftar nama ada di bawah,
 // dan contoh tampilannya bisa dilihat di halaman tema.html.
-const TEMA_UTAMA = 'ivory-songket';
+const TEMA_UTAMA = 'bingkai-bunga';
 
 // Satu link tamu bisa memakai tema lain dengan menambahkan &tema=nama-tema di ujungnya.
-// Warna, ornamen, dan susunan sampul setiap tema diatur di themes.css.
+// Warna, ornamen, dan susunan sampul setiap tema diatur di themes.css, istimewa.css, dan bingkai.css.
 const DAFTAR_TEMA = {
     // Mode terang
+    'bingkai-bunga': { nama: 'Bingkai Bunga', gaya: 'Foto kalian dalam bingkai emas ukir, dikelilingi bunga merah marun', kategori: 'Bunga', grade: 'Istimewa', buka: 'lewat', lapis: 5, efek: 'mawar', latar: 'foto', mode: 'light', warna: '#fbf6ed', font: 'Imperial+Script&family=Sorts+Mill+Goudy:ital@0;1' },
     'ivory-songket': { nama: 'Ivory Songket', gaya: 'Dua lembar songket Palembang asli di atas kertas gading', kategori: 'Nusantara', grade: 'Istimewa', isi: 'kain', buka: 'gerbang', efek: 'emas', mode: 'light', warna: '#f6eedd', font: 'Cormorant+Garamond:wght@400;500;600&family=Mulish:wght@400;600' },
     'roncean-melati': { nama: 'Roncean Melati', gaya: 'Untaian melati pengantin di atas hijau muda', kategori: 'Bunga', grade: 'Bagus', buka: 'tirai', efek: 'melati', mode: 'light', warna: '#d9e7cc', font: 'Rosarivo&family=Alex+Brush&family=Nunito+Sans:wght@400;600' },
     'kebun-mawar': { nama: 'Kebun Mawar', gaya: 'Mawar karya Redouté dari buku botani abad ke-19', kategori: 'Bunga', grade: 'Istimewa', isi: 'kertas', buka: 'sobek', lapis: 1, efek: 'mawar', mode: 'light', warna: '#faf6ec', font: 'IM+Fell+Double+Pica:ital@0;1&family=Alegreya+Sans:wght@400;700' },
@@ -114,7 +115,7 @@ function pasangTema(id) {
     const tema = DAFTAR_TEMA[id];
     const root = document.documentElement;
     Object.assign(root.dataset, { tema: id, mode: tema.mode, grade: tema.grade.toLowerCase() });
-    for (const bagian of ['susunan', 'isi', 'buka']) {
+    for (const bagian of ['susunan', 'isi', 'buka', 'latar']) {
         if (tema[bagian]) root.dataset[bagian] = tema[bagian];
         else delete root.dataset[bagian];
     }
@@ -131,5 +132,5 @@ function pasangTema(id) {
 // tema.html only needs the list.
 if (!('daftarSaja' in document.currentScript.dataset)) {
     const requested = new URLSearchParams(location.search).get('tema');
-    pasangTema([requested, TEMA_UTAMA].find(id => Object.keys(DAFTAR_TEMA).includes(id)) || 'ivory-songket');
+    pasangTema([requested, TEMA_UTAMA].find(id => Object.keys(DAFTAR_TEMA).includes(id)) || 'bingkai-bunga');
 }
