@@ -207,7 +207,7 @@
 [data-tema="kebun-istana"] .cover-art i:nth-child(1) { --y: 7; --w: 65; --h: 86; border-radius: 50%; background: var(--foto) 44% 0 / 128%; }
 [data-tema="kebun-istana"] .cover-art i:nth-child(2) { --g: var(--bingkai); --w: 77.4; --h: 100; }
 [data-tema="kebun-istana"] .cover-art i:nth-child(3) { --g: url(images/bingkai/mahkota.webp); --y: -17; --w: 34; --h: 24.5; }
-[data-tema="kebun-istana"] .cover-art i:nth-child(4) { --g: url(images/koleksi/mawar-bawah.webp); --x: -24; --y: 64; --w: 62; --h: 52; }
+[data-tema="kebun-istana"] .cover-art i:nth-child(4) { --g: url(images/koleksi/mawar-bawah.webp); --x: -27; --y: 57; --w: 60; --h: 50.3; }
 [data-tema="kebun-istana"] .cover-art i:nth-child(5) { --g: url(images/koleksi/mawar-atas.webp); --x: 33; --y: -4; --w: 52; --h: 43.7; }
 [data-tema="kebun-istana"] .paper-layout .opening::before { top: 0; left: auto; right: -30px; width: 210px; height: 176px; background: url(images/koleksi/mawar-atas.webp) 0 0 / contain no-repeat; }
 [data-tema="kebun-istana"] .paper-layout .opening::after { content: ''; position: absolute; z-index: 1; left: -46px; bottom: -14px; width: 240px; height: 201px; background: url(images/koleksi/mawar-bawah.webp) 0 0 / contain no-repeat; pointer-events: none; }
