@@ -3,7 +3,7 @@ const { readFile } = require('node:fs/promises');
 const { extname, join } = require('node:path');
 
 // Only what the site itself uses: the files next to index.html, and pictures, music and vendor code.
-const siteFile = /^([\w-]+\.(html|css|js)|(audio|images|images\/(tema|istimewa|bingkai|sampul)|vendor)\/[\w-][\w .-]*)$/;
+const siteFile = /^([\w-]+\.(html|css|js)|(audio|images|images\/(koleksi|bingkai|sampul)|vendor)\/[\w-][\w .-]*)$/;
 const contentTypes = {
     '.html': 'text/html; charset=utf-8',
     '.css': 'text/css; charset=utf-8',
