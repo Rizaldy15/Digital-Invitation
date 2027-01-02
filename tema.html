@@ -13,7 +13,7 @@
 <body>
     <header>
         <h1>Pilihan tema undangan</h1>
-        <p>101 tema dalam tiga grade: Istimewa, Bagus, dan Sederhana. Ketuk satu tema untuk mencoba seluruh isi undangannya. Nama tamu, tanggal, dan rekening di sini hanya contoh.</p>
+        <p>14 tema. Ketuk satu tema untuk mencoba seluruh isi undangannya. Nama tamu, tanggal, dan rekening di sini hanya contoh.</p>
         <details>
             <summary>Cara memakai tema pilihan</summary>
             <ol>
@@ -21,17 +21,16 @@
                 <li>Buka <a href="https://github.com/Rizaldy15/Digital-Invitation/edit/dev/themes.js">themes.js di GitHub</a>. Pada baris <code>const TEMA_UTAMA = '…';</code> ganti tulisan di antara tanda kutip dengan kode tadi.</li>
                 <li>Ketuk <b>Commit changes</b>. Undangan semua tamu berganti tema dalam beberapa menit.</li>
             </ol>
-            <p>Untuk satu tamu saja, tambahkan <code>&amp;tema=kode</code> di ujung link tamu itu, misalnya <code>&amp;tema=zamrud</code>.</p>
+            <p>Untuk satu tamu saja, tambahkan <code>&amp;tema=kode</code> di ujung link tamu itu, misalnya <code>&amp;tema=ivory-songket</code>.</p>
         </details>
         <div class="saring">
-            <input id="cari" type="search" placeholder="Cari, misalnya batik atau biru" aria-label="Cari tema">
-            <div id="saring-grade" role="group" aria-label="Grade"></div>
+            <input id="cari" type="search" placeholder="Cari, misalnya songket atau biru" aria-label="Cari tema">
             <div id="saring-mode" role="group" aria-label="Terang atau gelap"></div>
             <div id="saring-kategori" role="group" aria-label="Kategori"></div>
         </div>
         <p id="jumlah" role="status"></p>
     </header>
-    <main id="daftar"></main>
+    <main id="daftar" class="kisi"></main>
 
     <dialog id="pratinjau" aria-labelledby="nama-tema">
         <div class="kepala">

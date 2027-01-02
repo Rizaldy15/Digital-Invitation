@@ -41,25 +41,24 @@ const setTheme = (page, id) => page.evaluate(name => pasangTema(name), id);
 test('the list, the styles and the pictures of the themes match', async () => {
     const page = await open('');
     const themes = await page.evaluate(() => DAFTAR_TEMA);
-    const css = read('themes.css') + read('istimewa.css') + read('bingkai.css');
+    const css = read('themes.css') + read('bingkai.css') + read('koleksi.css');
     const found = attribute => [...new Set([...css.matchAll(new RegExp(`data-${attribute}="([\\w-]+)"`, 'g'))].map(match => match[1]))].sort();
     const ids = Object.keys(themes);
     assert.deepEqual(found('tema'), [...ids].sort());
-    for (const { susunan, kategori, nama } of Object.values(themes)) {
-        assert.ok(!susunan || found('susunan').includes(susunan), `${nama}: no layout ${susunan}`);
+    const openings = [...(read('effects.css') + css).matchAll(/data-buka="([\w-]+)"/g)].map(match => match[1]);
+    for (const { isi, kategori, nama, buka, mode } of Object.values(themes)) {
+        assert.ok(!isi || found('isi').includes(isi), `${nama}: no layout ${isi}`);
+        assert.ok(openings.includes(buka), `${nama}: no opening ${buka}`);
         assert.ok(kategori, `${nama}: no category`);
+        assert.ok(['light', 'dark'].includes(mode), `${nama}: mode ${mode}`);
     }
-    const count = mode => Object.values(themes).filter(theme => theme.mode === mode).length;
-    assert.deepEqual([count('light'), count('dark')], [51, 50]);
+    // The two themes the owner wants to keep switching between.
+    for (const kept of ['bingkai-bunga', 'ivory-songket']) assert.ok(ids.includes(kept), kept);
     assert.equal(new Set(Object.values(themes).map(theme => theme.nama)).size, ids.length);
-    const graded = grade => Object.values(themes).filter(theme => theme.grade === grade);
-    assert.deepEqual(['Istimewa', 'Bagus', 'Sederhana'].map(grade => graded(grade).length), [21, 30, 50]);
-    for (const { nama, buka } of [...graded('Istimewa'), ...graded('Bagus')]) assert.ok(buka, `${nama}: no opening`);
-    for (const { nama, buka, efek } of graded('Sederhana')) assert.ok(!buka && !efek, `${nama}: a plain theme with effects`);
 
     // Pictures are named in the styles, the falling ones in effects.js, the photos of a theme in latar.js.
     const sources = css + read('effects.js') + read('latar.js');
-    for (const folder of ['tema', 'istimewa', 'bingkai']) {
+    for (const folder of ['koleksi', 'bingkai']) {
         const used = new Set([...sources.matchAll(new RegExp(`images/${folder}/([\\w-]+\\.\\w+)`, 'g'))].map(match => match[1]));
         assert.deepEqual([...used].sort(), fs.readdirSync(path.join(root, 'images', folder)).sort());
     }
@@ -68,7 +67,7 @@ test('the list, the styles and the pictures of the themes match', async () => {
 });
 
 test('a link may pick a theme, and a wrong name keeps the main one', async () => {
-    for (const [address, expected] of [['', null], ['?tema=zamrud', 'zamrud'], ['?tema=tidak-ada', null], ['?tema=constructor', null]]) {
+    for (const [address, expected] of [['', null], ['?tema=danau-kabut', 'danau-kabut'], ['?tema=tidak-ada', null], ['?tema=constructor', null]]) {
         const page = await open(address);
         assert.equal(await currentTheme(page), expected || await page.evaluate(() => TEMA_UTAMA));
         // A theme only changes the look. The invitation still needs a personal link.
@@ -79,24 +78,28 @@ test('a link may pick a theme, and a wrong name keeps the main one', async () =>
 });
 
 test('switching themes leaves nothing of the previous one', async () => {
-    const page = await open('?tema=daisy');
-    await setTheme(page, 'zamrud');
+    const page = await open('?tema=pos-udara');
+    await setTheme(page, 'ivory-songket');
     const left = await page.evaluate(() => ({
-        layout: document.documentElement.hasAttribute('data-susunan'),
-        fonts: [...document.querySelectorAll('link[href*="fonts.googleapis.com/css2"]')].map(link => link.href.includes(DAFTAR_TEMA.zamrud.font))
+        layers: document.querySelectorAll('.cover-art i').length,
+        fonts: [...document.querySelectorAll('link[href*="fonts.googleapis.com/css2"]')].map(link => link.href.includes(DAFTAR_TEMA['ivory-songket'].font))
     }));
-    assert.deepEqual(left, { layout: false, fonts: [true] });
+    assert.deepEqual(left, { layers: 0, fonts: [true] });
 
-    // Bingkai Bunga puts photos behind the page and its own prints in the frames.
+    // Bingkai Bunga puts photos behind the page. Every theme but Ivory Songket shows its own prints of the photos.
     const photos = () => page.evaluate(() => ({
         behind: document.querySelectorAll('#latar').length,
-        prints: document.querySelectorAll('#main-content img[src^="images/bingkai/"]').length
+        prints: document.querySelectorAll('#main-content img[src^="images/bingkai/"]').length,
+        opening: document.querySelector('.opening-portrait').getAttribute('src')
     }));
-    assert.deepEqual(await photos(), { behind: 0, prints: 0 });
+    const plain = { behind: 0, prints: 0, opening: 'images/batamu_spc.jpg' };
+    assert.deepEqual(await photos(), plain);
     await setTheme(page, 'bingkai-bunga');
-    assert.deepEqual(await photos(), { behind: 1, prints: 7 });
-    await setTheme(page, 'daisy');
-    assert.deepEqual(await photos(), { behind: 0, prints: 0 });
+    assert.deepEqual(await photos(), { behind: 1, prints: 7, opening: 'images/bingkai/galeri-kucing.webp' });
+    await setTheme(page, 'danau-kabut');
+    assert.deepEqual(await photos(), { behind: 0, prints: 7, opening: 'images/bingkai/foto-berdua.webp' });
+    await setTheme(page, 'ivory-songket');
+    assert.deepEqual(await photos(), plain);
     assert.deepEqual(page.errors, []);
     await page.close();
 });
@@ -178,24 +181,24 @@ test('the gallery previews a theme with sample data only', async () => {
         .filter(theme => theme.mode === mode && (!kategori || theme.kategori === kategori)).length, [mode, kategori]);
     await page.getByRole('button', { name: 'Gelap', exact: true }).click();
     assert.equal(await shown(), await expected('dark'));
-    await page.getByRole('button', { name: 'Islami', exact: true }).click();
-    assert.equal(await shown(), await expected('dark', 'Islami'));
+    await page.getByRole('button', { name: 'Klasik', exact: true }).click();
+    assert.equal(await shown(), await expected('dark', 'Klasik'));
     assert.equal(await page.locator('#jumlah').textContent(), `${await shown()} tema`);
     await page.getByRole('searchbox').fill('tidak ada tema begini');
     assert.equal(await shown(), 0);
-    await page.getByRole('searchbox').fill('LENTERA biru');
+    await page.getByRole('searchbox').fill('GERBANG biru');
     assert.equal(await shown(), 1);
     await page.getByRole('searchbox').fill('');
     await page.getByRole('button', { name: 'Semua gaya' }).click();
 
-    await page.getByRole('button', { name: /^Zamrud/ }).click();
+    await page.getByRole('button', { name: /^Gerbang Malam/ }).click();
     const invitation = page.frameLocator('#layar iframe');
     await invitation.getByRole('button', { name: 'Buka Undangan' }).click();
-    assert.equal(await invitation.locator('html').getAttribute('data-tema'), 'zamrud');
+    assert.equal(await invitation.locator('html').getAttribute('data-tema'), 'gerbang-malam');
     assert.equal(await invitation.locator('#venue-name').textContent(), 'Nama Gedung');
     await page.getByRole('button', { name: 'Tema berikutnya' }).click();
-    await page.locator('#nama-tema').filter({ hasText: 'Malam Berbintang' }).waitFor();
-    assert.match(page.url(), /#malam-berbintang$/);
+    await page.locator('#nama-tema').filter({ hasText: 'Taman Rahasia' }).waitFor();
+    assert.match(page.url(), /#taman-rahasia$/);
     await page.getByRole('button', { name: 'Tutup pratinjau' }).click();
     await page.locator('#layar iframe').waitFor({ state: 'detached' });
     assert.deepEqual(page.errors, []);
@@ -207,7 +210,7 @@ test('the local preview serves every file of the site and nothing else', async (
     try {
         const [line] = await once(server.stdout, 'data');
         const [address] = String(line).match(/http:\S+/);
-        const files = ['', 'images', 'images/tema', 'images/istimewa', 'images/bingkai', 'images/sampul', 'audio', 'vendor'].flatMap(folder =>
+        const files = ['', 'images', 'images/koleksi', 'images/bingkai', 'images/sampul', 'audio', 'vendor'].flatMap(folder =>
             fs.readdirSync(path.join(root, folder)).filter(name => /\.(html|css|js|jpg|png|svg|webp|mp3)$/.test(name)).map(name => path.posix.join(folder, name)));
         const status = async name => (await fetch(address + encodeURI(name), { method: 'HEAD' })).status;
         const missing = [];

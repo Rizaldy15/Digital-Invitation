@@ -1,6 +1,6 @@
 /* Bingkai Bunga: the couple's photo in a carved gold frame among dark red flowers, on ivory wallpaper.
    Every ornament is cut from an old print, a painting or a museum photograph (docs/SUMBER-GAMBAR.md); images/bingkai/.
-   The photos behind the page come from latar.js. Starts from the shared rules of grade Istimewa in istimewa.css. */
+   The photos behind the page come from latar.js. Starts from the shared rules in themes.css. */
 
 [data-tema="bingkai-bunga"] {
     --font-names: 'Imperial Script', cursive; --font-script: var(--font-names); --font-display: var(--font-names);

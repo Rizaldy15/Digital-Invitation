@@ -1,5 +1,5 @@
 // Makes the cover pictures of tema.html in images/sampul/. Needs internet for the fonts.
-// All themes: npm run sampul. Only some: npm run sampul -- zamrud gatsby
+// All themes: npm run sampul. Only some: npm run sampul -- pos-udara danau-kabut
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');

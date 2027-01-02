@@ -1,4 +1,5 @@
-// The photos of a theme with `latar` in themes.js (bingkai.css). To use others, replace the files named here.
+// The photos in the chapters (every theme but Ivory Songket, which shows those of index.html as they are) and the
+// photos behind the page for a theme with `latar` in themes.js (bingkai.css). To use others, replace the files named here.
 (() => {
     const root = document.documentElement;
     // Behind the whole page: one layer that stands still and shows the photo of the chapter in view.
@@ -8,7 +9,7 @@
         berdua: ['images/bingkai/foto-berdua.webp', 'images/bingkai/foto-berdua-lebar.webp']
     };
     const BAB = { '#beranda': 'utuh', '#mempelai': 'berdua', '#acara': 'berdua', '#galeri': 'utuh', '.closing-paper': 'utuh' };
-    // In the frames: prints made for this theme take the place of the photos in index.html.
+    // In the frames: prints with matching colours take the place of the photos in index.html.
     const CETAK = {
         'images/diul_main1.png': 'images/bingkai/potret-nadia.webp',
         'images/copy_aldy.jpg': 'images/bingkai/potret-aldy.webp',
@@ -17,6 +18,7 @@
         'images/diulala.jpg': 'images/bingkai/galeri-nadia.webp',
         'images/blok-m.jpg': 'images/bingkai/galeri-malam.webp'
     };
+    const PEMBUKA = 'images/bingkai/foto-berdua.webp'; // on the first page of the themes in koleksi.css
     let latar, pengamat, bersih, urutan;
 
     function lapis(nama) {
@@ -51,10 +53,12 @@
 
     function pasang() {
         const dipakai = Boolean(root.dataset.latar);
-        for (const [asli, cetak] of Object.entries(CETAK)) {
-            const [lama, baru] = dipakai ? [asli, cetak] : [cetak, asli];
-            document.querySelectorAll(`#main-content img[src="${lama}"]`).forEach(img => { img.src = baru; });
-        }
+        document.querySelectorAll('#main-content img').forEach(img => {
+            img.dataset.asli ||= img.getAttribute('src');
+            const { asli } = img.dataset;
+            const cetak = root.dataset.isi === 'foto' && img.matches('.opening-portrait') ? PEMBUKA : CETAK[asli];
+            img.src = root.dataset.isi !== 'kain' && cetak || asli;
+        });
         pengamat?.disconnect();
         latar?.remove();
         latar = null;
