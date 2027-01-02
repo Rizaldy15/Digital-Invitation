@@ -165,7 +165,7 @@
 [data-tema="bingkai-bunga"] .paper-layout .gallery-grid img { width: 100%; height: auto; aspect-ratio: 4 / 5; margin: 0; padding: 0; border: 7px solid; border-image: linear-gradient(135deg, #8a6226, #ecd08c 22%, #a87b36 48%, #f0d898 72%, #7d571f) 1; border-radius: 0; box-shadow: 0 8px 16px #16030880; background: none; rotate: none; object-fit: cover; object-position: 50% 30%; }
 [data-tema="bingkai-bunga"] .paper-layout .gallery-grid img[src$="galeri-kucing.webp"] { grid-area: 1 / 1 / 2 / 3; width: calc(var(--w) * .74); height: calc(var(--w) * 1.135); margin: calc(var(--w) * .295) 0 0; border: 0; border-radius: 42% 42% 3% 3% / 13% 13% 2% 2%; box-shadow: none; aspect-ratio: auto; object-position: 40% 10%; }
 [data-tema="bingkai-bunga"] .gallery-grid img[src$="galeri-selfie.webp"] { grid-area: 2 / 1; }
-[data-tema="bingkai-bunga"] .gallery-grid img[src$="galeri-nadia.webp"] { grid-area: 2 / 2; }
+[data-tema="bingkai-bunga"] .gallery-grid img[src$="galeri-lampu.webp"] { grid-area: 2 / 2; }
 [data-tema="bingkai-bunga"] .paper-layout .gallery-grid img[src$="galeri-malam.webp"] { grid-area: 3 / 1 / 4 / 3; aspect-ratio: 3 / 2; object-position: 50% 42%; }
 
 /* ---------- QR, RSVP, tanda kasih ---------- */
@@ -313,7 +313,7 @@
     [data-tema="bingkai-bunga"] .paper-layout .gallery-grid { --w: 340px; grid-template-columns: 370px 1fr 1fr; grid-template-rows: 1fr auto auto 1fr; gap: 18px; max-width: 920px; }
     [data-tema="bingkai-bunga"] .paper-layout .gallery-grid::before, [data-tema="bingkai-bunga"] .paper-layout .gallery-grid img[src$="galeri-kucing.webp"] { grid-area: 1 / 1 / 5 / 2; }
     [data-tema="bingkai-bunga"] .paper-layout .gallery-grid img[src$="galeri-selfie.webp"] { grid-area: 2 / 2; }
-    [data-tema="bingkai-bunga"] .paper-layout .gallery-grid img[src$="galeri-nadia.webp"] { grid-area: 2 / 3; }
+    [data-tema="bingkai-bunga"] .paper-layout .gallery-grid img[src$="galeri-lampu.webp"] { grid-area: 2 / 3; }
     [data-tema="bingkai-bunga"] .paper-layout .gallery-grid img[src$="galeri-malam.webp"] { grid-area: 3 / 2 / 4 / 4; }
 }
 @media (min-width: 560px) and (min-aspect-ratio: 1/1) {

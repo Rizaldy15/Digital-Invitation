@@ -10,11 +10,11 @@
     const BAB = { '#beranda': 'utuh', '#mempelai': 'berdua', '#acara': 'berdua', '#galeri': 'utuh', '.closing-paper': 'utuh' };
     // In the frames: prints made for this theme take the place of the photos in index.html.
     const CETAK = {
-        'images/diul_main1.png': 'images/bingkai/potret-nadia.webp',
+        'images/diul_main1.png': 'images/bingkai/potret-maysa.webp',
         'images/copy_aldo.jpg': 'images/bingkai/potret-aldo.webp',
         'images/batamu_spc.jpg': 'images/bingkai/galeri-kucing.webp',
         'images/pnck.jpg': 'images/bingkai/galeri-selfie.webp',
-        'images/diulala.jpg': 'images/bingkai/galeri-nadia.webp',
+        'images/diulala.jpg': 'images/bingkai/galeri-lampu.webp',
         'images/blok-m.jpg': 'images/bingkai/galeri-malam.webp'
     };
     let latar, pengamat, bersih, urutan;

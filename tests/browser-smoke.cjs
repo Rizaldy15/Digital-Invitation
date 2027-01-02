@@ -72,7 +72,7 @@ visit('without a valid personal link nothing about the event is shown', async ({
     assert.equal(await page.locator('#open-invitation').isDisabled(), true);
     await page.evaluate(() => bukaUndangan());
     assert.equal(await visible(page, '#main-content'), false);
-    assert.equal(await page.evaluate(async () => (await fetch('calendar/akad-nadia-aldo.ics')).status), 404);
+    assert.equal(await page.evaluate(async () => (await fetch('calendar/akad-maysa-aldo.ics')).status), 404);
     assert.deepEqual(calls, []);
     await page.goto(site + '?invite=' + 'x'.repeat(43) + '&to=Forged');
     await waitForText(page, '#access-status', 'Link atau QR tidak valid');
@@ -291,7 +291,7 @@ visit('staff activate a phone, record an arrival, and can take it back', async v
 visit('a wrong activation code keeps the session another tab saved', async ({ page, google, site }) => {
     await page.goto(site + 'staff.html');
     await page.locator('#activate').waitFor();
-    const key = 'nadia-aldo-staff-session-v1';
+    const key = 'maysa-aldo-staff-session-v1';
     const saved = 's'.repeat(43);
     await page.evaluate(entry => localStorage.setItem(...entry), [key, saved]);
     google.createStaff();

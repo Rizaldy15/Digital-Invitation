@@ -431,7 +431,7 @@
     --nav-active-text: #f0a94a;
     --kain: url(images/istimewa/wayang-tirai.webp); --kain-ukuran: 640px; --kain-letak: 0 0; --pita-letak: 0 0; --pita-ukuran: 760px;
     --font-display: 'Almendra', Georgia, serif; --font-names: var(--font-display); --font-quote: var(--font-display); --font-body: 'Alegreya Sans', sans-serif;
-    --name-scale: 1.02; --cover-bg: #160804;
+    --name-scale: 0.94; --cover-bg: #160804;
 }
 /* Shadow play: leather puppets before a screen lit by an oil lamp, under a batik curtain. */
 [data-tema="gunungan-wayang"] body { font-size: 16px; }

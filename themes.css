@@ -175,7 +175,7 @@
     --cover-bg: #b9532f; --monogram: none; --cover-space: 192px;
     --band: none; --card-pattern: none; --glyph: url(images/tema/terakota-surya.svg); --closing-glyph: url(images/tema/terakota-surya.svg); --divider: '◗ ● ◖';
     --font-display: 'Gloock', Georgia, serif; --font-script: 'Gloock', Georgia, serif; --font-body: 'Karla', sans-serif;
-    --name-scale: .84; --title-scale: .76; --script-scale: .66;
+    --name-scale: .77; --title-scale: .76; --script-scale: .66;
     --radius-hero: 150px 150px 0 0; --radius-portrait: 110px 110px 0 0; --radius-card: 200px 200px 0 0; --radius-photo: 160px 160px 0 0; --radius-panel: 18px; --radius-btn: 30px; --radius-field: 12px; --cover-note: none; --copy-shift: 11vh 0; --font-quote: 'Karla', sans-serif;
 }
 [data-tema="senja-terakota"] #cover::before { display: none; }
@@ -189,7 +189,7 @@
 [data-tema="senja-terakota"] #cover .btn { min-width: 200px; }
 @media (min-width: 601px) {
     [data-tema="senja-terakota"] .cover-art::before { width: 460px; border-radius: 230px 230px 0 0; top: 10vh; }
-    [data-tema="senja-terakota"] { --name-scale: .66; --copy-shift: 8vh 0; }
+    [data-tema="senja-terakota"] { --name-scale: .62; --copy-shift: 8vh 0; }
     [data-tema="senja-terakota"] .cover-copy { max-width: 400px; }
     [data-tema="senja-terakota"] .cover-art::after { width: 300px; height: 450px; right: 6vw; }
 }
@@ -524,7 +524,7 @@
     --bg: #fffdfb; --tint: #fde8e8; --tint-soft: #fef3f2; --surface: #fffefd; --surface-alt: #fef5f5; --panel: #fffefdf0; --field: #fffefd; --field-locked: #feeded; --text: #4a1c24; --muted: #755258; --gold: #3c7030; --cover-gold: #3c7030; --accent: #b81f38;
     --accent-hover: #8c182b; --on-accent: #ffffff; --line: #6e503342; --frame-soft: #3c703040; --shadow: #6b1d2a16; --nav: #fffefdf2; --nav-active: #fadedf; --nav-active-text: #b81f38;
     --cover-bg: linear-gradient(#e2445a73 50%, #0000 0) 0 0 / 40px 40px, linear-gradient(90deg, #e2445a73 50%, #0000 0) 0 0 / 40px 40px, #fff; --radius-kartu: 26px; --frame: #b81f38; --glyph: url(images/tema/gingham-stroberi.svg); --closing-glyph: url(images/tema/gingham-stroberi.svg); --divider: url(images/tema/gingham-stroberi.svg);
-    --font-display: 'Pacifico', cursive; --font-script: 'Pacifico', cursive; --font-quote: 'Nunito', sans-serif; --font-body: 'Nunito', sans-serif; --name-scale: 0.84; --title-scale: 0.83; --script-scale: 0.71;
+    --font-display: 'Pacifico', cursive; --font-script: 'Pacifico', cursive; --font-quote: 'Nunito', sans-serif; --font-body: 'Nunito', sans-serif; --name-scale: 0.77; --title-scale: 0.83; --script-scale: 0.71;
     --radius-hero: 50%; --radius-portrait: 50%; --radius-card: 30px; --radius-photo: 20px; --radius-panel: 20px; --radius-btn: 30px; --radius-field: 12px;
 }
 [data-tema="gingham"] .cover-copy { border: 2px dashed; outline: 8px solid #fffdfb; }
@@ -992,7 +992,7 @@
     --radius-hero: 0; --radius-portrait: 0; --radius-card: 0; --radius-photo: 0; --radius-panel: 0; --radius-btn: 0; --radius-field: 0;
 }
 [data-tema="monokrom"] :is(h1, h2, h3) { text-transform: uppercase; }
-[data-tema="monokrom"] #cover h1 { font-size: clamp(88px, min(30vw, 19vh), 230px); line-height: .98; }
+[data-tema="monokrom"] #cover h1 { font-size: clamp(78px, min(26vw, 19vh), 230px); line-height: .98; }
 [data-tema="monokrom"] #cover h1 em, [data-tema="monokrom"] .opening h2 em { color: #0000; -webkit-text-stroke: 1.5px #fff; }
 [data-tema="monokrom"] :is(.opening-portrait, .portrait-photo, .gallery-grid img) { filter: grayscale(1) contrast(1.1); }
 
@@ -1023,7 +1023,7 @@
     --bg: #0f3b73; --tint: #164682; --tint-soft: #13417b; --surface: #113f78; --surface-alt: #13427c; --panel: #113f78f0; --field: #113f78; --field-locked: #1f4d87; --text: #eaf4ff; --muted: #b5c8dd; --gold: #b5dbff; --cover-gold: #b5dbff; --accent: #ffffff;
     --accent-hover: #ffffff; --on-accent: #0a264b; --line: #d3e9ff42; --frame: #b5dbff80; --frame-soft: #b5dbff40; --shadow: #00000059; --nav: #113f78f2; --nav-active: #376094; --nav-active-text: #ffffff;
     --cover-bg: url(images/tema/cetak-kisi.svg) 50% 50% / 100px, #0f3b73; --scene: url(images/tema/cetak-biru.svg); --scene-size: contain; --scene-pos: 50% 50%; --glyph: url(images/tema/cetak-cincin.svg); --closing-glyph: url(images/tema/cetak-cincin.svg); --divider: url(images/tema/cetak-cincin.svg);
-    --font-display: 'Architects Daughter', cursive; --font-script: 'Architects Daughter', cursive; --font-quote: 'Share Tech Mono', monospace; --font-body: 'Share Tech Mono', monospace; --name-scale: 1.02; --title-scale: 0.89; --script-scale: 0.76;
+    --font-display: 'Architects Daughter', cursive; --font-script: 'Architects Daughter', cursive; --font-quote: 'Share Tech Mono', monospace; --font-body: 'Share Tech Mono', monospace; --name-scale: 0.9; --title-scale: 0.89; --script-scale: 0.76;
     --radius-hero: 0; --radius-portrait: 0; --radius-card: 0; --radius-photo: 0; --radius-panel: 0; --radius-btn: 0; --radius-field: 0;
 }
 [data-tema="cetak-biru"] :is(.opening, .closing-paper, #acara) { background: url(images/tema/cetak-kisi.svg) 50% 0 / 100px, var(--bg); }

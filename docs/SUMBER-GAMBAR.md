@@ -54,8 +54,8 @@ Dipakai sampai ada foto asli kedua mempelai. Orang di foto-foto ini bukan mempel
 | File | Foto asli |
 | --- | --- |
 | `bingkai/foto-utuh*.webp`, `bingkai/foto-dekat.webp`, `bingkai/galeri-malam.webp`, `batamu_spc.jpg`, `preview.jpg` | [Couple Wedding Bridge London](https://commons.wikimedia.org/wiki/File:Couple_Wedding_Bridge_London_(Unsplash).jpg), Scott Webb |
-| `bingkai/potret-nadia.webp`, `bingkai/foto-berdua*.webp`, `diul_main1.png` | [Bridal bouquet](https://commons.wikimedia.org/wiki/File:22,_Bridal_bouquet_(Unsplash).jpg), Alvin Mahmudov |
+| `bingkai/potret-maysa.webp`, `bingkai/foto-berdua*.webp`, `diul_main1.png` | [Bridal bouquet](https://commons.wikimedia.org/wiki/File:22,_Bridal_bouquet_(Unsplash).jpg), Alvin Mahmudov |
 | `bingkai/galeri-selfie.webp`, `pnck.jpg` | [Bride holds wedding bands](https://commons.wikimedia.org/wiki/File:Bride_holds_wedding_bands_(Unsplash).jpg), Petr Ovralov |
 | `bingkai/galeri-kucing.webp`, `blok-m.jpg` | [Sunset beach couple](https://commons.wikimedia.org/wiki/File:Sunset_beach_couple_(Unsplash).jpg) |
 
-`bingkai/galeri-nadia.webp` dan `diulala.jpg` adalah hiasan gedung dari foto Aldo, tanpa orang.
+`bingkai/galeri-lampu.webp` dan `diulala.jpg` adalah hiasan gedung dari foto Aldo, tanpa orang.

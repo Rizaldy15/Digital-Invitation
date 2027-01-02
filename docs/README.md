@@ -1,4 +1,4 @@
-# Undangan digital Nadia & Aldo
+# Undangan digital Maysa & Aldo
 
 Website undangan pernikahan dengan link pribadi untuk setiap tamu, RSVP, kartu masuk QR, dan halaman check-in untuk petugas penerima tamu.
 
@@ -55,9 +55,9 @@ Halaman petugas tidak ikut berganti tema.
   | `foto-utuh.webp`, `foto-utuh-lebar.webp` | 1300 x 2311, 1920 x 1200 | Beranda dan penutup, di HP dan di laptop. Di file HP, pasangan berada di 46% dari kiri dan 46% dari atas; kalau berbeda, ubah `transform-origin` di `bingkai.css` |
   | `foto-berdua.webp`, `foto-berdua-lebar.webp` | 1080 x 1920, 1920 x 1200 | Bagian Acara |
   | `foto-dekat.webp` | 900 x 1306 | Bingkai di sampul |
-  | `potret-nadia.webp`, `potret-aldo.webp` | 560 x 793 | Mempelai |
+  | `potret-maysa.webp`, `potret-aldo.webp` | 560 x 793 | Mempelai |
   | `galeri-kucing.webp` | 900 x 1253 | Bingkai besar di galeri |
-  | `galeri-selfie.webp`, `galeri-nadia.webp` | lebar 900 | Galeri |
+  | `galeri-selfie.webp`, `galeri-lampu.webp` | lebar 900 | Galeri |
   | `galeri-malam.webp` | 1200 x 800 | Foto lebar di galeri |
 
 - Lebar 1080 piksel sudah cukup, dan ukurannya harus di bawah 500 KB. Foto langsung dari HP bisa lebih dari 10 MB dan kadang menyimpan video pendek di dalamnya. Perkecil dulu, misalnya di <https://squoosh.app>.
